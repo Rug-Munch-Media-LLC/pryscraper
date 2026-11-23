@@ -563,12 +563,28 @@ services:
         limits:
           memory: 64M
           cpus: "0.1"
+    # The healthcheck must not need a shell (2026-11-23).
+    #
+    # oliver006/redis_exporter is built FROM scratch: it contains the exporter
+    # binary and nothing else -- no sh, no wget, no curl. A `["CMD","wget",...]`
+    # probe therefore cannot ever succeed, and docker reports the container
+    # UNHEALTHY while the exporter is serving perfectly:
+    #
+    #   health: OCI runtime exec failed: exec: "wget": executable file not found
+    #   GET http://127.0.0.1:9121/metrics -> 200
+    #
+    # A permanently-red healthcheck is worse than none: it trains everyone to
+    # ignore the column, so a real failure there is invisible.
+    #
+    # The image has no probe tool, so a real HTTP check is impossible here.
+    # `["CMD","/redis_exporter","--version"]` DOES exit 0 (measured on v1.61.0),
+    # but it only prints a version string -- it would be a permanently green
+    # light that never checks whether the exporter is listening, which is exactly
+    # the failure this file is complaining about in reverse. `depends_on` below
+    # already gates on Redis, and Prometheus scraping :9121 is the real liveness
+    # signal, so the honest state is no local healthcheck.
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9121/metrics"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      disable: true
     depends_on:
       redis:
         condition: service_healthy
