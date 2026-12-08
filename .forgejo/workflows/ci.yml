@@ -183,13 +183,6 @@ jobs:
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
@@ -199,8 +192,12 @@ jobs:
           curl -LsSf https://astral.sh/uv/install.sh | sh
           ln -sf $HOME/.local/bin/uv /usr/local/bin/uv
           ln -sf $HOME/.local/bin/uvx /usr/local/bin/uvx
-          uv python install 3.12
-          uv venv --allow-existing --python 3.12 .venv
+          # The image already ships Python 3.12 and Node 22. Downloading a
+          # managed CPython here hung for 12m54s on 2026-12-08 and killed the
+          # required test job before pytest ever started. Use the image's
+          # interpreter directly.
+          python3 --version
+          python3 -m venv --allow-existing .venv
           uv pip install --python .venv/bin/python -e ".[dev]"
           # The staged-package secret-scan test shells out to gitleaks; the
           # scanner fails open when the binary is missing (by design), so CI
