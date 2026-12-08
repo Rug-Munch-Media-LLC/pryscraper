@@ -1,5 +1,8 @@
 # pryscraper
 
+For the exact networks and assets the x402 gate can actually verify (and
+which ones are catalogue-only), see [Supported networks and assets](docs/SUPPORTED-NETWORKS.md).
+
 A self-hosted scraping service and CLI: fetch a page, get clean Markdown or typed
 JSON back, with Cloudflare handling and JS rendering available when a plain HTTP
 request is not enough. Built for people who would rather run their own fetcher

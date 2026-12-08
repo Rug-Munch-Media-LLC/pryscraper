@@ -64,9 +64,17 @@ async def x402_verify_payment(
     network: str = Body(""),
     asset: str = Body(""),
     amount_usd: float = Body(0.0),
+    payer: str = Body(""),
+    intent_signature: str = Body(""),
 ) -> dict[str, Any]:
-    """Verify a payment on-chain; the server price overrides a client amount."""
-    return await x402_views.verify_payload(payment_id, tx_hash, network, asset, amount_usd)
+    """Verify a payment on-chain; the server price overrides a client amount.
+
+    ``payer`` + ``intent_signature`` bind an EIP-7702 claim to its on-chain
+    sender (F4); a copied tx hash without them is refused.
+    """
+    return await x402_views.verify_payload(
+        payment_id, tx_hash, network, asset, amount_usd, payer, intent_signature
+    )
 
 
 @router.post(

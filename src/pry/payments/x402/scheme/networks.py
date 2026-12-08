@@ -132,6 +132,25 @@ def network_family(network: str) -> str:
     return "unknown"
 
 
+def has_verification_path(network: str) -> bool:
+    """True when a REAL verifier exists for this network (F5).
+
+    A family-level ``real`` flag is not enough: an EVM chain is only payable
+    when its EIP-7702 RPC entry exists. Advertising a network with no verifier
+    makes clients move funds into a payment the server cannot verify. The RPC
+    table is read from config at call time so env overrides are honoured.
+    """
+    from pry.payments.x402._config import EIP7702_RPC
+
+    if not VERIFICATION_STATUS.get(network_family(network), {}).get("real", False):
+        return False
+    if network_family(network) != "evm":
+        return True
+    network_id = normalize_network_id(network)
+    short = next((k for k, v in CAIP2_NETWORK_IDS.items() if v == network_id), "")
+    return any(key and bool(EIP7702_RPC.get(key)) for key in (network, network_id, short))
+
+
 def resolve_pay_to(
     network: str,
     wallets: dict[str, str] | None = None,

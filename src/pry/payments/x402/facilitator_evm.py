@@ -200,6 +200,9 @@ async def eip7702_verify(
                 "reason": "",
                 "settlement": receipt,
                 "facilitator": "eip-7702",
+                # The receipt proves money moved, not WHO is claiming it.
+                # The handler binds this sender to the signed intent (F4).
+                "payer": str(tx.get("from") or ""),
             }
     except (httpx.HTTPError, httpx.RequestError) as e:
         logger.warning(

@@ -108,7 +108,13 @@ def _catalog_actors() -> list[dict[str, Any]]:
 
 
 async def verify_payload(
-    payment_id: str, tx_hash: str, network: str, asset: str, amount_usd: float
+    payment_id: str,
+    tx_hash: str,
+    network: str,
+    asset: str,
+    amount_usd: float,
+    payer: str = "",
+    intent_signature: str = "",
 ) -> dict[str, Any]:
     """Verify a single payment, using the SERVER price when the id is priced."""
     from pry.payments.x402 import X402_PRICING, X402Handler, resolve_price_usd
@@ -129,6 +135,8 @@ async def verify_payload(
         asset=asset,
         amount_usd=amount_usd,
         operation=payment_id if payment_id in X402_PRICING else "",
+        payer=payer,
+        intent_signature=intent_signature,
     )
     return {"success": result["verified"], "data": result}
 

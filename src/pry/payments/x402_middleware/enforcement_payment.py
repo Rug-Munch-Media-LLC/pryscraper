@@ -30,6 +30,8 @@ async def _verify_and_settle(
     operation: str,
     caller_key: str,
     attested_atomic: int | None,
+    payer: str = "",
+    intent_signature: str = "",
 ) -> dict[str, Any] | None:
     """Facilitator verify then settle. Returns the settlement, or None.
 
@@ -45,6 +47,8 @@ async def _verify_and_settle(
         operation=operation,
         caller_key=caller_key,
         attested_required_atomic=attested_atomic,
+        payer=payer,
+        intent_signature=intent_signature,
     )
     if not verify_result.get("verified"):
         return None
@@ -120,11 +124,15 @@ async def _handle_presented_payment(
         await mw._send_payment_required(operation, path, send)
         return True
     network, asset, amount_usd = parsed[2], parsed[3], parsed[4]
+    payer = str(payload.get("payer") or payload.get("payer_wallet") or "")
+    intent_signature = str(payload.get("intent_signature") or "")
     attested_atomic = _attested_atomic_for(attest_body, network, asset)
     if not _price_bound(operation, amount_usd, asset, network, caller_key, path):
         await mw._send_payment_required(operation, path, send)
         return True
-    settlement = await _verify_and_settle(mw, parsed, operation, caller_key, attested_atomic)
+    settlement = await _verify_and_settle(
+        mw, parsed, operation, caller_key, attested_atomic, payer, intent_signature
+    )
     if settlement is None:
         return False
     if _settle_failed(settlement):

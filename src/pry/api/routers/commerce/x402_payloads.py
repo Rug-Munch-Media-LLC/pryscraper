@@ -20,6 +20,7 @@ class PayRequest(BaseModel):
     operation: str
     tx_hash: str
     payer_wallet: str
+    intent_signature: str = ""
     network: str = ""
     asset: str = ""
     amount_usd: float = 0.0
@@ -35,6 +36,7 @@ def build_pay_payload(body: PayRequest, caller_key: str) -> dict[str, Any]:
         "amount_usd": body.amount_usd,
         "operation": body.operation,
         "payer_wallet": body.payer_wallet,
+        "intent_signature": body.intent_signature,
         # Bind to the caller IP so the middleware replay check matches it.
         "caller_key": caller_key,
     }
@@ -76,7 +78,12 @@ async def verify_and_settle(payload: dict[str, Any]) -> tuple[dict[str, Any], An
         "operation": payload["operation"],
     }
     verify_result = await handler.verify_payment(
-        payload["payment_id"], payload["tx_hash"], caller_key=payload["caller_key"], **common
+        payload["payment_id"],
+        payload["tx_hash"],
+        caller_key=payload["caller_key"],
+        payer=payload.get("payer_wallet", ""),
+        intent_signature=payload.get("intent_signature", ""),
+        **common,
     )
     if not verify_result.get("verified"):
         return verify_result, None
