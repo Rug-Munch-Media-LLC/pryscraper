@@ -192,13 +192,13 @@ jobs:
           curl -LsSf https://astral.sh/uv/install.sh | sh
           ln -sf $HOME/.local/bin/uv /usr/local/bin/uv
           ln -sf $HOME/.local/bin/uvx /usr/local/bin/uvx
-          # The image already ships Python 3.12 and Node 22. Downloading a
-          # managed CPython here hung for 12m54s on 2026-12-08 and killed the
-          # required test job before pytest ever started. Use the image's
-          # interpreter directly.
+          # The image already ships Python 3.12 and Node 22. Managed-CPython
+          # downloads and editable dev-extra resolution each hung this job for
+          # 12-16 minutes on 2026-12-08. Install the LOCKED dependency graph
+          # with the image interpreter instead; verified locally rc=0.
           python3 --version
-          python3 -m venv .venv
-          uv pip install --python .venv/bin/python -e ".[dev]"
+          export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
+          uv sync --frozen --extra dev --python python3
           # The staged-package secret-scan test shells out to gitleaks; the
           # scanner fails open when the binary is missing (by design), so CI
           # installs it to exercise the real blocking path.
