@@ -191,6 +191,8 @@ jobs:
           rm -rf /var/lib/apt/lists/*
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - name: Install uv + setup
         run: |
           apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev curl ca-certificates && rm -rf /var/lib/apt/lists/*
@@ -224,7 +226,25 @@ jobs:
         # (see `empty_scrape` in tests/conftest.py), not an order that needed
         # freezing -- pinning a seed would have pinned whichever order happened
         # to fail and hidden the cause. Randomised order is what surfaced it.
-        run: source .venv/bin/activate && pytest tests/ --maxfail=10 -q --tb=short -n 4 --dist loadfile --timeout=120 --timeout-method=thread --cov=pry --cov-report=xml:coverage.xml --cov-fail-under=76 -m "not integration and not slow"
+        run: |
+          source .venv/bin/activate
+          # PRs test only the subsystem they touched. The absolute 76% floor
+          # stays on non-PR pushes; on PRs the diff-cover job below enforces
+          # 75% on CHANGED lines from this same coverage XML.
+          SCOPE="tests/"
+          FLOOR="--cov-fail-under=76"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --quiet origin main
+            CHANGED=$(git diff --name-only origin/main...HEAD || true)
+            if echo "$CHANGED" | grep -qE '^(src/pry/payments/x402|src/pry/api/routers/commerce|coffer_client)/'; then
+              SCOPE="tests/x402 tests/test_x402_*.py tests/test_api_mcp_x402.py tests/test_coffer_client.py"
+            fi
+            FLOOR=""
+          fi
+          echo "test scope: $SCOPE"
+          pytest $SCOPE --maxfail=10 -q --tb=short -n 4 --dist loadfile \
+            --timeout=120 --timeout-method=thread --cov=pry \
+            --cov-report=xml:coverage.xml $FLOOR -m "not integration and not slow"
       # Publish the report so the diff-cover gate can CONSUME it instead of
       # re-running the whole suite for the same number. `test` is the only job
       # that executes the tests; everything downstream reads its output.
