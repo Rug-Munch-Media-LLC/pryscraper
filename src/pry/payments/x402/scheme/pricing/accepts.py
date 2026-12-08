@@ -9,11 +9,10 @@ from typing import Any
 from ..enums import _STABLECOIN_ASSETS, X402Scheme
 from ..networks import (
     SUPPORTED_ASSETS,
-    VERIFICATION_STATUS,
-    network_family,
     normalize_network_id,
     resolve_pay_to,
 )
+from ..verification import has_verification_path
 from .catalog import (
     X402_PRICING,
     _public_base_url,
@@ -50,14 +49,10 @@ def build_multi_asset_accepts(
     for network_id, assets in SUPPORTED_ASSETS.items():
         if pref_networks and network_id not in pref_networks:
             continue
-        # Gate on verification status: only advertise networks whose
-        # settlement verification is REAL (VERIFICATION_STATUS[family]["real"]).
-        # Scaffolded families (e.g. TRON — no TRC-20 verifier wired) must not
-        # appear in the 402 acceptance table, or clients could attempt
-        # payments that can never settle.
-        family = network_family(network_id)
-        verification = VERIFICATION_STATUS.get(family, {})
-        if not verification.get("real", False):
+        # Advertise only networks with a REACHABLE verifier (F5): a family
+        # flag is not enough — an EVM chain needs its EIP-7702 RPC entry, and
+        # scaffolded families (TRON) have no verifier at all.
+        if not has_verification_path(network_id):
             continue
         for asset, entry in assets.items():
             if pref_assets and asset.upper() not in pref_assets:

@@ -10,25 +10,38 @@ from pry.payments.x402 import X402_DEFAULT_ASSET
 
 from ..enums import X402Network, X402Scheme
 from ..networks import (
-    VERIFICATION_STATUS,
     _asset_on_network,
     _default_networks_for_asset,
-    network_family,
     resolve_pay_to,
 )
+from ..verification import has_verification_path
 from .catalog import _to_atomic
 
 if TYPE_CHECKING:
     from .context import AcceptRequest
 
 
-def build_legacy_accepts(req: AcceptRequest) -> list[dict[str, Any]]:
-    """Build the V1 single-asset accepts list, never returning an empty list.
+def _legacy_option(req: AcceptRequest, network: str, asset: str, amount: int) -> dict[str, Any]:
+    """One V1 accept entry for a verifiable (network, asset) pair."""
+    return {
+        "scheme": X402Scheme.EXACT.value,
+        "network": network,
+        "maxAmountRequired": str(amount),
+        "resource": req.resource_url,
+        "description": req.description or req.price_info.get("description", req.operation),
+        "mimeType": req.mime_type,
+        "payToAddress": resolve_pay_to(network),
+        "asset": asset,
+        "extra": {"name": asset, "version": "2", "operation": req.operation},
+    }
 
-    Only networks whose settlement verification is REAL are advertised —
-    scaffolded families (e.g. TRON) are skipped. A BASE-asset fallback option
-    is appended when no network/asset pair qualifies, so callers always get a
-    non-empty acceptance surface.
+
+def build_legacy_accepts(req: AcceptRequest) -> list[dict[str, Any]]:
+    """Build the V1 single-asset accepts list.
+
+    Only networks with a reachable verifier are advertised (F5). The BASE
+    fallback is emitted only when BASE itself is verifiable — an unverifiable
+    fallback is a payment option the server can never honour.
     """
     operation = req.operation
     price_info = req.price_info
@@ -39,29 +52,18 @@ def build_legacy_accepts(req: AcceptRequest) -> list[dict[str, Any]]:
     assets = req.preferred_assets or [X402_DEFAULT_ASSET]
     accepts: list[dict[str, Any]] = []
     for network in networks:
-        if not VERIFICATION_STATUS.get(network_family(network), {}).get("real", False):
+        if not has_verification_path(network):
             continue
         for asset in assets:
             if not _asset_on_network(asset, network):
                 continue
             amount = _to_atomic(price_info["price_usd"], asset)
-            pay_to = resolve_pay_to(network)  # family-aware; "" when unconfigured
-            accepts.append(
-                {
-                    "scheme": X402Scheme.EXACT.value,
-                    "network": network,
-                    "maxAmountRequired": str(amount),
-                    "resource": resource_url,
-                    "description": description or price_info.get("description", operation),
-                    "mimeType": mime_type,
-                    "payToAddress": pay_to,
-                    "asset": asset,
-                    "extra": {"name": asset, "version": "2", "operation": operation},
-                }
-            )
+            accepts.append(_legacy_option(req, network, asset, amount))
     if accepts:
         return accepts
-    # Final fallback so we never return an empty accepts array.
+    # Final fallback, only when BASE can actually be verified (F5).
+    if not has_verification_path(X402Network.BASE.value):
+        return []
     fallback_pay_to = resolve_pay_to(X402Network.BASE.value)
     return [
         {

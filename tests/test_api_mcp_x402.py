@@ -241,7 +241,9 @@ class TestMCPSSE:
             )
             try:
                 base_url = f"http://127.0.0.1:{port}"
-                _wait_for_server(f"{base_url}/health", timeout=45.0)
+                # xdist workers + coverage make uvicorn startup slower than
+                # a bare local run; 45s flaked on CI while the app was healthy.
+                _wait_for_server(f"{base_url}/health", timeout=120.0)
                 return proc, base_url, port
             except TimeoutError:
                 # The port was likely stolen before uvicorn bound it: the

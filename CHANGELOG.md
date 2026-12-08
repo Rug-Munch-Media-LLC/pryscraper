@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Security
+- F1: EIP-3009 settle calldata now encodes `v` as 27/28 for `ecrecover`.
+- F4: EIP-7702 claims are bound to the on-chain payer by a signed intent.
+- F5: challenges and surface tables advertise only verifiable networks.
+- Documented the real supported-network/asset matrix in `docs/SUPPORTED-NETWORKS.md`.
+
+### Credits
+- Thanks to **0xSCSamurai (dappconsulting)** for the private, responsible report
+  that drove the x402 hardening.
+
 
 ### Version reconciliation (2026-10)
 

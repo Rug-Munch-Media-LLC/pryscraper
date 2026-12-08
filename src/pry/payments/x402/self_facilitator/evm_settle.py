@@ -200,9 +200,16 @@ class EVMSettleMixin:
         signature = _parse_signature(auth)
         if signature is None:
             raise ValueError("malformed EIP-3009 signature for settlement")
+        # Circle's FiatTokenV2 feeds ``v`` straight to ``ecrecover``, which
+        # accepts ONLY 27/28. A 0/1 recovery id yields address(0) and the
+        # require() reverts, so the settle can never succeed. The local VERIFY
+        # path normalises the other way (eth_keys wants 0/1); the two contexts
+        # differ on purpose. Anything outside {0,1,27,28} is malformed.
         v = int(signature.v)
-        if v in (27, 28):
-            v -= 27
+        if v in (0, 1):
+            v += 27
+        elif v not in (27, 28):
+            raise ValueError(f"malformed EIP-3009 signature v byte: {v}")
         calldata = (
             _TRANSFER_WITH_AUTH_SELECTOR
             + _encode_address(str(auth["from"]))

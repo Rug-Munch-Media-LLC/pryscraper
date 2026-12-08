@@ -12,6 +12,7 @@ import json
 import logging
 from typing import Any
 
+from pry.payments.x402.intent_context import bind_intent
 from pry.payments.x402_middleware.enforcement_payment_checks import (
     _attestation_rejected,
     _attested_atomic_for,
@@ -22,6 +23,14 @@ from pry.payments.x402_middleware.enforcement_payment_checks import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _payer_of(payload: dict[str, Any]) -> str:
+    return str(payload.get("payer") or payload.get("payer_wallet") or "")
+
+
+def _bind_request_intent(handler: object, payload: dict[str, Any]) -> None:
+    bind_intent(handler, _payer_of(payload), str(payload.get("intent_signature") or ""))
 
 
 async def _verify_and_settle(
@@ -120,6 +129,7 @@ async def _handle_presented_payment(
         await mw._send_payment_required(operation, path, send)
         return True
     network, asset, amount_usd = parsed[2], parsed[3], parsed[4]
+    _bind_request_intent(mw.handler, payload)
     attested_atomic = _attested_atomic_for(attest_body, network, asset)
     if not _price_bound(operation, amount_usd, asset, network, caller_key, path):
         await mw._send_payment_required(operation, path, send)

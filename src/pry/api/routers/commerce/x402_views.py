@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 from pry.api.routers.commerce import x402_engines
 from pry.api.routers.commerce.x402_payloads import (
     PayRequest,
+    VerifyFields,
     build_pay_payload,
     paid_payload,
     rejected_payment,
@@ -107,11 +108,13 @@ def _catalog_actors() -> list[dict[str, Any]]:
     ]
 
 
-async def verify_payload(
-    payment_id: str, tx_hash: str, network: str, asset: str, amount_usd: float
-) -> dict[str, Any]:
+async def verify_payload(fields: VerifyFields) -> dict[str, Any]:
     """Verify a single payment, using the SERVER price when the id is priced."""
     from pry.payments.x402 import X402_PRICING, X402Handler, resolve_price_usd
+    from pry.payments.x402.intent_context import bind_intent
+
+    payment_id, tx_hash = fields.payment_id, fields.tx_hash
+    network, asset, amount_usd = fields.network, fields.asset, fields.amount_usd
 
     server_amount = 0.0
     if payment_id in X402_PRICING:
@@ -122,7 +125,9 @@ async def verify_payload(
                 extra={"operation": payment_id, "client": amount_usd, "server": server_amount},
             )
         amount_usd = server_amount
-    result = await X402Handler().verify_payment(
+    handler = X402Handler()
+    bind_intent(handler, fields.payer, fields.intent_signature)
+    result = await handler.verify_payment(
         payment_id,
         tx_hash,
         network=network,

@@ -29,6 +29,9 @@ from pry.payments.x402.handler_verify_record import (
     _record_verified_payment,
     fire_verify_failure_hooks,
 )
+from pry.payments.x402.intent_binding import verify_payment_intent
+from pry.payments.x402.intent_context import _bound_proof
+from pry.payments.x402.intent_proof import VerifyClaim
 from pry.payments.x402.metrics import record_operation_call, record_verify_failure
 
 logger = logging.getLogger(__name__)
@@ -49,6 +52,31 @@ class VerifyError(Exception):
         self.reason = reason
         self.extra = extra
         super().__init__(reason)
+
+
+def _enforce_intent(
+    handler: object, result: dict[str, Any], claim: VerifyClaim
+) -> dict[str, Any] | None:
+    """Refuse an EIP-7702 claim whose signed intent is missing or wrong (F4)."""
+    sender = str(result.get("payer") or "") if result.get("verified") else ""
+    if not sender:
+        return None
+    proof = _bound_proof(handler, claim, sender)
+    ok, reason = verify_payment_intent(proof)
+    if ok:
+        return None
+    logger.warning(
+        "x402_payment_intent_not_proven",
+        extra={"payment_id": claim.payment_id, "reason": reason},
+    )
+    return {
+        "verified": False,
+        "reason": f"payment intent not proven: {reason}",
+        "settlement": result.get("settlement"),
+        "facilitator": result.get("facilitator", "eip-7702"),
+        "network": claim.network,
+        "http_status": 400,
+    }
 
 
 class VerifyMixin:
@@ -127,6 +155,13 @@ class VerifyMixin:
             )
             record_verify_failure(network, f"facilitator error: {e}")
             return {"verified": False, "reason": f"facilitator error: {e}", "settlement": None}
+        denial = _enforce_intent(
+            self,
+            result,
+            VerifyClaim(payment_id, tx_hash, network, asset, amount_usd),
+        )
+        if denial is not None:
+            return denial
         # Replay-hardening (fix #1): a tx_hash may only be consumed once, and the
         # check-then-record sequence is serialized under ``_verify_lock`` so two
         # concurrent requests carrying the same tx_hash cannot both pass. The lock

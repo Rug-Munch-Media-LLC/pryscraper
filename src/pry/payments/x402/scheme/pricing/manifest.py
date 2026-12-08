@@ -9,6 +9,7 @@ from typing import Any
 from pry.payments.x402 import X402_DEFAULT_ASSET
 
 from ..networks import SUPPORTED_NETWORKS, flatten_supported_assets
+from ..verification import has_verification_path
 from .accepts import build_multi_asset_accepts
 from .catalog import X402_PRICING, _public_base_url, _to_atomic
 from .challenge import build_challenge
@@ -67,8 +68,12 @@ def build_payment_required(
     body: dict[str, Any] = {"x402Version": 1, "accepts": accepts}
     body.update(build_challenge(accepts, description, operation, price_info))
     if multi_asset:
-        body["networks"] = SUPPORTED_NETWORKS
-        body["supported_assets"] = flatten_supported_assets()
+        # F5: surface tables describe what is actually payable, not the whole
+        # canonical catalogue (which includes scaffolded/unroutable chains).
+        body["networks"] = [n for n in SUPPORTED_NETWORKS if has_verification_path(n["network"])]
+        body["supported_assets"] = [
+            a for a in flatten_supported_assets() if has_verification_path(a["network"])
+        ]
     return body
 
 
