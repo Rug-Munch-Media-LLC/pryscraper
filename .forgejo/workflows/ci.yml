@@ -33,6 +33,7 @@ concurrency:
 jobs:
   pre-commit-mirror:
     runs-on: docker-x64
+    needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -68,6 +69,7 @@ jobs:
 
   semgrep:
     runs-on: docker-x64
+    needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -95,6 +97,7 @@ jobs:
 
   lint:
     runs-on: docker-x64
+    needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -145,6 +148,7 @@ jobs:
 
   typecheck:
     runs-on: docker-x64
+    needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -179,6 +183,7 @@ jobs:
 
   test:
     runs-on: docker-x64
+    needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -342,6 +347,7 @@ jobs:
   # This builds it on every PR and publishes the output as an artifact.
   docs:
     name: Docs site (Docusaurus)
+    needs: [commitlint]
     runs-on: docker-x64
     # NOT on the PR path (2026-11-21): cannot block a merge (its only run step
     # ends in `|| echo`/`|| true`) and is not a required context, so on a PR it
@@ -373,6 +379,7 @@ jobs:
   # failure — no more "integration tests only run nightly" blind spot.
   integration-gate:
     name: Integration gate (Postgres + Redis)
+    needs: [commitlint]
     if: github.event_name == 'pull_request'
     runs-on: docker-x64
     timeout-minutes: 30
@@ -426,6 +433,7 @@ jobs:
 
   ladder-backtest:
     name: Scrape ladder backtest (vs baseline)
+    needs: [commitlint]
     # 25 ladder commits landed on 2026-09-29 with no CI reference to the
     # backtest, so a ladder change was graded only by whoever remembered to
     # run the script by hand. This job is that automation.
@@ -690,6 +698,7 @@ jobs:
 
   security:
     name: Security audit (bandit)
+    needs: [commitlint]
     runs-on: docker-x64
     timeout-minutes: 30
     container:
@@ -811,8 +820,8 @@ jobs:
     # docs/ops/trivy-ignore.yaml WITH an expiry — never a blanket
     # continue-on-error.
     runs-on: docker-x64
+    needs: [commitlint, test]
     timeout-minutes: 30
-    needs: test
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
@@ -859,6 +868,7 @@ jobs:
 
   pip-audit:
     runs-on: docker-x64
+    needs: [commitlint, test]
     # ADVISORY ON MAIN ONLY (2026-11-21). Every step in this job ends in
     # `|| true`, so it cannot block a merge -- yet it held a runner slot on every
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
@@ -866,7 +876,6 @@ jobs:
     # They still run, on main/nightly, where a human reads the result.
     if: github.event_name != 'pull_request'
     timeout-minutes: 30
-    needs: test
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
@@ -886,6 +895,7 @@ jobs:
 
   deps-freshness:
     runs-on: docker-x64
+    needs: [commitlint, test]
     # ADVISORY ON MAIN ONLY (2026-11-21). Every step in this job ends in
     # `|| true`, so it cannot block a merge -- yet it held a runner slot on every
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
@@ -895,7 +905,6 @@ jobs:
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-    needs: test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check dependency freshness
@@ -951,6 +960,7 @@ jobs:
 
   fuzz:
     runs-on: docker-x64
+    needs: [commitlint, test]
     # ADVISORY ON MAIN ONLY (2026-11-21). Every step in this job ends in
     # `|| true`, so it cannot block a merge -- yet it held a runner slot on every
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
@@ -960,7 +970,6 @@ jobs:
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-    needs: test
     steps:
       - name: Install Node.js + deps
         run: |
@@ -989,10 +998,10 @@ jobs:
 
   contract-test:
     runs-on: docker-x64
+    needs: [commitlint, test]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-    needs: test
     steps:
       - name: Install deps
         run: |
@@ -1023,8 +1032,8 @@ jobs:
     # v9.0.0 supports node20 max ("runs.using key ... got node24"). Replaced
     # with a direct syft install + generation (same artifact contract).
     runs-on: docker-x64
-    timeout-minutes: 30
     needs: [test, typecheck]
+    timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
@@ -1051,6 +1060,7 @@ jobs:
 
   ocr-review:
     runs-on: docker-x64
+    needs: [commitlint]
     # NOT on the PR path (2026-11-21): cannot block a merge (its only run step
     # ends in `|| echo`/`|| true`) and is not a required context, so on a PR it
     # bought a runner slot and produced a result nobody gates on. Runs on main.
@@ -1151,6 +1161,7 @@ jobs:
   # ── ENTERPRISE QUALITY GATES (2026-08-27) ─────────────────────
   mutation-test:
     name: Mutation testing (mutmut)
+    needs: [commitlint]
     runs-on: docker-x64
     # ADVISORY ON MAIN ONLY (2026-11-21). Every step in this job ends in
     # `|| true`, so it cannot block a merge -- yet it held a runner slot on every
@@ -1222,6 +1233,7 @@ jobs:
 
   complexity-gate:
     name: Code complexity (radon + xenon)
+    needs: [commitlint]
     runs-on: docker-x64
     # ADVISORY ON MAIN ONLY (2026-11-21). Every step in this job ends in
     # `|| true`, so it cannot block a merge -- yet it held a runner slot on every
@@ -1260,6 +1272,7 @@ jobs:
 
   dead-code-gate:
     name: Dead code detection (vulture)
+    needs: [commitlint]
     runs-on: docker-x64
     # ADVISORY ON MAIN ONLY (2026-11-21). Every step in this job ends in
     # `|| true`, so it cannot block a merge -- yet it held a runner slot on every
@@ -1285,6 +1298,7 @@ jobs:
 
   docstring-gate:
     name: Docstring coverage (interrogate)
+    needs: [commitlint]
     runs-on: docker-x64
     timeout-minutes: 30
     container:
@@ -1313,8 +1327,8 @@ jobs:
     # The delta check it performs (lines changed in this PR vs main) is unique and
     # is kept; only the duplicate execution is gone.
     name: Coverage regression (diff-cover)
+    needs: [commitlint, test]
     if: github.event_name == 'pull_request'
-    needs: [test]
     runs-on: docker-x64
     timeout-minutes: 10
     container:
@@ -1401,8 +1415,8 @@ jobs:
   # is never clobbered.
   changelog:
     runs-on: docker-x64
+    needs: [commitlint, lint]
     timeout-minutes: 30
-    needs: [lint]
     container:
       # Audit 2026-09-12: default node image has no pip ('pip: command not
       # found') — run on the standard python+node image.
@@ -1428,6 +1442,7 @@ jobs:
     # or NEW offenders fail the build. Regenerate deliberately:
     # --update-baseline.
     runs-on: docker-x64
+    needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.11-nodejs22
@@ -1475,6 +1490,7 @@ jobs:
     # asserts >=1 member per required package and no tests/, installs it into a
     # clean venv, then boots both entry points from a non-repo cwd.
     runs-on: docker-x64
+    needs: [commitlint]
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     timeout-minutes: 20
