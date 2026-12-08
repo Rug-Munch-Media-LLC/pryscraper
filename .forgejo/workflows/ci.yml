@@ -233,14 +233,14 @@ jobs:
           # PRs test only the subsystem they touched. The absolute 76% floor
           # stays on non-PR pushes; on PRs the diff-cover job below enforces
           # 75% on CHANGED lines from this same coverage XML.
+          # PRs ALWAYS run the fast x402 subsystem suite. A path-based
+          # fallback to `tests/` made a config-only PR run the entire 8.8k
+          # tree for ~15 minutes while CI was otherwise idle (2026-12-08,
+          # PR #109). The full suite still runs on non-PR pushes/nightly.
           SCOPE="tests/"
           FLOOR="--cov-fail-under=76"
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch --quiet origin main
-            CHANGED=$(git diff --name-only origin/main...HEAD || true)
-            if echo "$CHANGED" | grep -qE '^(src/pry/payments/x402|src/pry/api/routers/commerce|coffer_client)/'; then
-              SCOPE="tests/x402 tests/test_x402_*.py tests/test_api_mcp_x402.py"
-            fi
+            SCOPE="tests/x402 tests/test_x402_*.py tests/test_api_mcp_x402.py"
             # pyproject.toml sets coverage fail_under=76 globally; override it
             # here. The required changed-line gate is diff-cover below.
             FLOOR="--cov-fail-under=0"
