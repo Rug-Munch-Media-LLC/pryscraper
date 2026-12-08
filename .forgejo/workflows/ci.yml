@@ -197,7 +197,7 @@ jobs:
           # required test job before pytest ever started. Use the image's
           # interpreter directly.
           python3 --version
-          python3 -m venv --allow-existing .venv
+          python3 -m venv .venv
           uv pip install --python .venv/bin/python -e ".[dev]"
           # The staged-package secret-scan test shells out to gitleaks; the
           # scanner fails open when the binary is missing (by design), so CI
