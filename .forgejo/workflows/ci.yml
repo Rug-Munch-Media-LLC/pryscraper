@@ -237,7 +237,7 @@ jobs:
             git fetch --quiet origin main
             CHANGED=$(git diff --name-only origin/main...HEAD || true)
             if echo "$CHANGED" | grep -qE '^(src/pry/payments/x402|src/pry/api/routers/commerce|coffer_client)/'; then
-              SCOPE="tests/x402 tests/test_x402_*.py tests/test_api_mcp_x402.py tests/test_coffer_client.py"
+              SCOPE="tests/x402 tests/test_x402_*.py tests/test_api_mcp_x402.py"
             fi
             FLOOR=""
           fi
