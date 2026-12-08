@@ -7,6 +7,7 @@ so a tx that never matched still surfaces as a 402 rather than a schema 400.
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from .intent import payment_intent_digest
@@ -16,6 +17,8 @@ if TYPE_CHECKING:
     from .intent_proof import IntentProof
 
 __all__ = ["verify_payment_intent"]
+
+log = logging.getLogger(__name__)
 
 
 def _parties_ok(proof: IntentProof) -> str:
@@ -37,7 +40,8 @@ def _recover_signer(proof: IntentProof) -> tuple[str, str]:
         from eth_keys import keys as eth_keys  # type: ignore[import-untyped]
         from eth_keys.exceptions import BadSignature  # type: ignore[import-untyped]
         from eth_utils.exceptions import ValidationError  # type: ignore[import-untyped]
-    except ImportError:
+    except ImportError as e:
+        log.warning("x402_intent_crypto_unavailable", extra={"error": str(e)})
         return "", "eth-keys is not installed"
     try:
         claim = proof.claim
@@ -57,6 +61,7 @@ def _recover_signer(proof: IntentProof) -> tuple[str, str]:
             return "", f"malformed intent_signature v byte: {raw[64]}"
         signer = eth_keys.PublicKey.recover_from_msg_hash(digest, eth_keys.Signature(bytes(raw)))
     except (ValueError, TypeError, BadSignature, ValidationError) as e:
+        log.warning("x402_intent_signature_unverifiable", extra={"error": str(e)})
         return "", f"intent_signature is unverifiable: {e}"
     return signer.to_address().lower(), ""
 
