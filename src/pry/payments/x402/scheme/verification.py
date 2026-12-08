@@ -7,7 +7,8 @@ function, one reason to change.
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
 
-from .._config import EIP7702_RPC
+import pry.payments.x402._config as _cfg
+
 from .networks import (
     CAIP2_NETWORK_IDS,
     VERIFICATION_STATUS,
@@ -21,7 +22,7 @@ __all__ = ["has_verification_path"]
 def _evm_rpc_configured(network: str) -> bool:
     network_id = normalize_network_id(network)
     short = next((k for k, v in CAIP2_NETWORK_IDS.items() if v == network_id), "")
-    return any(key and bool(EIP7702_RPC.get(key)) for key in (network, network_id, short))
+    return any(key and bool(_cfg.EIP7702_RPC.get(key)) for key in (network, network_id, short))
 
 
 def has_verification_path(network: str) -> bool:

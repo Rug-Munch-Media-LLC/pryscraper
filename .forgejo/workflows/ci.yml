@@ -239,7 +239,9 @@ jobs:
             if echo "$CHANGED" | grep -qE '^(src/pry/payments/x402|src/pry/api/routers/commerce|coffer_client)/'; then
               SCOPE="tests/x402 tests/test_x402_*.py tests/test_api_mcp_x402.py"
             fi
-            FLOOR=""
+            # pyproject.toml sets coverage fail_under=76 globally; override it
+            # here. The required changed-line gate is diff-cover below.
+            FLOOR="--cov-fail-under=0"
           fi
           echo "test scope: $SCOPE"
           pytest $SCOPE --maxfail=10 -q --tb=short -n 4 --dist loadfile \
