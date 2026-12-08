@@ -12,13 +12,28 @@ from ..enums import X402Network, X402Scheme
 from ..networks import (
     _asset_on_network,
     _default_networks_for_asset,
-    has_verification_path,
     resolve_pay_to,
 )
+from ..verification import has_verification_path
 from .catalog import _to_atomic
 
 if TYPE_CHECKING:
     from .context import AcceptRequest
+
+
+def _legacy_option(req: AcceptRequest, network: str, asset: str, amount: int) -> dict[str, Any]:
+    """One V1 accept entry for a verifiable (network, asset) pair."""
+    return {
+        "scheme": X402Scheme.EXACT.value,
+        "network": network,
+        "maxAmountRequired": str(amount),
+        "resource": req.resource_url,
+        "description": req.description or req.price_info.get("description", req.operation),
+        "mimeType": req.mime_type,
+        "payToAddress": resolve_pay_to(network),
+        "asset": asset,
+        "extra": {"name": asset, "version": "2", "operation": req.operation},
+    }
 
 
 def build_legacy_accepts(req: AcceptRequest) -> list[dict[str, Any]]:
@@ -43,20 +58,7 @@ def build_legacy_accepts(req: AcceptRequest) -> list[dict[str, Any]]:
             if not _asset_on_network(asset, network):
                 continue
             amount = _to_atomic(price_info["price_usd"], asset)
-            pay_to = resolve_pay_to(network)  # family-aware; "" when unconfigured
-            accepts.append(
-                {
-                    "scheme": X402Scheme.EXACT.value,
-                    "network": network,
-                    "maxAmountRequired": str(amount),
-                    "resource": resource_url,
-                    "description": description or price_info.get("description", operation),
-                    "mimeType": mime_type,
-                    "payToAddress": pay_to,
-                    "asset": asset,
-                    "extra": {"name": asset, "version": "2", "operation": operation},
-                }
-            )
+            accepts.append(_legacy_option(req, network, asset, amount))
     if accepts:
         return accepts
     # Final fallback, only when BASE can actually be verified (F5).

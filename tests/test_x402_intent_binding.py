@@ -8,6 +8,7 @@ from eth_keys import keys as eth_keys
 
 from pry.payments.x402.handler import X402Handler
 from pry.payments.x402.intent import payment_intent_digest
+from pry.payments.x402.intent_context import bind_intent
 
 PAYER_KEY = "0x" + "22" * 32
 NETWORK = "eip155:8453"
@@ -60,11 +61,7 @@ async def test_watcher_cannot_claim_another_payers_tx(tmp_path: object) -> None:
     payment_id, tx_hash = "watchpid", "0x" + "aa" * 32
     payer, _ = _signed_intent(payment_id, tx_hash)
     result = await _handler(tmp_path, payer).verify_payment(
-        payment_id,
-        tx_hash,
-        network=NETWORK,
-        asset=ASSET,
-        amount_usd=AMOUNT,
+        payment_id, tx_hash, network=NETWORK, asset=ASSET, amount_usd=AMOUNT
     )
     assert result["verified"] is False
     assert "intent" in result["reason"]
@@ -75,15 +72,11 @@ async def test_watcher_cannot_claim_another_payers_tx(tmp_path: object) -> None:
 async def test_wrong_key_cannot_claim_the_tx(tmp_path: object) -> None:
     payment_id, tx_hash = "wrongkeypid", "0x" + "bb" * 32
     payer, _ = _signed_intent(payment_id, tx_hash)
-    signature = _sign(payment_id, tx_hash, "0x" + "33" * 32)  # attacker's key
-    result = await _handler(tmp_path, payer).verify_payment(
-        payment_id,
-        tx_hash,
-        network=NETWORK,
-        asset=ASSET,
-        amount_usd=AMOUNT,
-        payer=payer,
-        intent_signature=signature,
+    signature = _sign(payment_id, tx_hash, "0x" + "33" * 32)
+    handler = _handler(tmp_path, payer)
+    bind_intent(handler, payer, signature)
+    result = await handler.verify_payment(
+        payment_id, tx_hash, network=NETWORK, asset=ASSET, amount_usd=AMOUNT
     )
     assert result["verified"] is False
     assert "intent signer" in result["reason"]
@@ -93,13 +86,9 @@ async def test_wrong_key_cannot_claim_the_tx(tmp_path: object) -> None:
 async def test_payer_with_valid_signed_intent_is_verified(tmp_path: object) -> None:
     payment_id, tx_hash = "honestpid", "0x" + "cc" * 32
     payer, signature = _signed_intent(payment_id, tx_hash)
-    result = await _handler(tmp_path, payer).verify_payment(
-        payment_id,
-        tx_hash,
-        network=NETWORK,
-        asset=ASSET,
-        amount_usd=AMOUNT,
-        payer=payer,
-        intent_signature=signature,
+    handler = _handler(tmp_path, payer)
+    bind_intent(handler, payer, signature)
+    result = await handler.verify_payment(
+        payment_id, tx_hash, network=NETWORK, asset=ASSET, amount_usd=AMOUNT
     )
     assert result["verified"] is True, result

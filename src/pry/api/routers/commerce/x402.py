@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Request
 
-from pry.api.routers.commerce import x402_views
+from pry.api.routers.commerce import x402_payloads, x402_views
 from pry.api.routers.commerce.x402_payloads import PayRequest  # noqa: TC001 — runtime for FastAPI
 from pry.core.errors import InvalidRequestError
 
@@ -58,23 +58,22 @@ async def x402_payment_request(
 
 
 @router.post("/v1/x402/verify", tags=["x402"], summary="Verify a x402 payment was settled")
-async def x402_verify_payment(
-    payment_id: str = Body(...),
-    tx_hash: str = Body(...),
-    network: str = Body(""),
-    asset: str = Body(""),
-    amount_usd: float = Body(0.0),
-    payer: str = Body(""),
-    intent_signature: str = Body(""),
-) -> dict[str, Any]:
+async def x402_verify_payment(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     """Verify a payment on-chain; the server price overrides a client amount.
 
-    ``payer`` + ``intent_signature`` bind an EIP-7702 claim to its on-chain
-    sender (F4); a copied tx hash without them is refused.
+    A flat JSON body is accepted for compatibility; ``payer`` and
+    ``intent_signature`` bind an EIP-7702 claim to its sender (F4).
     """
-    return await x402_views.verify_payload(
-        payment_id, tx_hash, network, asset, amount_usd, payer, intent_signature
+    fields = x402_payloads.VerifyFields(
+        payment_id=str(payload.get("payment_id", "")),
+        tx_hash=str(payload.get("tx_hash", "")),
+        network=str(payload.get("network", "")),
+        asset=str(payload.get("asset", "")),
+        amount_usd=float(payload.get("amount_usd", 0.0)),
+        payer=str(payload.get("payer", "")),
+        intent_signature=str(payload.get("intent_signature", "")),
     )
+    return await x402_views.verify_payload(fields)
 
 
 @router.post(

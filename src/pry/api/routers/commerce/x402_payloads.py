@@ -7,9 +7,26 @@ to. Kept separate from ``x402_views`` so each module stays single-purpose.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel
+
+from pry.payments.x402.intent_context import bind_intent
+
+__all__ = ["PayRequest", "VerifyFields", "build_pay_payload", "verify_and_settle"]
+
+
+@dataclass(frozen=True)
+class VerifyFields:
+    payment_id: str
+    tx_hash: str
+    network: str
+    asset: str
+    amount_usd: float
+    payer: str = ""
+    intent_signature: str = ""
+
 
 logger = logging.getLogger(__name__)
 
@@ -77,13 +94,9 @@ async def verify_and_settle(payload: dict[str, Any]) -> tuple[dict[str, Any], An
         "amount_usd": payload["amount_usd"],
         "operation": payload["operation"],
     }
+    bind_intent(handler, payload.get("payer_wallet", ""), payload.get("intent_signature", ""))
     verify_result = await handler.verify_payment(
-        payload["payment_id"],
-        payload["tx_hash"],
-        caller_key=payload["caller_key"],
-        payer=payload.get("payer_wallet", ""),
-        intent_signature=payload.get("intent_signature", ""),
-        **common,
+        payload["payment_id"], payload["tx_hash"], caller_key=payload["caller_key"], **common
     )
     if not verify_result.get("verified"):
         return verify_result, None

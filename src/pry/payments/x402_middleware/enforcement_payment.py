@@ -12,6 +12,7 @@ import json
 import logging
 from typing import Any
 
+from pry.payments.x402.intent_context import bind_intent
 from pry.payments.x402_middleware.enforcement_payment_checks import (
     _attestation_rejected,
     _attested_atomic_for,
@@ -24,14 +25,20 @@ from pry.payments.x402_middleware.enforcement_payment_checks import (
 logger = logging.getLogger(__name__)
 
 
+def _payer_of(payload: dict[str, Any]) -> str:
+    return str(payload.get("payer") or payload.get("payer_wallet") or "")
+
+
+def _bind_request_intent(handler: object, payload: dict[str, Any]) -> None:
+    bind_intent(handler, _payer_of(payload), str(payload.get("intent_signature") or ""))
+
+
 async def _verify_and_settle(
     mw: Any,
     parsed: tuple[str, str, str, str, float],
     operation: str,
     caller_key: str,
     attested_atomic: int | None,
-    payer: str = "",
-    intent_signature: str = "",
 ) -> dict[str, Any] | None:
     """Facilitator verify then settle. Returns the settlement, or None.
 
@@ -47,8 +54,6 @@ async def _verify_and_settle(
         operation=operation,
         caller_key=caller_key,
         attested_required_atomic=attested_atomic,
-        payer=payer,
-        intent_signature=intent_signature,
     )
     if not verify_result.get("verified"):
         return None
@@ -124,15 +129,12 @@ async def _handle_presented_payment(
         await mw._send_payment_required(operation, path, send)
         return True
     network, asset, amount_usd = parsed[2], parsed[3], parsed[4]
-    payer = str(payload.get("payer") or payload.get("payer_wallet") or "")
-    intent_signature = str(payload.get("intent_signature") or "")
+    _bind_request_intent(mw.handler, payload)
     attested_atomic = _attested_atomic_for(attest_body, network, asset)
     if not _price_bound(operation, amount_usd, asset, network, caller_key, path):
         await mw._send_payment_required(operation, path, send)
         return True
-    settlement = await _verify_and_settle(
-        mw, parsed, operation, caller_key, attested_atomic, payer, intent_signature
-    )
+    settlement = await _verify_and_settle(mw, parsed, operation, caller_key, attested_atomic)
     if settlement is None:
         return False
     if _settle_failed(settlement):

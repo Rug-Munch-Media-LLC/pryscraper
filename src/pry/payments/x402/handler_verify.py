@@ -30,6 +30,8 @@ from pry.payments.x402.handler_verify_record import (
     fire_verify_failure_hooks,
 )
 from pry.payments.x402.intent_binding import verify_payment_intent
+from pry.payments.x402.intent_context import _bound_proof
+from pry.payments.x402.intent_proof import VerifyClaim
 from pry.payments.x402.metrics import record_operation_call, record_verify_failure
 
 logger = logging.getLogger(__name__)
@@ -52,6 +54,31 @@ class VerifyError(Exception):
         super().__init__(reason)
 
 
+def _enforce_intent(
+    handler: object, result: dict[str, Any], claim: VerifyClaim
+) -> dict[str, Any] | None:
+    """Refuse an EIP-7702 claim whose signed intent is missing or wrong (F4)."""
+    sender = str(result.get("payer") or "") if result.get("verified") else ""
+    if not sender:
+        return None
+    proof = _bound_proof(handler, claim, sender)
+    ok, reason = verify_payment_intent(proof)
+    if ok:
+        return None
+    logger.warning(
+        "x402_payment_intent_not_proven",
+        extra={"payment_id": claim.payment_id, "reason": reason},
+    )
+    return {
+        "verified": False,
+        "reason": f"payment intent not proven: {reason}",
+        "settlement": result.get("settlement"),
+        "facilitator": result.get("facilitator", "eip-7702"),
+        "network": claim.network,
+        "http_status": 400,
+    }
+
+
 class VerifyMixin:
     """Payment verification methods for X402Handler."""
 
@@ -65,8 +92,6 @@ class VerifyMixin:
         operation: str = "",
         caller_key: str = "",
         attested_required_atomic: int = 0,
-        payer: str = "",
-        intent_signature: str = "",
     ) -> dict[str, Any]:
         """Verify a payment via the x402 facilitator router.
 
@@ -130,35 +155,13 @@ class VerifyMixin:
             )
             record_verify_failure(network, f"facilitator error: {e}")
             return {"verified": False, "reason": f"facilitator error: {e}", "settlement": None}
-        # F4: on the EIP-7702 self-verify path the receipt names its sender.
-        # A bare tx hash is a bearer voucher unless the claimant proves they
-        # are that sender. Enforce only once the receipt would otherwise have
-        # been accepted, so a mismatched tx still surfaces as a normal 402.
-        on_chain_payer = str(result.get("payer") or "") if result.get("verified") else ""
-        if on_chain_payer:
-            ok, reason = verify_payment_intent(
-                payment_id=payment_id,
-                tx_hash=tx_hash,
-                network=network,
-                asset=asset,
-                amount_usd=amount_usd,
-                payer=payer,
-                intent_signature=intent_signature,
-                on_chain_from=on_chain_payer,
-            )
-            if not ok:
-                logger.warning(
-                    "x402_payment_intent_not_proven",
-                    extra={"payment_id": payment_id, "reason": reason},
-                )
-                return {
-                    "verified": False,
-                    "reason": f"payment intent not proven: {reason}",
-                    "settlement": result.get("settlement"),
-                    "facilitator": result.get("facilitator", "eip-7702"),
-                    "network": network,
-                    "http_status": 400,
-                }
+        denial = _enforce_intent(
+            self,
+            result,
+            VerifyClaim(payment_id, tx_hash, network, asset, amount_usd),
+        )
+        if denial is not None:
+            return denial
         # Replay-hardening (fix #1): a tx_hash may only be consumed once, and the
         # check-then-record sequence is serialized under ``_verify_lock`` so two
         # concurrent requests carrying the same tx_hash cannot both pass. The lock
@@ -201,8 +204,6 @@ class VerifyMixin:
         operation: str = "",
         caller_key: str = "",
         attested_required_atomic: int = 0,
-        payer: str = "",
-        intent_signature: str = "",
     ) -> dict[str, Any]:
         """Verify a payment, raising :class:`VerifyError` on failure.
 
@@ -219,8 +220,6 @@ class VerifyMixin:
             operation=operation,
             caller_key=caller_key,
             attested_required_atomic=attested_required_atomic,
-            payer=payer,
-            intent_signature=intent_signature,
         )
         if not result.get("verified"):
             raise VerifyError(

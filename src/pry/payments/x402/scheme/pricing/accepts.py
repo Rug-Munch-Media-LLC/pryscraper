@@ -9,10 +9,10 @@ from typing import Any
 from ..enums import _STABLECOIN_ASSETS, X402Scheme
 from ..networks import (
     SUPPORTED_ASSETS,
-    has_verification_path,
     normalize_network_id,
     resolve_pay_to,
 )
+from ..verification import has_verification_path
 from .catalog import (
     X402_PRICING,
     _public_base_url,

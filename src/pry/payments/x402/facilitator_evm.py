@@ -154,62 +154,65 @@ def eip7702_matches(
     return False, f"unsupported asset {asset} for EIP-7702 self-verify on {network}"
 
 
+async def _7702_proof(
+    rpc: str,
+    tx_hash: str,
+    network: str,
+    asset: str,
+    amount_usd: float,
+) -> tuple[dict[str, Any], dict[str, Any], str]:
+    """Fetch and check the receipt; returns (tx, receipt, failure_reason)."""
+    async with httpx.AsyncClient(timeout=X402_TIMEOUT_SECONDS) as client:
+        receipt = await rpc_call(client, rpc, "eth_getTransactionReceipt", [tx_hash])
+        if not receipt or receipt.get("status") != "0x1":
+            return {}, receipt or {}, "EIP-7702 receipt not found or tx failed"
+        tx = await rpc_call(client, rpc, "eth_getTransactionByHash", [tx_hash])
+        if not tx:
+            return {}, receipt, "EIP-7702 tx not found"
+        ok, reason = eip7702_matches(tx, network, asset, amount_usd)
+        if not ok:
+            return {}, receipt, f"EIP-7702 payment mismatch: {reason}"
+        return tx, receipt, ""
+
+
 async def eip7702_verify(
     tx_hash: str,
     network: str,
     asset: str,
     amount_usd: float,
 ) -> dict[str, Any]:
-    """EIP-7702 self-verify: poll RPC for tx receipt AND check payTo/amount.
-    A successful receipt alone is NOT proof of payment. We require:
-    - the tx to have been sent to the facilitator's wallet (native) or to
-      the asset's token contract with a transfer() to our wallet (ERC-20);
-    - the transferred value to be >= the server-side price.
+    """EIP-7702 self-verify: poll RPC for a receipt AND check payTo/amount.
+
+    A successful receipt alone is NOT proof of payment: the tx must pay our
+    wallet at least the server-side price. The receipt's sender is returned so
+    the handler can bind the claim to a signed intent (F4).
     """
     rpc = EIP7702_RPC.get(_eip7702_rpc_key(network) or network)
     if not rpc:
         return {"verified": False, "reason": f"No EIP-7702 RPC for {network}"}
     try:
-        async with httpx.AsyncClient(timeout=X402_TIMEOUT_SECONDS) as client:
-            receipt = await rpc_call(client, rpc, "eth_getTransactionReceipt", [tx_hash])
-            if not receipt or receipt.get("status") != "0x1":
-                return {
-                    "verified": False,
-                    "reason": "EIP-7702 receipt not found or tx failed",
-                    "settlement": receipt or None,
-                    "facilitator": "eip-7702",
-                }
-            tx = await rpc_call(client, rpc, "eth_getTransactionByHash", [tx_hash])
-            if not tx:
-                return {
-                    "verified": False,
-                    "reason": "EIP-7702 tx not found",
-                    "settlement": receipt,
-                    "facilitator": "eip-7702",
-                }
-            ok, reason = eip7702_matches(tx, network, asset, amount_usd)
-            if not ok:
-                return {
-                    "verified": False,
-                    "reason": f"EIP-7702 payment mismatch: {reason}",
-                    "settlement": receipt,
-                    "facilitator": "eip-7702",
-                }
-            return {
-                "verified": True,
-                "reason": "",
-                "settlement": receipt,
-                "facilitator": "eip-7702",
-                # The receipt proves money moved, not WHO is claiming it.
-                # The handler binds this sender to the signed intent (F4).
-                "payer": str(tx.get("from") or ""),
-            }
+        tx, receipt, reason = await _7702_proof(rpc, tx_hash, network, asset, amount_usd)
     except (httpx.HTTPError, httpx.RequestError) as e:
         logger.warning(
             "payments_exception_swallowed",
             extra={"error": str(e), "handler": "eip7702_verify"},
         )
         return {"verified": False, "reason": f"EIP-7702 verify failed: {e}", "settlement": None}
+    if reason:
+        return {
+            "verified": False,
+            "reason": reason,
+            "settlement": receipt or None,
+            "facilitator": "eip-7702",
+        }
+    return {
+        "verified": True,
+        "reason": "",
+        "settlement": receipt,
+        "facilitator": "eip-7702",
+        # The receipt proves money moved, not WHO is claiming it (F4).
+        "payer": str(tx.get("from") or ""),
+    }
 
 
 def eip7702_settlement(
