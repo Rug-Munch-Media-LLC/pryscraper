@@ -1467,7 +1467,7 @@ jobs:
           .venv/bin/python -m pip install --quiet --upgrade pip
           .venv/bin/python -m pip install --quiet -e .
       - name: Structure gate (canonical R0 public surface, ccn, params)
-        run: python3 "$CANON_DIR/scripts/quality_gate.py" --repo .
+        run: python3 "${CANON_DIR:?}/scripts/quality_gate.py" --repo .
       - name: Monkeypatch gate (per-repo ratchet)
         run: python3 scripts/check-monkeypatch.py --repo .
       - name: Antipattern gate (per-repo ratchet)
