@@ -1466,8 +1466,16 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet --upgrade pip
           .venv/bin/python -m pip install --quiet -e .
-      - name: Structure gate (≤200-line cap, shrink-only)
-        run: python3 scripts/check-structure.py --repo . --scan-root src/pry --scan-root src/pry/payments/x402/solana_transfer/ --scan-root src/pry/commerce/reconciliation/ --scan-root tests --scan-root scripts --scan-root datasets/sports_data/derivatives --scan-root datasets/sports_data/parlay_legs/
+      - name: Structure gate (canonical R0 public surface, ccn, params)
+        # 2026-12-11: replaces the vendored structure fork. Canon owns the rule
+        # (max_module_public_funcs = 1), the number and the verdict. The path is a
+        # runner-provided variable, so a PUBLIC workflow carries no internal host path.
+        run: |
+          test -s "${CANON_DIR:?}/quality-thresholds.json" || {
+            echo "FATAL: CANON_DIR is not mounted — a skip here would be a false pass" >&2
+            exit 1
+          }
+          python3 "$CANON_DIR/scripts/quality_gate.py" --repo .
       - name: Monkeypatch gate (per-repo ratchet)
         run: python3 scripts/check-monkeypatch.py --repo .
       - name: Antipattern gate (per-repo ratchet)
