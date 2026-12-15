@@ -43,7 +43,7 @@ DEFAULT_MAX_MS = 45_000
 #: Task -> the one registered entry point that owns it. No fabricated names:
 #: every value is a tool present in ``PRY_TOOLS`` (asserted in the tests).
 CANONICAL: dict[str, tuple[str, ...]] = {
-    "search": ("pry_mega_search", "pry_serp"),
+    "search": ("pry_mega_search", "pry_cache_search", "pry_serp"),
     "scrape": ("pry_scrape", "pry_crawl"),
     "extract": ("pry_extract", "pry_template"),
     "structure": ("pry_parse_document", "pry_screenshot"),
@@ -86,6 +86,7 @@ _GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "search",
             "mega_search",
+            "cache",
             "serp",
             "news",
             "papers",

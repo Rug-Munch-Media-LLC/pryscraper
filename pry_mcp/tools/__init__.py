@@ -22,6 +22,7 @@ from . import (
     attention,
     bidding,
     billing,
+    cache,
     climate,
     compliance,
     crypto,
@@ -68,6 +69,7 @@ from .annotations import _TOOL_ANNOTATIONS, _annotations_for
 from .appstore import _APP_STORE_TOOL_FNS, call_app_store_tool
 from .attention import call_attention_tool
 from .bidding import _BIDDING_TOOL_FNS, call_bidding_tool
+from .cache import call_cache_tool
 from .climate import _CLIMATE_TOOL_FNS, call_climate_tool
 from .compliance import _COMPLIANCE_TOOL_FNS, call_compliance_tool
 from .crypto import _crypto_module_unavailable, call_crypto_tool
@@ -153,6 +155,7 @@ __all__ = [
     "call_app_store_tool",
     "call_attention_tool",
     "call_bidding_tool",
+    "call_cache_tool",
     "call_climate_tool",
     "call_compliance_tool",
     "call_crypto_tool",
@@ -208,6 +211,7 @@ PRY_TOOLS: list[dict[str, Any]] = [
     *sports_live_intel.PRY_TOOLS,
     *sports_context.PRY_TOOLS,
     *mega_search.PRY_MEGA_SEARCH_TOOLS,
+    *cache.PRY_CACHE_TOOLS,
     *scraping.PRY_SOURCE_TOOLS,
     *climate.PRY_TOOLS,
     *research.PRY_TOOLS,

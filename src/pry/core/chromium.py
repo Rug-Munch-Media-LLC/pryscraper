@@ -19,6 +19,30 @@ same single browser, i.e. no capability is traded for the size win.
 
 from __future__ import annotations
 
+import glob
+import os
+
 CHROMIUM_CHANNEL = "chromium"
 
-__all__ = ["CHROMIUM_CHANNEL"]
+
+def _first_existing(paths: list[str]) -> str | None:
+    return next((p for p in paths if p and os.path.isfile(p)), None)
+
+
+def _executable() -> str | None:
+    """Resolve the shipped Chromium binary (full build, not headless-shell)."""
+    configured = os.getenv("PRY_CHROMIUM_EXECUTABLE", "").strip()
+    found = sorted(glob.glob("/ms-playwright/chromium-*/chrome-linux64/chrome"))
+    paths = [
+        configured,
+        *reversed(found),
+        "/usr/bin/google-chrome",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+    ]
+    return _first_existing(paths)
+
+
+CHROMIUM_EXECUTABLE = _executable()
+
+__all__ = ["CHROMIUM_CHANNEL", "CHROMIUM_EXECUTABLE"]

@@ -22,9 +22,13 @@ Result = dict[str, Any]
 ENGINE_WEIGHTS: dict[str, float] = {
     "searxng": 1.30,
     "duckduckgo": 1.15,
+    "bing": 1.10,
+    "startpage": 1.08,
     "mojeek": 1.05,
     "seznam": 1.00,
+    "wikipedia": 0.98,
     "yahoo": 0.95,
+    "marginalia": 0.85,
     "qwant": 0.90,
 }
 
@@ -39,6 +43,13 @@ MIN_CONSENSUS = 2
 ENGINE_HOSTS: dict[str, str] = {
     "searxng": "localhost",
     "duckduckgo": "html.duckduckgo.com",
+    "bing": "www.bing.com",
+    "startpage": "www.startpage.com",
+    "mojeek": "www.mojeek.com",
+    "seznam": "search.seznam.cz",
+    "wikipedia": "en.wikipedia.org",
+    "yahoo": "search.yahoo.com",
+    "marginalia": "search.marginalia.nu",
     "qwant": "api.qwant.com",
 }
 

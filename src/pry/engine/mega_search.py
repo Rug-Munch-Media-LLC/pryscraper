@@ -23,7 +23,17 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-from pry.engine import engine_mojeek, engine_qwant, engine_seznam, engine_yahoo, web_search as ws
+from pry.engine import (
+    engine_bing,
+    engine_marginalia,
+    engine_mojeek,
+    engine_qwant,
+    engine_seznam,
+    engine_startpage,
+    engine_wikipedia,
+    engine_yahoo,
+    web_search as ws,
+)
 from pry.engine.fetch_lanes import lane_table
 
 # Re-exported under the historical private names: callers and tests already use
@@ -32,8 +42,6 @@ from pry.engine.fetch_lanes import lane_table
 from pry.engine.mega_scoring import (
     DEFAULT_ENGINES,
     ENGINE_HOSTS,
-    MIN_CONSENSUS,
-    agreeing,
     score,
 )
 from pry.engine.url_key import url_key
@@ -57,7 +65,7 @@ _PER_ENGINE = 12
 #
 # This is also the pool's hard deadline (_fan_out waits at most this long), so
 # it must sit above the slowest observed leg with headroom.
-PER_ENGINE_TIMEOUT = 15.0
+PER_ENGINE_TIMEOUT = 30.0
 # Reserved out of the budget for merge/response assembly, so wall time stays
 # inside PER_ENGINE_TIMEOUT.
 _RESPONSE_RESERVE = 0.05
@@ -82,6 +90,10 @@ ENGINE_SOURCES: dict[str, tuple[Any, str]] = {
     "yahoo": (engine_yahoo, "search_yahoo"),
     "qwant": (engine_qwant, "search_qwant"),
     "mojeek": (engine_mojeek, "search_mojeek"),
+    "bing": (engine_bing, "search_bing"),
+    "startpage": (engine_startpage, "search_startpage"),
+    "marginalia": (engine_marginalia, "search_marginalia"),
+    "wikipedia": (engine_wikipedia, "search_wikipedia"),
 }
 
 
@@ -135,15 +147,10 @@ async def _fan_out(
             name, rows, ms = future.result()
             grouped[name] = rows
             per_engine_ms[name] = ms
-        hits = sum(1 for rows in grouped.values() if rows)
-        # Exit early only once the AGREEMENT threshold is met, not on two hits.
-        # Measured 2026-11-18: this broke at two legs, so searxng (1.4s) plus
-        # mojeek (11s) cancelled seznam/yahoo/ddg while they were still working
-        # and reported them as "failed". With only two legs surviving, every
-        # result carried consensus: 1 -- the cross-engine ranking that is the
-        # whole reason to run six engines was inert. Callers wanting single-engine
-        # latency should call the searxng lane directly.
-        if agreeing(grouped) >= MIN_CONSENSUS and hits >= MIN_CONSENSUS:
+        # Wait for every configured leg (bounded by the shared deadline) so a
+        # fast pair of engines cannot cancel the slower independent indexes.
+        # Mega-search's value is cross-engine consensus, not first-answer speed.
+        if not pending:
             break
     outstanding = sorted(futures[f] for f in pending)
     consumed = int((time.perf_counter() - started) * 1000)
