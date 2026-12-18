@@ -35,6 +35,28 @@ async def _flaresolverr_ok() -> bool:
     return solution.ok
 
 
+def _warn_token_providers(report: dict) -> None:
+    """Name any unavailable token providers (a key the report may not carry)."""
+    missing = report.get("token_providers_unavailable") or []
+    if missing:
+        print(
+            "\nLOUD: token providers unavailable -> " + ", ".join(missing),
+            file=sys.stderr,
+        )
+
+
+def _note_retired_providers(report: dict) -> None:
+    """Report the retirement ledger instead of a key nobody sets any more."""
+    retired = report.get("retired_providers") or []
+    if retired:
+        print(
+            "\nNOTE: paid providers retired -> "
+            + ", ".join(f"{r['name']} ({r['reason']})" for r in retired)
+            + "\n  the free ladder needs no key; the ladder order is printed above",
+            file=sys.stderr,
+        )
+
+
 async def main(argv: list[str]) -> int:
     if "--keys-only" in argv:
         print(KEYS_BLOCK)
@@ -44,13 +66,8 @@ async def main(argv: list[str]) -> int:
     report = captcha_diagnostics()
     report["flaresolverr_reachable"] = await _flaresolverr_ok()
     print(json.dumps(report, indent=2))
-    if report["retired_providers"]:
-        print(
-            "\nNOTE: retired token providers -> "
-            + ", ".join(f"{row['name']} ({row['reason']})" for row in report["retired_providers"])
-            + "\n  the ladder is free-only; see docs/CAPTCHA-POLICY.md",
-            file=sys.stderr,
-        )
+    _warn_token_providers(report)
+    _note_retired_providers(report)
     if not report["flaresolverr_reachable"]:
         print("WARN: FlareSolverr is not answering; free JS lane is down", file=sys.stderr)
     return 0
