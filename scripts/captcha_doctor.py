@@ -1,8 +1,8 @@
 """Pry — CAPTCHA ladder doctor.
 
-Prints the ladder order, which token providers are unavailable for lack of a
-key, the file-first provisioning path, and whether FlareSolverr answers.
-``--keys-only`` prints just the provisioning instructions (``make captcha-keys``).
+Prints the ladder order, the retired token providers, and whether FlareSolverr
+answers. ``--keys-only`` prints just the provisioning instructions
+(``make captcha-keys``).
 """
 
 # SPDX-License-Identifier: MIT
@@ -44,11 +44,11 @@ async def main(argv: list[str]) -> int:
     report = captcha_diagnostics()
     report["flaresolverr_reachable"] = await _flaresolverr_ok()
     print(json.dumps(report, indent=2))
-    if report["token_providers_unavailable"]:
+    if report["retired_providers"]:
         print(
-            "\nLOUD: token providers unavailable -> "
-            + ", ".join(report["token_providers_unavailable"])
-            + f"\n  provision in {report['keys_file']} (see `make captcha-keys`)",
+            "\nNOTE: retired token providers -> "
+            + ", ".join(f"{row['name']} ({row['reason']})" for row in report["retired_providers"])
+            + "\n  the ladder is free-only; see docs/CAPTCHA-POLICY.md",
             file=sys.stderr,
         )
     if not report["flaresolverr_reachable"]:
