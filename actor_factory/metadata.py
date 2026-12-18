@@ -30,6 +30,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from actor_factory.spec import ActorSpec
 
+from actor_factory.store_listing import build_listing
+
 API_BASE = "https://api.apify.com/v2"
 
 # Verified against PUT /v2/acts schema-validation on 2026-08-26
@@ -217,9 +219,9 @@ def build_pricing_infos(spec: ActorSpec) -> dict[str, Any]:
 
 
 def build_publication_payload(spec: ActorSpec) -> dict[str, Any]:
-    """Full metadata PUT body: public + categorized + priced."""
+    """Full metadata PUT body: public + categorized + priced + Store copy."""
     return {
-        "title": spec.title,
+        **build_listing(spec),
         "description": spec.description,
         "isPublic": True,
         "categories": [category_for(spec.name)],

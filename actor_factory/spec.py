@@ -53,9 +53,10 @@ VALID_EDITORS = {
 SYNTHETIC_EVENTS = {"apify-actor-start", "apify-default-dataset-item"}
 
 # Curated badge PNG icon pack (repo-relative asset path). The canonical
-# per-actor icon is the 256px rounded-square gradient badge; badge-512 is
-# the hi-dpi twin. Both live under assets/actors/icons and are named after
-# the preset (e.g. pry-universal-scraper.png). See assets/actors/icons/.
+# per-actor icon is the 256px Pry brand badge (black tile, lime glyph,
+# corner fold); badge-512 is the hi-dpi twin. Both live under
+# assets/actors/icons and are named after the preset (e.g.
+# pry-universal-scraper.png), rendered by scripts/gen_actor_icons.py.
 ICON_DIR_256 = "assets/actors/icons/badge-256"
 ICON_DIR_512 = "assets/actors/icons/badge-512"
 

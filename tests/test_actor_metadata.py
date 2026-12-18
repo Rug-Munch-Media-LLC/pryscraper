@@ -102,7 +102,9 @@ class TestPublicationPayload:
         for name, spec in ALL_PRESETS.items():
             payload = build_publication_payload(spec)
             assert payload["isPublic"] is True, name
-            assert payload["title"] == spec.title, name
+            assert 5 <= len(payload["title"]) <= 60, name
+            assert len(payload["seoTitle"]) <= 50, name
+            assert len(payload["seoDescription"]) <= 156, name
             assert payload["description"] == spec.description, name
             cats = payload["categories"]
             assert isinstance(cats, list), name
