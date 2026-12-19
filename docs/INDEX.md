@@ -6,7 +6,7 @@ CODE_OF_CONDUCT, AGENTS (agent contract), RADICLE (P2P mirror), SKILL.
 ## Strategy (`docs/strategy/`)
 | Doc | What it covers |
 |---|---|
-| ACTOR-FACTORY.md | How the 112-Actor factory works end to end |
+| ACTOR-FACTORY.md | How the Actor factory works end to end (109 presets, measured 2026-12-18) |
 | ACTOR-STANDARDS.md | Store-readiness rules every Actor must pass |
 | ACTOR-STORE-STRATEGY.md | Apify launch + growth plan |
 | LICENSING_PRICING_STRATEGY.md | Dual-license + PPE tier rationale |
@@ -40,6 +40,12 @@ CODE_OF_CONDUCT, AGENTS (agent contract), RADICLE (P2P mirror), SKILL.
 | FAQ.md | Common questions |
 | MCP_X402_AUDIT.md | x402/MCP payment system review |
 | IMAGEGEN-RUNBOOK.md | Brand asset generation |
+
+## Design (`docs/design/`)
+| Doc | What it covers |
+|---|---|
+| METHOD-MEMORY.md | Methodology memory |
+| X402-APIFY-MCP-MONETIZATION.md | Selling Pry tools via x402 on Apify + MCP stores: the three lanes, the preset-to-x402 pricing mapping, wallet/credential gaps |
 
 ## ADRs — `docs/adr/` · Specs — `docs/specs/`
 | GO-LIVE.md | Marketplace (Actify/Glama/MCP Registry) go-live + rollback checklist |
