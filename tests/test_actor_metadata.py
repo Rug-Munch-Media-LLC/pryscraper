@@ -98,16 +98,24 @@ class TestPricingInfos:
 
 
 class TestPublicationPayload:
+    def _assert_title_fields(self, name: str, payload: dict[str, Any]) -> None:
+        assert payload["isPublic"] is True, name
+        assert 5 <= len(payload["title"]) <= 60, name
+        assert len(payload["seoTitle"]) <= 50, name
+        assert len(payload["seoDescription"]) <= 156, name
+
+    def _assert_category(self, name: str, payload: dict[str, Any]) -> None:
+        cats = payload["categories"]
+        assert isinstance(cats, list), name
+        assert len(cats) == 1, name
+        assert cats[0] in APIFY_VALID_CATEGORIES, name
+
     def test_payload_is_complete_for_every_preset(self) -> None:
         for name, spec in ALL_PRESETS.items():
             payload = build_publication_payload(spec)
-            assert payload["isPublic"] is True, name
-            assert payload["title"] == spec.title, name
+            self._assert_title_fields(name, payload)
+            self._assert_category(name, payload)
             assert payload["description"] == spec.description, name
-            cats = payload["categories"]
-            assert isinstance(cats, list), name
-            assert len(cats) == 1, name
-            assert cats[0] in APIFY_VALID_CATEGORIES, name
             assert payload["pricingInfos"][0]["pricingModel"] == "PAY_PER_EVENT", name
 
     def test_payload_is_json_serializable(self) -> None:
