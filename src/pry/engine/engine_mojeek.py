@@ -19,7 +19,7 @@ import re
 from typing import Any
 from urllib.parse import quote_plus
 
-from pry.core.chromium import CHROMIUM_CHANNEL
+from pry.core.chromium import CHROMIUM_CHANNEL, CHROMIUM_EXECUTABLE
 from pry.engine.altcha import solve_altcha
 
 logger = logging.getLogger(__name__)
@@ -41,34 +41,42 @@ async def _settled_html(page: Any, url: str) -> str:
     return await page.content()
 
 
+def _launch_kwargs() -> dict[str, Any]:
+    kwargs: dict[str, Any] = {
+        "headless": True,
+        "args": ["--no-sandbox", "--disable-blink-features=AutomationControlled"],
+    }
+    if CHROMIUM_EXECUTABLE:
+        kwargs["executable_path"] = CHROMIUM_EXECUTABLE
+    else:
+        kwargs["channel"] = CHROMIUM_CHANNEL
+    return kwargs
+
+
+async def _fetch_html(url: str) -> str:
+    from playwright.async_api import async_playwright
+
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(**_launch_kwargs())
+        try:
+            ctx = await browser.new_context(
+                user_agent=_UA, locale="en-US", viewport={"width": 1400, "height": 900}
+            )
+            page = await ctx.new_page()
+            await page.goto(url, timeout=60000, **_GOTO)
+            await page.wait_for_timeout(2500)
+            if await solve_altcha(page):
+                return await _settled_html(page, url)
+            return await page.content()
+        finally:
+            await browser.close()
+
+
 async def search_mojeek(query: str, num_results: int) -> list[dict[str, Any]]:
     """Search Mojeek, solving its Altcha gate. Returns [] on any failure."""
-    try:
-        from playwright.async_api import async_playwright
-    except Exception as exc:  # noqa: BLE001 - optional dependency
-        logger.debug("mojeek_playwright_missing", extra={"error": str(exc)})
-        return []
     url = _MOJEEK_URL.format(q=quote_plus(query))
     try:
-        async with async_playwright() as pw:
-            browser = await pw.chromium.launch(
-                headless=True,
-                channel=CHROMIUM_CHANNEL,
-                args=["--no-sandbox", "--disable-blink-features=AutomationControlled"],
-            )
-            try:
-                ctx = await browser.new_context(
-                    user_agent=_UA, locale="en-US", viewport={"width": 1400, "height": 900}
-                )
-                page = await ctx.new_page()
-                await page.goto(url, timeout=60000, **_GOTO)
-                await page.wait_for_timeout(2500)
-                if await solve_altcha(page):
-                    html = await _settled_html(page, url)
-                else:
-                    html = await page.content()
-            finally:
-                await browser.close()
+        html = await _fetch_html(url)
     except Exception as exc:  # noqa: BLE001 - never raise
         logger.debug("mojeek_search_failed", extra={"error": str(exc)})
         return []

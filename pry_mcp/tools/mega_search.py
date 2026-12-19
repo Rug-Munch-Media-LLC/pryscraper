@@ -137,7 +137,19 @@ async def call_mega_search_tool(name: str, arguments: dict[str, Any]) -> Any:
             ],
             "isError": False,
         }
-    return await mega_search(**_kwargs(arguments))
+    payload = await mega_search(**_kwargs(arguments))
+    _cache_results(arguments, payload)
+    return payload
+
+
+def _cache_results(arguments: dict[str, Any], payload: Any) -> None:
+    try:
+        from pry_mcp import search_cache
+
+        results = payload.get("results", []) if isinstance(payload, dict) else []
+        search_cache._remember(str(arguments.get("query") or ""), results)
+    except Exception:
+        logger.debug("mega_search_cache_write_failed", exc_info=True)
 
 
 __all__ = ["PRY_MEGA_SEARCH_TOOLS", "call_mega_search_tool"]

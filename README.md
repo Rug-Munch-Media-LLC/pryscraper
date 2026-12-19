@@ -3,10 +3,11 @@
 For the exact networks and assets the x402 gate can actually verify (and
 which ones are catalogue-only), see [Supported networks and assets](docs/SUPPORTED-NETWORKS.md).
 
-A self-hosted scraping service and CLI: fetch a page, get clean Markdown or typed
-JSON back, with Cloudflare handling and JS rendering available when a plain HTTP
-request is not enough. Built for people who would rather run their own fetcher
-than buy API credits.
+A self-hosted web-intelligence platform: consensus search across independent
+engines, an FTS cache of every result, clean scraping and crawling, browser and
+CAPTCHA handling, named automation actors, and an MCP server with 103 tools.
+Built for people who would rather run their own search and fetch stack than buy
+API credits.
 
 **Status:** production · **Licence:** MIT for most of the tree; the stealth/browser
 layer is under BSL 1.1 — read [LICENSE](LICENSE) and
@@ -54,8 +55,16 @@ The MCP entry points are installed alongside the CLI (`pry-mcp`,
   that need it.
 - **Actors.** Named, parameterised scraping jobs live in `src/pry/actors/`, so a
   recurring target is configuration rather than new code.
-- **MCP server.** Exposes scrape/extract/crawl as MCP tools for agent runtimes —
-  101 tools across 33 categories, backed by 110 templates across those categories.
+- **Mega search with consensus ranking.** One query fans out to SearXNG,
+  DuckDuckGo, Bing, Startpage, Mojeek, Seznam, Yahoo, Wikipedia and Marginalia;
+  results are deduped by URL and ranked by cross-engine agreement and term
+  relevance. See [docs/SEARCH.md](docs/SEARCH.md).
+- **Searchable result cache.** Every mega-search is persisted to one SQLite FTS5
+  store and exposed as `pry_cache_search` / `pry_cache_stats`, so repeat research
+  costs no live query and survives rate limits.
+- **MCP server.** Exposes search, cache, scrape/extract/crawl, actors and domain
+  intel as MCP tools for agent runtimes — 103 tools across 33 categories, backed
+  by 110 templates across those categories.
 - **Self-host first.** Postgres/SQLite for job state, Redis optional. No vendor
   account is required for the core path.
 
