@@ -43,28 +43,39 @@ def _row(name: str, spec: object) -> str:
     )
 
 
+def _select_names(only: list[str] | None) -> list[str]:
+    """Preset names, optionally narrowed to an --only subset (pry- prefix optional)."""
+    names = sorted(ALL_PRESETS)
+    if not only:
+        return names
+    wanted = {n.removeprefix("pry-") for n in only}
+    return [n for n in names if n.removeprefix("pry-") in wanted]
+
+
+def _write_json_dir(names: list[str], target: str) -> int:
+    """One payload JSON per actor under `target`."""
+    out = Path(target)
+    out.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        payload = build_publication_payload(ALL_PRESETS[name])
+        (out / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
+    print(f"wrote {len(names)} payload(s) to {out}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export the Apify Store listing for every actor.")
     ap.add_argument("--json", metavar="DIR", default=None, help="write one payload JSON per actor")
     ap.add_argument("--only", nargs="*", default=None, help="subset (with or without pry- prefix)")
     args = ap.parse_args()
 
-    names = sorted(ALL_PRESETS)
-    if args.only:
-        wanted = {n.removeprefix("pry-") for n in args.only}
-        names = [n for n in names if n.removeprefix("pry-") in wanted]
-        if not names:
-            print("ERROR: no preset matched --only", file=sys.stderr)
-            return 2
+    names = _select_names(args.only)
+    if not names:
+        print("ERROR: no preset matched --only", file=sys.stderr)
+        return 2
 
     if args.json:
-        out = Path(args.json)
-        out.mkdir(parents=True, exist_ok=True)
-        for name in names:
-            payload = build_publication_payload(ALL_PRESETS[name])
-            (out / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
-        print(f"wrote {len(names)} payload(s) to {out}")
-        return 0
+        return _write_json_dir(names, args.json)
 
     print(_HEADER)
     print(_RULE)

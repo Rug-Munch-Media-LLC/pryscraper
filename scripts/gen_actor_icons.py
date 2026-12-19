@@ -301,7 +301,7 @@ def _render(name: str, title: str, size: int) -> Image.Image:
     )
     _ticks(d, size, sc, pad)
     _fold(d, size, sc, pad)
-    draw_glyph(_glyph_kind(name, title), d, size // 2, int(size * 0.46), int(size * 0.23), LIME)
+    draw_glyph(_glyph_kind(name, title), d, size // 2, int(size * 0.46), int(size * 0.23))
     _label(d, _short_label(name), size, sc)
     _accent(d, name, size, sc, pad)
     return img

@@ -97,25 +97,6 @@ class InputField:
             object.__setattr__(self, "editor", "number")  # frozen dataclass
 
     def _default_editor(self) -> str:
-        if self.type == "boolean":
-            return "checkbox"
-        if self.type == "integer":
-            return "integer"
-        if self.type == "float":
-            return "float"
-        if self.type == "object":
-            return "json"
-        if self.type == "array":
-            return (
-                "requestListSources"
-                if self.name in ("urls", "requests", "start_urls")
-                else "stringList"
-            )
-        if self.enum:
-            return "select"
-        return "textfield"
-
-    def _default_editor(self) -> str:
         if self.type in ("integer", "float"):
             return "number"
         if self.type == "boolean":
