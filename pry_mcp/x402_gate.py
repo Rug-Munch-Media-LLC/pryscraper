@@ -29,13 +29,12 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi.responses import JSONResponse
 
+from pry_mcp.x402_tool_prices import operation_for_tool
+
 if TYPE_CHECKING:
     from fastapi import Request
 
 logger = logging.getLogger(__name__)
-
-#: X402_PRICING operation that funds one MCP tool invocation.
-MCP_X402_OPERATION = "mcp_tool_call"
 
 
 def _handler() -> Any:
@@ -56,14 +55,19 @@ def _caller_key(request: Request) -> str:
         return ""
 
 
+def _tool_of(body: dict[str, Any]) -> str:
+    """The tool name in a JSON-RPC tools/call body, or ''."""
+    params = body.get("params")
+    return str(params.get("name") or "") if isinstance(params, dict) else ""
+
+
 def _challenge(request: Request, body: dict[str, Any]) -> JSONResponse:
     """HTTP 402 with PAYMENT-REQUIRED + a JSON-RPC error envelope carrying it."""
-    params = body.get("params")
-    tool = str(params.get("name") or "") if isinstance(params, dict) else ""
+    tool = _tool_of(body)
     resource = f"/mcp#tool={tool}" if tool else "/mcp"
     description = f"MCP tools/call: {tool}" if tool else "MCP tools/call"
     payload, x402_headers = _handler().create_payment_required(
-        MCP_X402_OPERATION,
+        operation_for_tool(tool),
         resource=resource,
         description=description,
         multi_asset=True,
@@ -90,18 +94,19 @@ def _challenge(request: Request, body: dict[str, Any]) -> JSONResponse:
 def payment_required(request: Request, body: dict[str, Any]) -> JSONResponse | None:
     """Allow a settled X-Payment-Id through, else return the 402 challenge."""
     payment_id = request.headers.get("x-payment-id", "").strip()
+    operation = operation_for_tool(_tool_of(body))
     if payment_id:
         handler = _handler()
         handler.refresh()
         caller_key = _caller_key(request)
-        if handler.is_paid(payment_id, caller_key=caller_key, operation=MCP_X402_OPERATION):
+        if handler.is_paid(payment_id, caller_key=caller_key, operation=operation):
             from pry.payments.x402.settlement_gate import is_settled
 
             if is_settled(handler, payment_id):
                 request.scope["x402_verified"] = {
                     "payment_id": payment_id,
                     "caller": caller_key,
-                    "operation": MCP_X402_OPERATION,
+                    "operation": operation,
                 }
                 return None
             logger.warning("mcp_x402_payment_not_settled", extra={"payment_id": payment_id})
