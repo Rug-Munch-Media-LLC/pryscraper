@@ -63,11 +63,22 @@ def _authorize(request: Request, body: dict[str, Any]) -> JSONResponse | None:
     Discovery methods (server/discover, initialize, tools/list,
     resources/list, prompts/list, ping, health) stay public so agents can
     enumerate the surface without a key.
+
+    When the x402 gate is enabled an unauthenticated tools/call answers a 402
+    challenge (PAYMENT-REQUIRED) instead of a 401, and an ``X-Payment-Id``
+    that is paid AND settled for the ``mcp_tool_call`` operation unlocks the
+    call. With x402 off (self-host profile) the answer stays 401.
     """
     if body.get("method") != "tools/call":
         return None
     if request_authorized(request.scope):
         return None
+    from pry.api.kill_switches import X402_ENABLED
+
+    if X402_ENABLED:
+        from pry_mcp.x402_gate import payment_required
+
+        return payment_required(request, body)
     return _rpc_error(401, body.get("id"), -32001, "Unauthorized: tools/call requires an API key")
 
 

@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from pathlib import Path
 
@@ -92,6 +93,7 @@ def test_no_production_rule_repeats_its_own_replacement() -> None:
         try:
             probe = repl_fmt.format(**FACTS)
         except (KeyError, IndexError):  # a literal brace, not a placeholder
+            logging.debug("docs-sync probe: literal brace", exc_info=True)
             continue
         once = re.sub(pattern_fmt.format(**FACTS), probe, probe)
         twice = re.sub(pattern_fmt.format(**FACTS), probe, once)

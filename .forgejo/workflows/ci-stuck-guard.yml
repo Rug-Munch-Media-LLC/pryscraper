@@ -1,0 +1,29 @@
+# ── ci-stuck-guard — fail when an Actions run is stuck (silent-failure guard) ─
+# WHY: 2026-12-20 the rerun of a PR left 12 jobs `running` whose tasks had
+# stopped after 2-3 s and 8 jobs `waiting` with no task at all; the run sat
+# pending for an hour and auto-merge never fired. ci-heartbeat only proves CI
+# *ran* in 24h — it cannot see a run that started and froze.
+# This job FAILS (so the alert fires) when any run is pending/waiting/running/
+# blocked and older than MAX_AGE_MINUTES (default 60).
+name: ci-stuck-guard
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stuck:
+    runs-on: docker-x64
+    timeout-minutes: 10
+    container:
+      image: nikolaik/python-nodejs:python3.12-nodejs22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for stuck runs
+        env:
+          API_BASE: ${{ vars.FORGEJO_URL || github.server_url }}
+          API_TOKEN: ${{ secrets.FORGEJO_TOKEN || github.token }}
+          REPO_SLUG: ${{ github.repository }}
+          MAX_AGE_MINUTES: "60"
+        run: python3 scripts/ci-stuck-guard.py

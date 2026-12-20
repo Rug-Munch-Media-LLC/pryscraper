@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import pytest
 from hypothesis import given, settings, strategies as st
 
@@ -21,6 +23,7 @@ from pry.commerce.reconciliation import (
 try:
     from pry.commerce.reconciliation import matching as new_matching, reporting as new_reporting
 except ImportError:
+    logging.debug("reconciliation module unavailable", exc_info=True)
     new_matching = new_reporting = None
 
 

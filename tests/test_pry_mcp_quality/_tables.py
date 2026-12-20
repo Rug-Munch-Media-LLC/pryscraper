@@ -63,6 +63,13 @@ _LOCAL_SERVER_TOOLS: dict[str, dict[str, Any]] = {
     "pry_help": {},
 }
 
+# Mega-search FTS5 cache tools: locally served from the in-process SQLite cache
+# (pry_mcp/tools/cache.py: call_cache_tool) - no network, no module patch.
+_LOCAL_CACHE_TOOLS: dict[str, dict[str, Any]] = {
+    "pry_cache_search": {"query": "ethereum"},
+    "pry_cache_stats": {},
+}
+
 # Domain tools whose handler calls a SYNCHRONOUS dependency bound at import
 # time; patched with a plain Mock, not AsyncMock (an AsyncMock would return an
 # un-awaited coroutine). Same (module, fns, args) shape as _DOMAIN_TOOLS.
@@ -79,6 +86,7 @@ _COVERED = (
     | set(_REST_PROXY_TOOLS)
     | set(_LOCAL_ACTOR_TOOLS)
     | set(_LOCAL_SERVER_TOOLS)
+    | set(_LOCAL_CACHE_TOOLS)
     | set(_SYNC_DOMAIN_TOOLS)
 )
 

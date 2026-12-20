@@ -22,6 +22,7 @@ from ._support import _call, _fake_module, _patch_module, _server
 from ._tables import (
     _DOMAIN_TOOLS,
     _LOCAL_ACTOR_TOOLS,
+    _LOCAL_CACHE_TOOLS,
     _LOCAL_SERVER_TOOLS,
     _REST_PROXY_TOOLS,
     _SYNC_DOMAIN_TOOLS,
@@ -106,6 +107,17 @@ class TestToolRoundTrips:
         payload = json.loads(resp["result"]["content"][0]["text"])
         assert payload["tool"] == tool_name, f"{tool_name}: {payload}"
         assert payload["groups"], f"{tool_name}: empty group index"
+
+    @pytest.mark.parametrize("tool_name", sorted(_LOCAL_CACHE_TOOLS))
+    async def test_local_cache_tool_success(self, tool_name: str) -> None:
+        """FTS5 cache tools answer from the in-process cache - no network."""
+        srv = _server()
+        resp = await _call(srv, tool_name, _LOCAL_CACHE_TOOLS[tool_name])
+        assert resp["jsonrpc"] == "2.0"
+        assert "error" not in resp, f"{tool_name}: {resp.get('error')}"
+        assert resp["result"]["isError"] is False
+        payload = json.loads(resp["result"]["content"][0]["text"])
+        assert isinstance(payload, dict)
 
     @pytest.mark.parametrize("tool_name", sorted(_LOCAL_ACTOR_TOOLS))
     async def test_local_actor_tool_success(self, tool_name: str) -> None:

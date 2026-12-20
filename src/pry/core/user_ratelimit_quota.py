@@ -59,6 +59,18 @@ def quota_reset_timestamp() -> float:
     return next_month.timestamp()
 
 
+def _month_start_datetime() -> datetime:
+    """Naive UTC datetime for the first instant of the current month.
+
+    ``Usage.created_at`` is a ``timestamp without time zone`` column. Comparing
+    it to a float epoch fails in postgres (``operator does not exist: timestamp
+    without time zone >= double precision``) and the fail-closed quota read then
+    denies every caller as ``quota_unavailable``.
+    """
+    now = datetime.now(UTC)
+    return datetime(now.year, now.month, 1)
+
+
 def month_start_timestamp() -> float:
     """Timestamp of the first instant of the current month (UTC)."""
     now = datetime.now(UTC)
@@ -74,7 +86,7 @@ async def load_quota_from_db(api_key_id: str) -> int:
             result = await session.execute(
                 select(func.coalesce(func.sum(Usage.cost_usd), 0))
                 .where(Usage.api_key_id == api_key_id)
-                .where(Usage.created_at >= month_start_timestamp())
+                .where(Usage.created_at >= _month_start_datetime())
             )
             return int(result.scalar() or 0)
     except SQLAlchemyError as e:

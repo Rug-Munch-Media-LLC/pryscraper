@@ -1,5 +1,7 @@
 # pryscraper
 
+mcp-name: io.rugmunch/pry
+
 For the exact networks and assets the x402 gate can actually verify (and
 which ones are catalogue-only), see [Supported networks and assets](docs/SUPPORTED-NETWORKS.md).
 
