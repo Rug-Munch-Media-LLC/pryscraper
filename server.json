@@ -447,7 +447,7 @@
 		},
 		{
 			"name": "pry_actor_catalog",
-			"description": "List every Pry Apify Store actor (109) with description, category, pricing events and per-event USD price. Store parity surface: anything runnable on Apify is discoverable here. Filter by optional 'domain' substring (e.g. 'monitor', 'crypto', 'seo'). Supports offset/limit pagination over the full catalog."
+			"description": "List every Pry Apify Store actor (113) with description, category, pricing events and per-event USD price. Store parity surface: anything runnable on Apify is discoverable here. Filter by optional 'domain' substring (e.g. 'monitor', 'crypto', 'seo'). Supports offset/limit pagination over the full catalog."
 		},
 		{
 			"name": "pry_actor_run",

@@ -58,7 +58,7 @@ client ──POST /v1/scrape──▶ auth + x402 gate
 - **REST**: `/v1/scrape`, `/v1/crawl`, `/v1/map`, `/v1/extract`, `/v1/templates/execute`.
 - **MCP**: 103 tools in 33 categories at `/mcp/` (Streamable HTTP) and `/mcp/sse` (SSE), plus stdio via `pry-mcp`.
 - **Payments**: x402 on seven networks — Base, Ethereum, Arbitrum, Optimism, Polygon, Solana, TRON.
-- **Library**: 110 scraper templates and 109 actors.
+- **Library**: 110 scraper templates and 113 actors.
 
 ## Prices
 

@@ -59,7 +59,7 @@
 				"title": "Include Lineups",
 				"type": "boolean",
 				"description": "Attach active/projected lineups, injury reports, and minutes projections.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},
@@ -67,7 +67,7 @@
 				"title": "Include Recent Stats",
 				"type": "boolean",
 				"description": "Attach last-N-games player stats with hot/cold streak trends.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},
@@ -75,7 +75,7 @@
 				"title": "Include Matchup Context",
 				"type": "boolean",
 				"description": "Attach defensive-ranking matchup context for the prop slate.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},

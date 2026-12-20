@@ -1,7 +1,7 @@
 # Apify Store Market Research — pry- Actor Opportunity Analysis
 
 > Generated 2026-08-31. Source: apify.com/store scrape + docs.apify.com/actors/publishing.
-> Cross-referenced against the existing presets in `actor_factory/presets/*.json` (109 as of 2026-12-18).
+> Cross-referenced against the existing presets in `actor_factory/presets/*.json` (113 as of 2026-12-20).
 > Purpose: input for the next agent building new presets. No code changes made.
 
 ---

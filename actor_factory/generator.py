@@ -142,7 +142,7 @@ def generate_actor(spec: ActorSpec, out_dir: Path) -> GeneratedActor:
     # dataset schema (storages.dataset) - Apify dataset-schema contract:
     # actorSpecification 1 + JSON-Schema fields + Console Output-tab views.
     dataset_schema = actor_dir / "dataset_schema.json"
-    dataset_schema.write_text(json.dumps(spec._dataset_schema(), indent=4) + "\n")
+    dataset_schema.write_text(json.dumps(_dataset_schema_for(spec), indent=4) + "\n")
     files["dataset_schema.json"] = dataset_schema
 
     # output schema (Store publication REQUIRES it) - link definitions for
@@ -152,6 +152,69 @@ def generate_actor(spec: ActorSpec, out_dir: Path) -> GeneratedActor:
     files["output_schema.json"] = output_schema
 
     return GeneratedActor(out_dir=out_dir, files=files)
+
+
+# Processor-emitted dataset fields that are not part of the base scrape item.
+# Mirrors actor_factory/processors_*.py; tests/test_actors_contract.py enforces
+# that every emitted key is declared here and in the generated schema.
+_PROCESSOR_DATASET_FIELDS: dict[str, dict[str, dict[str, str]]] = {
+    "news": {"articles": {"type": "array", "title": "Articles"}},
+    "audit": {"audit": {"type": "object", "title": "Audit"}},
+    "monitor": {"monitor": {"type": "object", "title": "Monitor"}},
+    "jsondata": {"data": {"type": "object", "title": "Data"}},
+    "extract": {"extracted": {"type": "object", "title": "Extracted"}},
+    "leads": {"leads": {"type": "object", "title": "Leads"}},
+    "price": {"product": {"type": "object", "title": "Product"}},
+    "backlinks": {"outbound_domains": {"type": "array", "title": "Outbound domains"}},
+    "invoice": {"invoice": {"type": "object", "title": "Invoice"}},
+    "seo": {"seo": {"type": "object", "title": "SEO"}},
+    "tech": {"tech": {"type": "object", "title": "Tech"}},
+    "serp": {"serp": {"type": "object", "title": "SERP results"}},
+    "pdfdoc": {
+        "document_text": {"type": "string", "title": "Document text"},
+        "document_type": {"type": "string", "title": "Document type"},
+        "page_count": {"type": "integer", "title": "Page count"},
+        "parser_method": {"type": "string", "title": "Parser method"},
+        "ocr_used": {"type": "boolean", "title": "OCR used"},
+    },
+    "screenshot": {
+        "full_page": {"type": "boolean", "title": "Full page"},
+        "viewport_width": {"type": "integer", "title": "Viewport width"},
+        "screenshot_format": {"type": "string", "title": "Screenshot format"},
+        "screenshot_bytes": {"type": "integer", "title": "Screenshot bytes"},
+    },
+    "crawl": {
+        "depth": {"type": "integer", "title": "Depth"},
+        "links_found": {"type": "integer", "title": "Links found"},
+    },
+    "sslcert": {
+        "host": {"type": "string", "title": "Host"},
+        "warn_days": {"type": "integer", "title": "Warn days"},
+        "certificate": {"type": "object", "title": "Certificate"},
+        "days_left": {"type": "integer", "title": "Days left"},
+        "expiring_soon": {"type": "boolean", "title": "Expiring soon"},
+    },
+    "tokensafety": {
+        "invalid": {"type": "boolean", "title": "Invalid"},
+        "reason": {"type": "string", "title": "Reason"},
+        "signals": {"type": "array", "title": "Signals"},
+        "unavailable": {"type": "string", "title": "Unavailable"},
+    },
+    "sanctions": {
+        "invalid": {"type": "boolean", "title": "Invalid"},
+        "reason": {"type": "string", "title": "Reason"},
+        "matches": {"type": "array", "title": "Matches"},
+        "unavailable": {"type": "string", "title": "Unavailable"},
+    },
+}
+
+
+def _dataset_schema_for(spec: ActorSpec) -> dict[str, Any]:
+    """Dataset schema for ``spec``, including fields its processor emits."""
+    schema = spec._dataset_schema()
+    extra = _PROCESSOR_DATASET_FIELDS.get(spec.processor or "", {})
+    schema["fields"]["properties"].update(extra)
+    return schema
 
 
 def validate_generated(files: dict[str, Path]) -> list[str]:
