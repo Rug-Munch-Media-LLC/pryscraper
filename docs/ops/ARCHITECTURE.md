@@ -25,7 +25,7 @@ OpenTelemetry + Jaeger.
 
 ## Components
 
-- **MCP Layer (99 tools)** — `/mcp` (SSE + Streamable HTTP), `/mcp/messages`
+- **MCP Layer (103 tools)** — `/mcp` (SSE + Streamable HTTP), `/mcp/messages`
   (auth-gated), `/sse`, stdio (`pry mcp serve`).
 - **REST API (v1, 371 operations)** — `/v1/*` (129 router files),
   `/.well-known/*` + `/llms.txt`.

@@ -82,4 +82,4 @@ Pay the quoted amount, then repeat the request with `PAYMENT-SIGNATURE`. The bod
 - [Configuration](configuration) — env vars, wallets, networks.
 - [API reference](api/scrape) — endpoints and schemas.
 - [x402](x402/overview) — payment flow.
-- [MCP server](mcp/overview) — 99 tools.
+- [MCP server](mcp/overview) — 103 tools.

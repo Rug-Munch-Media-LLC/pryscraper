@@ -18,7 +18,7 @@ Pry turns a URL into Markdown, structured JSON, or a screenshot. It escalates th
 }
 ```
 
-Discovery is keyless. A paid `tools/call` needs an x402 payment or an API key. 99 tools are available immediately.
+Discovery is keyless. A paid `tools/call` needs an x402 payment or an API key. 103 tools are available immediately.
 
 ### Self-hosted
 
@@ -56,9 +56,9 @@ client ──POST /v1/scrape──▶ auth + x402 gate
 ## What you get
 
 - **REST**: `/v1/scrape`, `/v1/crawl`, `/v1/map`, `/v1/extract`, `/v1/templates/execute`.
-- **MCP**: 99 tools in 33 categories at `/mcp/` (Streamable HTTP) and `/mcp/sse` (SSE), plus stdio via `pry-mcp`.
+- **MCP**: 103 tools in 33 categories at `/mcp/` (Streamable HTTP) and `/mcp/sse` (SSE), plus stdio via `pry-mcp`.
 - **Payments**: x402 on seven networks — Base, Ethereum, Arbitrum, Optimism, Polygon, Solana, TRON.
-- **Library**: 110 scraper templates and 112 Apify actors.
+- **Library**: 110 scraper templates and 109 actors.
 
 ## Prices
 
