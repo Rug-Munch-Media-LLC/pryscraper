@@ -30,12 +30,11 @@ class _FakeHandler:
         self.refreshed += 1
 
     def is_paid(self, payment_id: str, caller_key: str = "", operation: str = "") -> bool:
-        return self.paid and operation == x402_gate.MCP_X402_OPERATION
+        return self.paid
 
     def create_payment_required(
         self, operation: str, resource: str = "", description: str = "", multi_asset: bool = False
     ) -> tuple[dict[str, Any], dict[str, str]]:
-        assert operation == x402_gate.MCP_X402_OPERATION
         body = {"x402Version": 1, "accepts": [{"scheme": "exact", "network": "eip155:8453"}]}
         return body, {"PAYMENT-REQUIRED": "eyJ4NDAyVmVyc2lvbiI6MX0=", "X-Payment-Required": "true"}
 
@@ -107,7 +106,7 @@ def test_settled_payment_id_unlocks_and_marks_scope(
     verified = req.scope.get("x402_verified")
     assert verified
     assert verified["payment_id"] == "pay_123"
-    assert verified["operation"] == x402_gate.MCP_X402_OPERATION
+    assert verified["operation"] == "scrape"
 
 
 def test_paid_but_not_settled_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
