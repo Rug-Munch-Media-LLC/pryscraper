@@ -26,7 +26,7 @@ CODE_OF_CONDUCT, AGENTS (agent contract), RADICLE (P2P mirror), SKILL.
 | Doc | What it covers |
 |---|---|
 | ARCHITECTURE.md | System architecture (components, 15-tier engine, middleware order, data flow) |
-| TOOLS-CATALOG.md | Full 99-tool / 35+-category breakdown with per-category pricing |
+| TOOLS-CATALOG.md | Full 103-tool / 33-category breakdown with per-category pricing |
 | ADVERTISED-BUT-ABSENT-CAPABILITIES.md | MCP tools that were advertised but never implemented, and why |
 | SITE-MAPPING.md | Site mapping, crawl-to-markdown, and RAG crawl workflows |
 | CONTENT-FILTERING.md | Content filtering, main-content extraction, RAG chunking |

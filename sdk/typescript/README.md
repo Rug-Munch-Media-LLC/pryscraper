@@ -49,7 +49,7 @@ const pry = new PryClient({ apiKey, pay: async (challenge) => sign(challenge.acc
 import { PryMcpClient } from "@pryscraper/sdk";
 const mcp = new PryMcpClient({ url: "https://api.pryscraper.com/mcp/", apiKey });
 await mcp.initialize();
-const tools = await mcp.listTools();          // 99 tools
+const tools = await mcp.listTools();          // 103 tools
 await mcp.callTool("pry_scrape", { url: "https://example.com" });
 ```
 
