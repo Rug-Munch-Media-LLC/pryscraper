@@ -47,6 +47,17 @@ Example: 100 items at 256 MB costs roughly **$0.30** in event charges (platform 
 |---|---|---|---|
 | `cert-checked` | Certificate checked | $0.0030 | One domain's TLS certificate probed. |
 
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `cert-checked` - $0.0030 each: One domain's TLS certificate probed.
+
+- **Per item** - every item the run writes to the dataset is charged `cert-checked` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
+
 ## Input reference
 
 | Field | Type | Required | Description |

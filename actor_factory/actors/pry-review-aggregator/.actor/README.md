@@ -33,15 +33,26 @@ Review Aggregator delivers fresh review aggregator as clean, structured data you
 
 ### How much will it cost to scrape with this Actor?
 
-Billing is **pay-per-event**: you are charged `$0.0015` per `review-collected` (one review collected into the dataset.) - that is **$1.50 per 1,000 items**, with no subscription and no minimum.
+Billing is **pay-per-event**: you are charged `$0.0005` per `review-collected` (one review collected into the dataset.) - that is **$0.50 per 1,000 items**, with no subscription and no minimum.
 
-Example: 100 items at 1024 MB costs roughly **$0.15** in event charges (platform compute adds about $0.0667). The synthetic `apify-actor-start` event covers startup compute. Your spending limit is always respected - the run stops gracefully at the cap.
+Example: 100 items at 1024 MB costs roughly **$0.05** in event charges (platform compute adds about $0.0667). The synthetic `apify-actor-start` event covers startup compute. Your spending limit is always respected - the run stops gracefully at the cap.
 
 ### Events
 
 | Event | Title | Price | Description |
 |---|---|---|---|
-| `review-collected` | Review collected | $0.0015 | One review collected into the dataset. |
+| `review-collected` | Review collected | $0.0005 | One review collected into the dataset. |
+
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `review-collected` - $0.0005 each: One review collected into the dataset.
+
+- **Per item** - every item the run writes to the dataset is charged `review-collected` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
 
 ## Input reference
 

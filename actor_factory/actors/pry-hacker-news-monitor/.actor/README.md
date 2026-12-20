@@ -43,6 +43,17 @@ Example: 100 items at 512 MB costs roughly **$0.05** in event charges (platform 
 |---|---|---|---|
 | `hn-page-scanned` | HN page scanned | $0.0005 | One search result page scanned. |
 
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `hn-page-scanned` - $0.0005 each: One search result page scanned.
+
+- **Per item** - every item the run writes to the dataset is charged `hn-page-scanned` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
+
 ## Input reference
 
 | Field | Type | Required | Description |

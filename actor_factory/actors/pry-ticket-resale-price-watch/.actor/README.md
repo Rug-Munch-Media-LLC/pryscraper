@@ -43,6 +43,17 @@ Example: 100 items at 1024 MB costs roughly **$1.00** in event charges (platform
 |---|---|---|---|
 | `resale-price-captured` | Resale price captured | $0.0100 | One resale ticket price captured with section detail. |
 
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `resale-price-captured` - $0.0100 each: One resale ticket price captured with section detail.
+
+- **Per item** - every item the run writes to the dataset is charged `resale-price-captured` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
+
 ## Input reference
 
 | Field | Type | Required | Description |

@@ -32,12 +32,7 @@
 				"type": "array",
 				"description": "Flag items whose content matches any keyword (lists, delist, futures).",
 				"editor": "stringList",
-				"prefill": [
-					"listing",
-					"delist",
-					"futures",
-					"spot"
-				],
+				"prefill": ["listing", "delist", "futures", "spot"],
 				"default": null,
 				"required": false,
 				"enum": null,
@@ -98,11 +93,7 @@
 				"prefill": null,
 				"default": "medium",
 				"required": false,
-				"enum": [
-					"low",
-					"medium",
-					"high"
-				],
+				"enum": ["low", "medium", "high"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -157,11 +148,7 @@
 				"type": "array",
 				"description": "Filter to specific filing forms.",
 				"editor": "stringList",
-				"prefill": [
-					"10-K",
-					"10-Q",
-					"8-K"
-				],
+				"prefill": ["10-K", "10-Q", "8-K"],
 				"default": null,
 				"required": false,
 				"enum": null,
@@ -222,10 +209,7 @@
 				"prefill": null,
 				"default": "fuzzy",
 				"required": false,
-				"enum": [
-					"exact",
-					"fuzzy"
-				],
+				"enum": ["exact", "fuzzy"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -415,11 +399,7 @@
 				"prefill": null,
 				"default": "economy",
 				"required": false,
-				"enum": [
-					"economy",
-					"business",
-					"first"
-				],
+				"enum": ["economy", "business", "first"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -506,7 +486,7 @@
 				"name": "review-collected",
 				"title": "Review collected",
 				"description": "One review collected into the dataset.",
-				"price_usd": 0.0015
+				"price_usd": 0.0005
 			}
 		],
 		"min_memory_mbytes": 1024,
@@ -979,13 +959,7 @@
 				"prefill": null,
 				"default": "any",
 				"required": false,
-				"enum": [
-					"any",
-					"phase-1",
-					"phase-2",
-					"phase-3",
-					"phase-4"
-				],
+				"enum": ["any", "phase-1", "phase-2", "phase-3", "phase-4"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -1040,11 +1014,7 @@
 				"type": "array",
 				"description": "Flag tenders matching these keywords.",
 				"editor": "stringList",
-				"prefill": [
-					"construction",
-					"software",
-					"consulting"
-				],
+				"prefill": ["construction", "software", "consulting"],
 				"default": null,
 				"required": false,
 				"enum": null,
