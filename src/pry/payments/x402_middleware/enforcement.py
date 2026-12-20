@@ -62,6 +62,66 @@ logger = logging.getLogger(__name__)
 X402_RATE_LIMIT_PER_MIN = int(os.getenv("X402_RATE_LIMIT_PER_MIN", "120"))
 
 
+def _payment_signature(headers: dict[bytes, bytes]) -> str:
+    """The presented payment payload: x402 v2 PAYMENT-SIGNATURE, else v1 X-PAYMENT."""
+    raw = headers.get(b"payment-signature", b"") or headers.get(b"x-payment", b"")
+    return raw.decode()
+
+
+async def _resolve_gate_operation(
+    mw: Any, scope: dict[str, Any], receive: Any, send: Any, path: str
+) -> str:
+    """Resolve the paid operation, or respond and return "" for unknown/misconfigured paths."""
+    # Resolve the operation once, up front, so server-side pricing can be
+    # enforced against any client-supplied amount.
+    operation = resolve_operation(path)
+    if not operation:
+        # No paid prefix matched. The startup audit guarantees every route
+        # is classified; reaching here means the request path escaped both
+        # the free lists and PAID_ENDPOINTS (e.g. a dynamic path not backed
+        # by a registered route). Serve it — 404s from the router are the
+        # correct response for unknown paths, not a payment challenge.
+        await mw.app(scope, receive, send)
+        return ""
+    if _is_misconfigured(operation):
+        # FAIL CLOSED: a paid prefix without pricing is a deployment bug.
+        # The previous behavior silently served the endpoint for free.
+        await _send_misconfigured(send, operation, path)
+        return ""
+    return operation
+
+
+async def _serve_payment_stage(mw: Any, scope: dict[str, Any], receive: Any, send: Any) -> bool:
+    """Pre-verified or presented payment paths; True when a response was sent."""
+    path = scope.get("path", "")
+    operation = resolve_operation(path) or ""
+    caller_key = _caller_key_from_scope(scope)
+    headers = dict(scope.get("headers", []))
+    payment_sig = _payment_signature(headers)
+    payment_id_header = headers.get(b"x-payment-id", b"").decode()
+    batch_id_header = headers.get(b"x-batch-payment-id", b"").decode()
+
+    # Check pre-verified individual payment (expiry + caller-bound);
+    # refresh first so /v1/x402/pay payments are visible here.
+    if await _serve_preverified_payment(
+        mw, scope, receive, send, payment_id_header, caller_key, operation
+    ):
+        return True
+
+    # Check pre-verified batch payment.
+    if await _serve_preverified_batch(
+        mw, scope, receive, send, batch_id_header, caller_key, operation
+    ):
+        return True
+
+    return bool(
+        payment_sig
+        and await _handle_presented_payment(
+            mw, payment_sig, operation, caller_key, path, scope, receive, send
+        )
+    )
+
+
 class X402Middleware:
     """ASGI middleware that gates paid endpoints behind x402 payments.
 
@@ -115,21 +175,8 @@ class X402Middleware:
             return
 
         path = scope.get("path", "")
-        # Resolve the operation once, up front, so server-side pricing can be
-        # enforced against any client-supplied amount.
-        operation = resolve_operation(path)
+        operation = await _resolve_gate_operation(self, scope, receive, send, path)
         if not operation:
-            # No paid prefix matched. The startup audit guarantees every route
-            # is classified; reaching here means the request path escaped both
-            # the free lists and PAID_ENDPOINTS (e.g. a dynamic path not backed
-            # by a registered route). Serve it — 404s from the router are the
-            # correct response for unknown paths, not a payment challenge.
-            await self.app(scope, receive, send)
-            return
-        if _is_misconfigured(operation):
-            # FAIL CLOSED: a paid prefix without pricing is a deployment bug.
-            # The previous behavior silently served the endpoint for free.
-            await _send_misconfigured(send, operation, path)
             return
 
         caller_key = _caller_key_from_scope(scope)
@@ -142,27 +189,7 @@ class X402Middleware:
         if not await _check_rate_limit(self, caller_key, path, send):
             return
 
-        headers = dict(scope.get("headers", []))
-        payment_sig = headers.get(b"payment-signature", b"").decode()
-        payment_id_header = headers.get(b"x-payment-id", b"").decode()
-        batch_id_header = headers.get(b"x-batch-payment-id", b"").decode()
-
-        # Check pre-verified individual payment (expiry + caller-bound);
-        # refresh first so /v1/x402/pay payments are visible here.
-        if await _serve_preverified_payment(
-            self, scope, receive, send, payment_id_header, caller_key, operation
-        ):
-            return
-
-        # Check pre-verified batch payment.
-        if await _serve_preverified_batch(
-            self, scope, receive, send, batch_id_header, caller_key, operation
-        ):
-            return
-
-        if payment_sig and await _handle_presented_payment(
-            self, payment_sig, operation, caller_key, path, scope, receive, send
-        ):
+        if await _serve_payment_stage(self, scope, receive, send):
             return
 
         await self._send_payment_required(operation, path, send)
