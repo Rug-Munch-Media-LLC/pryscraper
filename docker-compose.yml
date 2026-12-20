@@ -161,6 +161,7 @@ services:
       - no-new-privileges:true
     networks:
       - default
+      - rmi-local-services
     # Network separation (2026-08-31 coupling audit #10): pry no longer joins
     # the shared rmi_network. The DataBus bridge reaches rmi-backend over the
     # public API route (same backend process, same RMI_INTERNAL_KEY auth);
@@ -680,3 +681,8 @@ volumes:
 
 # No external networks — pry is fully self-contained (own pg/redis).
 # DataBus bridge → rmi-backend goes over the public API URL (see pry env).
+
+networks:
+  rmi-local-services:
+    name: rmi-local-services_default
+    external: true

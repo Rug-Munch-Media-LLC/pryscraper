@@ -327,7 +327,7 @@
 		},
 		{
 			"name": "pry_mega_search",
-			"description": "Search the web with every engine at once and return one consensus-ranked list. Six independent engines are queried in parallel and each hit is ranked by how many engines independently found it, so a link four engines agree on outranks one only a single engine returned. Use when you want the best possible answer and do not need page bodies; for full-page reading use pry_search instead. For example pry_mega_search(query='best rust web frameworks 2026', num_results=10) returns one deduplicated list where every result reports how many engines found it."
+			"description": "Search the web with every engine at once and return one consensus-ranked list. Ten independent engines are queried in parallel (then semantically reranked with Qwen3-Reranker-8B, failover 0.6B, then consensus) and each hit is ranked by how many engines independently found it, so a link four engines agree on outranks one only a single engine returned. Use when you want the best possible answer and do not need page bodies; for full-page reading use pry_search instead. For example pry_mega_search(query='best rust web frameworks 2026', num_results=10) returns one deduplicated list where every result reports how many engines found it."
 		},
 		{
 			"name": "pry_scrape_methods",

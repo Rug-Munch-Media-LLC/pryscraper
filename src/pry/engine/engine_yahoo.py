@@ -1,16 +1,13 @@
-"""Pry — Yahoo search engine.
+"""Pry - Yahoo search engine (FlareSolverr).
 
-Serves a JS challenge to non-browser clients, so pages are fetched through
-FlareSolverr. Yahoo's own chrome (scout, yimg) is filtered from the results.
+Yahoo's h3 anchor titles embed a cite/URL prefix (``domainhttps://url \u203a pathTitle``).
+The engine unescapes entities; megasearch's ``clean_title`` strips the prefix in
+the merge. Yahoo's own chrome (scout, yimg) is filtered from the results.
 """
 
-# SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Rug Munch Media LLC
-#
-# Part of Pry — https://git.rugmunch.io/RugMunchMedia/pryscraper
-# Licensed under MIT. See LICENSE.
 from __future__ import annotations
 
+import html
 import logging
 import re
 from typing import Any
@@ -20,7 +17,6 @@ from pry.engine.flaresolverr import fetch_via_flaresolverr
 
 logger = logging.getLogger(__name__)
 
-
 _TAG = re.compile(r"<[^>]+>")
 _YAHOO_URL = "https://search.yahoo.com/search?p={q}"
 _EXT_HOSTS = (
@@ -29,26 +25,40 @@ _EXT_HOSTS = (
 )
 
 
+def _yahoo_row(href: str, title: str) -> dict[str, Any] | None:
+    if re.search(_EXT_HOSTS, href):
+        return None
+    clean = " ".join(_TAG.sub("", html.unescape(title)).split())[:200]
+    return {"url": href, "title": clean, "snippet": ""}
+
+
+def _take(
+    out: list[dict[str, Any]], seen: set[str], row: dict[str, Any] | None, limit: int
+) -> bool:
+    if row is None or row["url"] in seen:
+        return False
+    seen.add(row["url"])
+    out.append(row)
+    return len(out) >= limit
+
+
+def _rows(page: str, num_results: int) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    matches = re.findall(
+        r'<h3[^>]*>.*?<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', page or "", re.I | re.S
+    )
+    for href, title in matches:
+        if _take(out, seen, _yahoo_row(href, title), num_results):
+            break
+    return out
+
+
 async def search_yahoo(query: str, num_results: int) -> list[dict[str, Any]]:
     """Yahoo via FlareSolverr, filtering its own chrome (scout/yimg)."""
     try:
-        html = await fetch_via_flaresolverr(_YAHOO_URL.format(q=quote_plus(query)))
-        if not html:
-            return []
-        out: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for href, title in re.findall(
-            r'<h3[^>]*>.*?<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>',
-            html,
-            re.I | re.S,
-        ):
-            if re.search(_EXT_HOSTS, href) or href in seen:
-                continue
-            seen.add(href)
-            out.append({"url": href, "title": _TAG.sub("", title).strip()[:200], "snippet": ""})
-            if len(out) >= num_results:
-                break
-        return out
+        page = await fetch_via_flaresolverr(_YAHOO_URL.format(q=quote_plus(query)))
+        return _rows(page, num_results) if page else []
     except Exception as exc:  # noqa: BLE001 - never raise
         logger.debug("yahoo_search_failed", extra={"error": str(exc)})
         return []

@@ -258,7 +258,7 @@ an x402 operation with server-authoritative pricing.
 |------|-----------|:-----:|---------|
 | `pry_serp` | `serp` | $0.003 | Google SERP scrape (organic + AI Overview + PAA) |
 | `pry_trends` | `trends` | $0.003 | Google Trends interest timeline |
-| `pry_mega_search` | `mega_search` | $0.003 | Consensus web search — six engines queried in parallel, hits ranked by cross-engine agreement |
+| `pry_mega_search` | `mega_search` | $0.003 | Consensus web search — ten engines queried in parallel, hits ranked by cross-engine agreement, then Qwen3-Reranker-8B semantic rerank (failover 0.6B) |
 
 ### news_intelligence (1)
 | Tool | Operation | Price | Purpose |

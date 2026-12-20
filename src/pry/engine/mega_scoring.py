@@ -1,8 +1,8 @@
-"""Mega search scoring — how strongly one engine's hit counts.
+"""Mega search scoring - how strongly one engine's hit counts.
 
 Separated from the fan-out and the merge because these are pure functions over
 rows: they have no I/O, no deadline, and no knowledge of which engines are
-online. Keeping them here means the ranking can be tested without launching six
+online. Keeping them here means the ranking can be tested without launching
 browsers, and the fan-out module stays about concurrency only.
 
 Part of Pry - https://git.rugmunch.io/RugMunchMedia/pryscraper
@@ -11,6 +11,8 @@ Licensed under MIT. See LICENSE.
 
 from __future__ import annotations
 
+import html as _html
+import re
 from typing import Any
 
 from pry.engine.url_key import url_key
@@ -36,7 +38,6 @@ ENGINE_WEIGHTS: dict[str, float] = {
 DEFAULT_ENGINES: tuple[str, ...] = tuple(ENGINE_WEIGHTS)
 
 #: How many engines must return the SAME url for it to count as agreement.
-#: This is the threshold the fan-out waits for before it stops early.
 MIN_CONSENSUS = 2
 
 #: Host each engine calls, so a response can name the lane that answered.
@@ -53,51 +54,108 @@ ENGINE_HOSTS: dict[str, str] = {
     "qwant": "api.qwant.com",
 }
 
+_WORD_RE = re.compile(r"[a-z0-9]+")
+_TAG_RE = re.compile(r"<[^>]+>")
+#: Yahoo-style title prefix: ``<domain>https://<url> \u203a en \u203a portal<Title>`` -
+#: the URL stops at the first uppercase character after the host so the real
+#: title stays, while lowercase breadcrumb segments (``\u203a en``) are consumed.
+_URL_PREFIX = re.compile(r"^.*?https?://[^\s\u203aA-Z]+(?:\s*\u203a\s*[a-z0-9._-]+)*\s*", re.S)
 
-def term_overlap(query: str, *fields: str) -> float:
-    """Fraction of the query's meaningful terms present in ``fields``.
 
-    Terms of three characters or fewer are ignored: they match almost any English
-    text and would reward unrelated pages.
+def _tokens(text: str) -> set[str]:
+    return set(_WORD_RE.findall(str(text).lower()))
+
+
+def _word_matches(term: str, word: str) -> bool:
+    if word.startswith(term):
+        return True
+    return len(word) >= 4 and term.startswith(word)
+
+
+def _stem_match(term: str, hay: set[str]) -> bool:
+    if len(term) < 4:
+        return False
+    return any(_word_matches(term, word) for word in hay)
+
+
+def _term_hit(term: str, hay: set[str]) -> bool:
+    if term in hay:
+        return True
+    return _stem_match(term, hay)
+
+
+def _term_overlap(query: str, *fields: str) -> float:
+    """Fraction of the query's meaningful tokens present in ``fields``.
+
+    TOKEN match, never substring: measured 2026-12-20, the old rule
+    ``t in haystack`` let ``"sqd"`` match ``"squared"`` and ranked
+    "Square D | Schneider Electric" for an SQD query. Tokens of three
+    characters or fewer count as exact tokens; tokens of four or more match a
+    stem by prefix on either side (``transfer`` <-> ``transfers``).
     """
-    terms = [t for t in query.lower().split() if len(t) > 2]
+    terms = list(dict.fromkeys(t for t in _tokens(query) if len(t) > 2))
     if not terms:
         return 0.0
-    haystack = " ".join(fields).lower()
-    return sum(1 for t in terms if t in haystack) / len(terms)
+    hay = _tokens(" ".join(fields))
+    if not hay:
+        return 0.0
+    hits = sum(1 for term in terms if _term_hit(term, hay))
+    return hits / len(terms)
+
+
+def _strip_url_prefix(text: str) -> str:
+    if "http" not in text:
+        return text
+    match = _URL_PREFIX.match(text)
+    if match:
+        return text[match.end() :].strip()
+    return text
+
+
+def _strip_breadcrumb(text: str) -> str:
+    if "\u203a" not in text:
+        return text
+    tail = text.rsplit("\u203a", 1)[1].strip()
+    if tail:
+        return tail
+    return text
+
+
+def _clean_title(text: str) -> str:
+    """One clean title: no markup, no HTML entities, no URL/domain prefix.
+
+    Measured shapes this normalises (2026-12-20):
+      ``sqd.devhttps://sqd.devSQD. The Onchain Data Layer``
+          -> ``SQD. The Onchain Data Layer``
+      ``docs.sqd.devhttps://docs.sqd.dev \u203a en \u203a portalPortal API introduction``
+          -> ``Portal API introduction ...``
+    An anchor whose text is ONLY a display URL (``https://host \u203a a \u203a b``)
+    becomes empty so the merge keeps another engine's real title for that URL.
+    """
+    cleaned = _TAG_RE.sub("", _html.unescape(str(text or "")))
+    cleaned = " ".join(cleaned.split())
+    cleaned = _strip_url_prefix(cleaned)
+    cleaned = _strip_breadcrumb(cleaned)
+    return cleaned[:200]
 
 
 def score(entry: Result, engines: dict[str, int], query: str) -> float:
     """Rank one merged result.
 
     Three signals, summed:
-      * the summed weight of every engine that returned it — the consensus value
+      * the summed weight of every engine that returned it - the consensus value
         that makes this lane worth running;
       * a small bonus for appearing high in a result list;
       * query-term overlap with the title and snippet, which keeps a
         high-consensus but off-topic hit from outranking a precise one.
-
-    Args:
-        entry: Merged result carrying ``engines`` (name -> best position).
-        engines: Per-engine best positions for this URL.
-        query: The original query.
-
-    Returns:
-        A comparable float; higher is better.
     """
     weight = sum(ENGINE_WEIGHTS.get(e, 0.8) for e in engines)
-    overlap = term_overlap(query, str(entry.get("title") or ""), str(entry.get("snippet") or ""))
+    overlap = _term_overlap(query, str(entry.get("title") or ""), str(entry.get("snippet") or ""))
     return weight + 0.5 / (1 + min(engines.values())) + overlap
 
 
 def _agreeing(grouped: dict[str, list[Result]]) -> int:
-    """How many distinct URLs were returned by MIN_CONSENSUS or more engines.
-
-    This is the number the fan-out waits for. It is deliberately a count of
-    AGREED URLs rather than of engines that answered: six engines returning six
-    disjoint lists agree on nothing, and stopping there would truncate the vote
-    that this lane exists to take.
-    """
+    """How many distinct URLs were returned by MIN_CONSENSUS or more engines."""
     seen: dict[str, int] = {}
     for rows in grouped.values():
         for row in rows:
@@ -106,18 +164,11 @@ def _agreeing(grouped: dict[str, list[Result]]) -> int:
     return sum(1 for count in seen.values() if count >= MIN_CONSENSUS)
 
 
-def agreeing(grouped: dict[str, list[Result]]) -> int:
-    """Public wrapper for :func:`_agreeing` (fan-out uses this)."""
-    return _agreeing(grouped)
-
-
 __all__ = [
     "DEFAULT_ENGINES",
     "ENGINE_HOSTS",
     "ENGINE_WEIGHTS",
     "MIN_CONSENSUS",
     "Result",
-    "agreeing",
     "score",
-    "term_overlap",
 ]

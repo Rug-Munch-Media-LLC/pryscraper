@@ -1,4 +1,4 @@
-"""Mega search — fan out across every engine, merge by cross-engine consensus.
+"""Mega search - fan out across every engine, merge by cross-engine consensus.
 
 Engines run concurrently under one hard deadline and the call returns as soon as
 two engines agree, so one slow or dead engine cannot hold it. Ranking is
@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import asyncio
 import atexit
+import html as _html
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -42,6 +44,7 @@ from pry.engine.fetch_lanes import lane_table
 from pry.engine.mega_scoring import (
     DEFAULT_ENGINES,
     ENGINE_HOSTS,
+    _clean_title,
     score,
 )
 from pry.engine.url_key import url_key
@@ -81,6 +84,16 @@ _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mega-search")
 
 Result = dict[str, Any]
 Positions = dict[str, dict[str, int]]
+
+
+@dataclass(frozen=True)
+class SearchOptions:
+    """Per-call options (bundled to stay inside the 5-parameter ceiling)."""
+
+    engines: tuple[str, ...] | None = None
+    per_engine_timeout: float = PER_ENGINE_TIMEOUT
+    rerank: bool = True
+
 
 # Engine -> (module, attribute); explicit so a module move fails loudly here.
 ENGINE_SOURCES: dict[str, tuple[Any, str]] = {
@@ -165,6 +178,21 @@ async def _fan_out(
     }
 
 
+def _row_fields(row: Result) -> tuple[str, str]:
+    title = _clean_title(str(row.get("title") or ""))
+    snippet = " ".join(_html.unescape(str(row.get("snippet") or "")).split())[:500]
+    return title, snippet
+
+
+def _absorb(entry: Result, engine: str, title: str, snippet: str) -> None:
+    if len(title) > len(str(entry["title"])):
+        entry["title"] = title
+    if len(snippet) > len(str(entry["snippet"])):
+        entry["snippet"] = snippet
+    if engine not in entry["engines"]:
+        entry["engines"].append(engine)
+
+
 def _collect(grouped: dict[str, list[Result]]) -> tuple[dict[str, Result], Positions]:
     merged: dict[str, Result] = {}
     positions: Positions = {}
@@ -177,12 +205,12 @@ def _collect(grouped: dict[str, list[Result]]) -> tuple[dict[str, Result], Posit
             entry = merged.setdefault(
                 key, {"url": row["url"], "title": "", "snippet": "", "engines": []}
             )
-            title, snippet = str(row.get("title") or ""), str(row.get("snippet") or "")
-            if len(title) > len(str(entry["title"])):
-                entry["title"] = title
-            if len(snippet) > len(str(entry["snippet"])):
-                entry["snippet"] = snippet
-            entry["engines"].append(engine)
+            # Clean EVERY candidate before the length comparison: the merge
+            # used to keep the raw longest title, so Yahoo's polluted
+            # "docs.sqd.devhttps://docs.sqd.dev \u203a en \u203a portalPortal API ..."
+            # beat DuckDuckGo's clean "SQD Portal API" (measured 2026-12-20).
+            title, snippet = _row_fields(row)
+            _absorb(entry, engine, title, snippet)
     return merged, positions
 
 
@@ -199,29 +227,30 @@ def _merge(grouped: dict[str, list[Result]], query: str) -> list[Result]:
     return ranked
 
 
-async def mega_search(
-    query: str,
-    num_results: int = 10,
-    engines: tuple[str, ...] | None = None,
-    resolve: Callable[[str], Any | None] | None = None,
-    per_engine_timeout: float = PER_ENGINE_TIMEOUT,
-) -> dict[str, Any]:
-    """Search every configured engine at once and return a consensus ranking.
+def _chosen_engines(opts: SearchOptions) -> tuple[str, ...]:
+    if opts.engines:
+        return tuple(opts.engines)
+    return DEFAULT_ENGINES
 
-    ``engines_timeout`` lists legs still pending at the deadline or dropped once
-    consensus was reached; ``partial`` is true when any leg did not contribute.
-    """
-    if not query or not query.strip():
-        return {}
-    chosen = tuple(engines) if engines else DEFAULT_ENGINES
-    fan = await _fan_out(query.strip(), chosen, resolve or _engine_func, per_engine_timeout)
-    grouped = fan["grouped"]
-    results = _merge(grouped, query.strip())
-    ok = [name for name, rows in grouped.items() if rows]
+
+async def _rerank_pool(query: str, results: list[Result]) -> tuple[list[Result], dict[str, Any]]:
+    from pry.engine import mega_rerank  # lazy, optional lane
+
+    pool = results[: mega_rerank.MAX_POOL]
+    order, info = await mega_rerank.rerank_results(query, pool)
+    if order is None:
+        return results, info
+    return order + results[mega_rerank.MAX_POOL :], info
+
+
+def _build_response(ctx: dict[str, Any]) -> dict[str, Any]:
+    chosen = ctx["chosen"]
+    fan = ctx["fan"]
+    ok = [name for name, rows in fan["grouped"].items() if rows]
     return {
-        "results": results[: max(1, num_results)],
-        "total": len(results),
-        "query": query.strip(),
+        "results": ctx["results"][: max(1, ctx["num_results"])],
+        "total": len(ctx["results"]),
+        "query": ctx["query"],
         "engines": list(chosen),
         "engines_ok": ok,
         "engines_failed": [n for n in chosen if n not in ok],
@@ -230,10 +259,49 @@ async def mega_search(
         "elapsed_ms": fan["elapsed_ms"],
         "per_engine_ms": fan["per_engine_ms"],
         "per_engine_lane": lane_table(ENGINE_HOSTS),
+        "rerank": ctx["rerank_info"],
     }
 
 
-def close_pool() -> None:
+async def mega_search(
+    query: str,
+    num_results: int = 10,
+    *,
+    options: SearchOptions | None = None,
+    resolve: Callable[[str], Any | None] | None = None,
+) -> dict[str, Any]:
+    """Search every configured engine at once and return a consensus ranking.
+
+    ``options.rerank`` (default on) re-scores the merged pool with
+    Qwen3-Reranker-8B, failing over to Qwen3-Reranker-0.6B and finally to
+    consensus order; the outcome is reported under ``rerank`` and can never
+    fail the search. ``options.engines`` / ``options.per_engine_timeout``
+    override the fan-out for tests or callers.
+    """
+    q = str(query or "").strip()
+    if not q:
+        return {}
+    opts = options if options is not None else SearchOptions()
+    chosen = _chosen_engines(opts)
+    engine_fn = resolve if resolve is not None else _engine_func
+    fan = await _fan_out(q, chosen, engine_fn, opts.per_engine_timeout)
+    results = _merge(fan["grouped"], q)
+    rerank_info: dict[str, Any] = {"applied": False, "reason": "disabled"}
+    if opts.rerank:
+        results, rerank_info = await _rerank_pool(q, results)
+    return _build_response(
+        {
+            "query": q,
+            "num_results": num_results,
+            "chosen": chosen,
+            "fan": fan,
+            "results": results,
+            "rerank_info": rerank_info,
+        }
+    )
+
+
+def _close_pool() -> None:
     """Shut the shared thread pool down so the interpreter can exit.
 
     ``ThreadPoolExecutor`` workers are non-daemon: an idle pool keeps the
@@ -246,4 +314,4 @@ def close_pool() -> None:
         _POOL.shutdown(wait=False, cancel_futures=True)
 
 
-atexit.register(close_pool)
+atexit.register(_close_pool)
