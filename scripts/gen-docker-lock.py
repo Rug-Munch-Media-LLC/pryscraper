@@ -31,12 +31,19 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 DST = REPO / "requirements.docker.lock"
 
+#: Extras the deployed image installs on top of the bare runtime closure.
+#: ``captcha`` carries the free CAPTCHA lanes (T3 ONNX OCR via ddddocr +
+#: onnxruntime, T2 audio ASR via faster-whisper, T4 vision via OpenCV) that
+#: docs/CAPTCHA-POLICY.md makes ON by default. Without them the ladder boots
+#: with only T0/T1/T5 and three lanes are dead in the shipped image.
+IMAGE_EXTRAS: tuple[str, ...] = ("captcha",)
+
 HEADER = (
     "# Generated from uv.lock (runtime deps only) - DO NOT EDIT.\n"
     "# Regenerate: python3 scripts/gen-docker-lock.py\n"
     "#\n"
     "# This is the project's RUNTIME dependency closure, projected from uv.lock\n"
-    "# by `uv export` with no extras and no groups. Dev/test tools (pytest,\n"
+    "# with the image extras (captcha) and no groups. Dev/test tools (pytest,\n"
     "# semgrep, mutmut, ...) are excluded by construction rather than by a\n"
     "# hand-maintained block-list, because a missing entry there once put\n"
     "# semgrep into the image and broke the build on a conflicting mcp pin.\n"
@@ -52,8 +59,10 @@ def main() -> int:
                 "--frozen",
                 "--no-hashes",
                 "--no-emit-project",
-                "-o",
-                "-",
+                *[f"--extra={extra}" for extra in IMAGE_EXTRAS],
+                # No `-o -`: uv treats that as a literal file named `-`
+                # (which is a tracked file in this repo) and overwrites it.
+                # Without -o, uv export writes the export to stdout.
             ],
             cwd=REPO,
             capture_output=True,
