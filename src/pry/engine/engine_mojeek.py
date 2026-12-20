@@ -106,6 +106,7 @@ async def _content_or(page: Any, fallback: str) -> str:
     try:
         return await page.content()
     except PlaywrightError:
+        logger.debug("mojeek_content_failed")
         return fallback
 
 
@@ -117,6 +118,7 @@ async def _reload_page(page: Any, url: str, fallback: str) -> str:
         await page.wait_for_timeout(3000)
         return await page.content()
     except PlaywrightError:
+        logger.debug("mojeek_reload_failed", extra={"url": url})
         return fallback
 
 

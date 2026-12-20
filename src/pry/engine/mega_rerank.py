@@ -60,6 +60,7 @@ def _score_pair(item: Any, count: int) -> tuple[int, float] | None:
         idx = int(item.get("index"))
         sc = float(item.get("relevance_score"))
     except (TypeError, ValueError):
+        logger.debug("mega_rerank_score_pair_unparsable")
         return None
     if 0 <= idx < count:
         return (idx, sc)
@@ -145,6 +146,7 @@ async def _request_model(key: str, model: str, payload: dict[str, Any]) -> tuple
             return None, f"{model}: HTTP {resp.status_code}"
         return resp.json(), ""
     except (httpx.HTTPError, ValueError, TypeError, KeyError, OSError, RuntimeError) as exc:
+        logger.debug("mega_rerank_request_failed", extra={"error": str(exc)})
         return None, f"{model}: {type(exc).__name__}"
 
 

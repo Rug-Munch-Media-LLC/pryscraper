@@ -49,6 +49,7 @@ async def _read_info(page: Any) -> Any | None:
     try:
         return await page.evaluate(_PROBE)
     except PlaywrightError:
+        logger.debug("altcha_probe_failed")
         return None
 
 
