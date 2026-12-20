@@ -111,7 +111,7 @@ Templates are deterministic and cheaper than LLM extraction. Use one when the si
 
 The MCP server is the same API with tool schemas. It is mounted at `/mcp/` (Streamable HTTP) with an SSE endpoint at `/mcp/sse`, and is also available over stdio as `pry-mcp`.
 
-- 99 tools in 33 categories (`pry_mcp/tools/`).
+- 103 tools in 33 categories (`pry_mcp/tools/`).
 - Each tool maps to a REST route in `pry_mcp/tool_routes.py`.
 - Discovery (`tools/list`) needs no key. `tools/call` needs an API key or an x402 payment.
 

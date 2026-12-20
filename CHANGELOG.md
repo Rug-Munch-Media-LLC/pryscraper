@@ -137,6 +137,15 @@ checks). No breaking API changes.
 - **LIMIT on unbounded queries** — database queries capped.
 - **Browser pooling** — 1–3s saved per request via browser reuse.
 
+## [3.0.1] — 2026-12
+
+### Fixed
+- Manifests (server.json, glama.json, pulsemcp.json, registry_submissions/mcp_listing.json) list all 103 tools again: pry_cache_search and pry_cache_stats were missing.
+- llms.txt gains the two missing tool sections; the category histogram is regenerated.
+- docs_sync matches llms.txt sections by tool name (dextools_search could never match `### pry_`), and the sweep now covers QUICKSTART, CONCEPTS and the mcp deployment/client docs.
+- MCP distribution test is x402-aware (anonymous tools/call answers 402 when the paywall is on, 401 otherwise) and pins server.json version to pyproject instead of a literal.
+- Version pinned to 3.0.1 across all manifests.
+
 ## [3.0.0] — 2026-09
 
 Major release: the MCP server becomes the primary product surface, x402

@@ -335,5 +335,5 @@ python scripts/mcp_conformance.py --url http://127.0.0.1:8006/ --key "$PRY_API_K
 ```
 
 It prints the legacy revision matrix, runs a full official-SDK session
-(99 tools, two tool calls, resources, subscribe, prompts), runs a
+(103 tools, two tool calls, resources, subscribe, prompts), runs a
 2026-07-28-only modern session (discover -> list -> call), and exits `0`/`1`.

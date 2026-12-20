@@ -129,4 +129,4 @@ Call `pry_scrape`:
 
 - [Concepts](CONCEPTS.md) — page, tiers, x402, actors, templates.
 - [Testing](ops/TESTING.md) — run the suite, read the gates.
-- [Tool catalog](ops/TOOLS-CATALOG.md) — all 99 tools.
+- [Tool catalog](ops/TOOLS-CATALOG.md) — all 103 tools.

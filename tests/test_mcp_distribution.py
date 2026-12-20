@@ -173,6 +173,13 @@ def test_http_initialize_and_tools_list(mcp_http: TestClient) -> None:
     assert [t["name"] for t in tools] == TOOL_NAMES
 
 
+def _assert_denied(resp: Any, x402_enabled: bool) -> None:
+    """A refused tools/call: 402 challenge with the paywall on, else 401 -32001."""
+    assert resp.status_code == (402 if x402_enabled else 401)
+    if not x402_enabled:
+        assert resp.json()["error"]["code"] == -32001
+
+
 def test_http_tools_call_requires_a_key(
     mcp_http: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -187,12 +194,11 @@ def test_http_tools_call_requires_a_key(
         "params": {"name": "pry_x402_pricing", "arguments": {}},
     }
 
-    anonymous = mcp_http.post("/", json=call)
-    assert anonymous.status_code == 401
-    assert anonymous.json()["error"]["code"] == -32001
+    from pry.api.kill_switches import X402_ENABLED
 
+    _assert_denied(mcp_http.post("/", json=call), X402_ENABLED)
     wrong = mcp_http.post("/", json=call, headers={"authorization": "Bearer nope"})
-    assert wrong.status_code == 401
+    _assert_denied(wrong, X402_ENABLED)
 
     keyed = mcp_http.post("/", json=call, headers={"authorization": "Bearer distribution-test-key"})
     assert keyed.status_code != 401, "a valid Bearer key must pass the gate"
@@ -201,11 +207,19 @@ def test_http_tools_call_requires_a_key(
 # ── manifests ─────────────────────────────────────────────────────
 
 
+def _project_version() -> str:
+    """The version in pyproject.toml — the only place a release is pinned."""
+    import tomllib
+
+    data = tomllib.loads((REPO / "pyproject.toml").read_text())
+    return str(data["project"]["version"])
+
+
 def test_server_json_is_schema_valid_and_matches_tools() -> None:
     doc = _manifest("server.json")
     # Fields the official registry requires.
     assert doc["name"] == "io.rugmunch/pry"
-    assert doc["version"] == "3.0.0"
+    assert doc["version"] == _project_version()
     assert 1 <= len(doc["description"]) <= 100, "registry caps description at 100 chars"
     assert doc["packages"][0]["registryType"] == "pypi"
     assert doc["packages"][0]["identifier"] == "pryscraper-mcp"
