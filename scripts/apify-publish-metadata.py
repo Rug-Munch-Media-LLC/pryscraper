@@ -108,6 +108,39 @@ def _write_results(path: str, results: dict[str, dict[str, object]]) -> None:
     out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 
 
+def _run_sweep(
+    names: list[str], token: str, org: str
+) -> tuple[int, dict[str, int], dict[str, dict[str, object]]]:
+    """PUT every preset; return (failures, blockers, per-actor results)."""
+    failures = 0
+    blockers: dict[str, int] = {}
+    results: dict[str, dict[str, object]] = {}
+    for name in names:
+        spec = ALL_PRESETS[name]
+        ok, detail = publish_metadata(spec, token, org=org)
+        results[spec.name] = {"ok": ok, "detail": detail}
+        mark = "OK " if ok else "FAIL"
+        print(f"[{mark}] {spec.name}: {detail}", flush=True)
+        if not ok:
+            failures += 1
+            # Group identical account-level blockers so the operator sees
+            # one action item, not 94 copies.
+            key = detail.split(": ", 1)[-1][:120]
+            blockers[key] = blockers.get(key, 0) + 1
+    return failures, blockers, results
+
+
+def _select_names(only: list[str] | None) -> tuple[list[str], list[str]]:
+    """Preset names for the sweep, plus any requested names that do not exist."""
+    names = sorted(ALL_PRESETS)
+    if not only:
+        return names, []
+    wanted = {n.removeprefix("pry-") for n in only}
+    known = {n.removeprefix("pry-") for n in ALL_PRESETS}
+    names = [n for n in names if n.removeprefix("pry-") in wanted]
+    return names, sorted(wanted - known)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -131,14 +164,10 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    names = sorted(ALL_PRESETS)
-    if args.only:
-        wanted = {n.removeprefix("pry-") for n in args.only}
-        names = [n for n in names if n.removeprefix("pry-") in wanted]
-        unknown = wanted - {n.removeprefix("pry-") for n in ALL_PRESETS}
-        if unknown:
-            print(f"ERROR: unknown preset(s): {', '.join(sorted(unknown))}", file=sys.stderr)
-            return 2
+    names, unknown = _select_names(args.only)
+    if unknown:
+        print(f"ERROR: unknown preset(s): {', '.join(unknown)}", file=sys.stderr)
+        return 2
 
     # Fail fast on mapping integrity before touching the API.
     bad = [n for n in names if category_for(n) not in APIFY_VALID_CATEGORIES]
@@ -157,22 +186,7 @@ def main() -> int:
             print(json.dumps(payload, indent=2)[:400])
         return 0
 
-    token = _resolve_token()
-    failures = 0
-    blockers: dict[str, int] = {}
-    results: dict[str, dict[str, object]] = {}
-    for name in names:
-        spec = ALL_PRESETS[name]
-        ok, detail = publish_metadata(spec, token, org=args.org)
-        results[spec.name] = {"ok": ok, "detail": detail}
-        mark = "OK " if ok else "FAIL"
-        print(f"[{mark}] {spec.name}: {detail}", flush=True)
-        if not ok:
-            failures += 1
-            # Group identical account-level blockers so the operator sees
-            # one action item, not 94 copies.
-            key = detail.split(": ", 1)[-1][:120]
-            blockers[key] = blockers.get(key, 0) + 1
+    failures, blockers, results = _run_sweep(names, _resolve_token(), args.org)
 
     if args.results:
         _write_results(args.results, results)
