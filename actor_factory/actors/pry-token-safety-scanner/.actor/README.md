@@ -1,14 +1,10 @@
 # Pry Token Safety Scanner
 
-Scrape token pages only. No on-chain risk provider is bundled, so items are marked unavailable rather than scored.
+Scrape token pages only. No on-chain risk provider is bundled; every item is marked status=unavailable rather than scored.
 
 > Need **token safety scanner data** without infrastructure headaches? This actor scrapes, monitors and exports it on Apify's managed runtime - pay per result, no subscription.
 
 This actor runs on the engine: a **12-tier adaptive anti-bot ladder** (Cloudflare, DataDome, Akamai) with per-domain memory, block-signal detection and circuit breakers. Cheaper tiers are tried first; escalation happens only when a target actually fights back.
-
-## Scope and data sources
-
-This actor does exactly one thing, and says so above. It does not claim capabilities beyond the items listed under Limitations; anything unavailable is returned with an explicit `unavailable` or `error` field rather than fabricated data.
 
 ## What it does
 
@@ -91,26 +87,28 @@ Items with `status: "error"` include an `error` reason - invalid targets are bil
 
 ## More actors
 
-This actor is part of the [actor family](https://apify.com/cryptorugmuncher) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
+This actor is part of the [actor family](https://apify.com/rugmunchmedia) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
 
-## Using this Actor with the Apify API
+## How to use this Actor
 
-Run it programmatically:
+Run it from the Apify API with a single curl call. Replace $APIFY_TOKEN with your Apify API token:
 
 ```bash
-curl -X POST https://api.apify.com/v2/acts/~run \\
-  -H "Authorization: Bearer $APIFY_TOKEN" \\
-  -H "Content-Type: application/json" \\
+curl -X POST https://api.apify.com/v2/acts/rugmunchmedia~token-safety-scanner/runs \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
   -d '{"urls": ["https://etherscan.io"]}'
 ```
+
+The response carries the run id and `defaultDatasetId`; fetch the results with `GET https://api.apify.com/v2/datasets/$DATASET_ID/items`. Run it from the Apify Console or the Store page instead if you prefer no code.
 
 Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Apify platform.
 
 ## Limitations
 
-- No on-chain risk provider is bundled: every item returns `status=unavailable` with `unavailable=token_risk_feed_not_configured`
-- No honeypot simulation, liquidity math or contract-flag analysis is performed in this actor
-- The page is still scraped, but no risk score is invented from it
+- Publicly accessible pages only - login-walled or paywalled content is not supported
+- Extremely aggressive anti-bot targets may still block some requests; failures are reported honestly per URL
+- Data quality mirrors the source: if a page hides its data behind images or canvas, extraction may be partial
 
 ## Troubleshooting
 
@@ -126,7 +124,7 @@ Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Api
 
 ## FAQ
 
-**What exactly does Pry Token Safety Scanner deliver?** Screen token pages for rug-pull and honeypot risk signals using Pry's crypto security checks: contract flags, liquidity signals and risk scores compiled into one dataset per token. Results land in the dataset as structured items with transparent status reporting.
+**What exactly does Pry Token Safety Scanner deliver?** Scrape token pages only. No on-chain risk provider is bundled; every item is marked status=unavailable rather than scored. Results land in the dataset as structured items with transparent status reporting.
 
 **Is this allowed?** We stick to publicly available data and documented sources, and we respect robots.txt, ToS and privacy law. The core even ships compliance tooling - consent handling, deletion, retention - for self-hosters.
 

@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from actor_factory.spec import ActorSpec
 
+from actor_factory.spec import APIFY_ORG
 from actor_factory.store_listing import build_listing
 
 API_BASE = "https://api.apify.com/v2"
@@ -254,7 +255,7 @@ def publish_metadata(
     spec: ActorSpec,
     token: str,
     *,
-    org: str = "rugmunchmedia",
+    org: str = APIFY_ORG,
 ) -> tuple[bool, str]:
     """Apply publication metadata for one preset via PUT /v2/acts/:id.
 
@@ -262,7 +263,7 @@ def publish_metadata(
     accepted, payout billing info missing) are reported verbatim so the
     operator knows exactly which Console step remains.
     """
-    actor_id = f"{org}~{spec.name.removeprefix('pry-')}"
+    actor_id = spec.actor_id if org == APIFY_ORG else f"{org}~{spec.name.removeprefix('pry-')}"
     status, body = _request(f"/acts/{actor_id}", "PUT", token, build_publication_payload(spec))
     if status == 200:
         data = body.get("data", {}) if isinstance(body, dict) else {}

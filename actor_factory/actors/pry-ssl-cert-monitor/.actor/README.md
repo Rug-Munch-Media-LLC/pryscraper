@@ -1,14 +1,10 @@
 # Pry SSL Certificate Monitor
 
-Probe TLS certificates per host: issuer, expiry date, days left and an expiring-soon flag from a live handshake.
+Probe each host's TLS certificate (issuer, expiry, days_left, expiring_soon) with a live handshake. No CT logs or chain report.
 
 > Need **ssl certificate monitor data** without infrastructure headaches? This actor scrapes, monitors and exports it on Apify's managed runtime - pay per result, no subscription.
 
 This actor runs on the engine: a **12-tier adaptive anti-bot ladder** (Cloudflare, DataDome, Akamai) with per-domain memory, block-signal detection and circuit breakers. Cheaper tiers are tried first; escalation happens only when a target actually fights back.
-
-## Scope and data sources
-
-This actor does exactly one thing, and says so above. It does not claim capabilities beyond the items listed under Limitations; anything unavailable is returned with an explicit `unavailable` or `error` field rather than fabricated data.
 
 ## What it does
 
@@ -91,26 +87,28 @@ Items with `status: "error"` include an `error` reason - invalid targets are bil
 
 ## More actors
 
-This actor is part of the [actor family](https://apify.com/cryptorugmuncher) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
+This actor is part of the [actor family](https://apify.com/rugmunchmedia) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
 
-## Using this Actor with the Apify API
+## How to use this Actor
 
-Run it programmatically:
+Run it from the Apify API with a single curl call. Replace $APIFY_TOKEN with your Apify API token:
 
 ```bash
-curl -X POST https://api.apify.com/v2/acts/~run \\
-  -H "Authorization: Bearer $APIFY_TOKEN" \\
-  -H "Content-Type: application/json" \\
+curl -X POST https://api.apify.com/v2/acts/rugmunchmedia~ssl-cert-monitor/runs \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
   -d '{"urls": ["https://www.cloudflare.com"]}'
 ```
+
+The response carries the run id and `defaultDatasetId`; fetch the results with `GET https://api.apify.com/v2/datasets/$DATASET_ID/items`. Run it from the Apify Console or the Store page instead if you prefer no code.
 
 Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Apify platform.
 
 ## Limitations
 
-- Performs one live TLS handshake per host on port 443 and reports issuer, expiry and `days_left`
-- No certificate transparency logs, chain validation report, or historical issuer tracking
-- Hosts that refuse TLS or time out return `status=error` with `tls_error` - never a fabricated certificate
+- Publicly accessible pages only - login-walled or paywalled content is not supported
+- Extremely aggressive anti-bot targets may still block some requests; failures are reported honestly per URL
+- Data quality mirrors the source: if a page hides its data behind images or canvas, extraction may be partial
 
 ## Troubleshooting
 
@@ -126,7 +124,7 @@ Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Api
 
 ## FAQ
 
-**What exactly does Pry SSL Certificate Monitor deliver?** Watch TLS certificate health across your domains: expiry countdowns, issuer changes and handshake failures - caught by connection-level probes before browsers scare your visitors. Results land in the dataset as structured items with transparent status reporting.
+**What exactly does Pry SSL Certificate Monitor deliver?** Probe each host's TLS certificate (issuer, expiry, days_left, expiring_soon) with a live handshake. No CT logs or chain report. Results land in the dataset as structured items with transparent status reporting.
 
 **Is this allowed?** We stick to publicly available data and documented sources, and we respect robots.txt, ToS and privacy law. The core even ships compliance tooling - consent handling, deletion, retention - for self-hosters.
 

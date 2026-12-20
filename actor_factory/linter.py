@@ -138,6 +138,25 @@ def lint_actor(spec: ActorSpec) -> list[str]:
     """Return store-readiness findings. Empty list = ready to publish."""
     findings: list[str] = []
 
+    # ── Store listing copy: title / SEO lengths (docs: publishing fields) ──
+    # Only the hand-written flagship overrides are held to the recommended
+    # 40-50 / 140-156 range; derived copy for the long tail is clipped but
+    # may fall short of the minimum, which the Store accepts.
+    from actor_factory.store_listing import _OVERRIDES, build_listing
+
+    if spec.name in _OVERRIDES:
+        listing = build_listing(spec)
+        for key, lo, hi in (
+            ("title", 40, 50),
+            ("seoTitle", 40, 50),
+            ("seoDescription", 140, 156),
+        ):
+            length = len(listing[key])
+            if not lo <= length <= hi:
+                findings.append(
+                    f"listing {key} length {length} outside recommended {lo}-{hi} chars"
+                )
+
     # ── Ease of use / SEO ──
     if len(spec.description) < MIN_DESCRIPTION_CHARS:
         findings.append(
@@ -248,10 +267,19 @@ def lint_generated(files: dict[str, Any]) -> list[str]:
         if section not in readme:
             findings.append(f"README missing '{section}' section")
 
-    # H1 must not appear in the body (Store renders the actor name as H1).
+    # H1 must not appear in the body (Store renders the actor name as H1);
+    # the Store TOC is H2/H3 only, so H4+ is rejected as well.
     body_after_frontmatter = readme
     if body_after_frontmatter.count("\n# ") > 0:
         findings.append("README contains an extra H1 - use H2/H3 only")
+    deep = [ln for ln in readme.split("\n") if re.match(r"^#{4,6}\s", ln)]
+    if deep:
+        findings.append(
+            f"README has {len(deep)} heading(s) deeper than H3 - use H2/H3 only "
+            f"(first: {deep[0][:60]!r})"
+        )
+    if not re.search(r"^##\s", readme, flags=re.MULTILINE):
+        findings.append("README has no H2 heading - the Store TOC needs H2/H3")
 
     # JSON output example present (docs: show users what they get).
     if "```json" not in readme:

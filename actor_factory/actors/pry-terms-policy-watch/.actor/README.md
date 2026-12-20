@@ -90,18 +90,20 @@ Items with `status: "error"` include an `error` reason - invalid targets are bil
 
 ## More actors
 
-This actor is part of the [actor family](https://apify.com/cryptorugmuncher) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
+This actor is part of the [actor family](https://apify.com/rugmunchmedia) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
 
-## Using this Actor with the Apify API
+## How to use this Actor
 
-Run it programmatically:
+Run it from the Apify API with a single curl call. Replace $APIFY_TOKEN with your Apify API token:
 
 ```bash
-curl -X POST https://api.apify.com/v2/acts/~run \\
-  -H "Authorization: Bearer $APIFY_TOKEN" \\
-  -H "Content-Type: application/json" \\
+curl -X POST https://api.apify.com/v2/acts/rugmunchmedia~terms-policy-watch/runs \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
   -d '{"urls": ["https://www.tiktok.com/legal/terms-of-service"]}'
 ```
+
+The response carries the run id and `defaultDatasetId`; fetch the results with `GET https://api.apify.com/v2/datasets/$DATASET_ID/items`. Run it from the Apify Console or the Store page instead if you prefer no code.
 
 Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Apify platform.
 
