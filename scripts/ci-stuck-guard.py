@@ -17,6 +17,7 @@ Exit 0 = no stuck run, 1 = stuck run(s) listed.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 import urllib.request
@@ -31,6 +32,7 @@ def _age_minutes(created: str, now: datetime) -> float | None:
     try:
         ts = datetime.fromisoformat(created.replace("Z", "+00:00"))
     except ValueError:
+        logging.debug("ci-stuck-guard: unparseable timestamp %r", created)
         return None
     if ts.tzinfo is None:
         ts = ts.replace(tzinfo=UTC)
@@ -69,6 +71,7 @@ def _fetch_runs(base: str, token: str, slug: str) -> list[dict] | None:
         with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
             data = json.load(resp)
     except (OSError, ValueError) as exc:
+        logging.warning("ci-stuck-guard: API unreachable: %s", exc)
         print(f"::warning title=ci-stuck-guard API unreachable::{exc}")
         return None
     if isinstance(data, list):

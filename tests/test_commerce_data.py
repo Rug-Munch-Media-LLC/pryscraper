@@ -649,3 +649,8 @@ def _client(app: FastAPI) -> TestClient:
 def test_router_importable() -> None:
     assert hasattr(commerce_router_mod, "router")
     assert hasattr(commerce_router_mod, "_commerce_module")
+
+
+async def test_commerce_unknown_marketplace_still_empty() -> None:
+    assert await marketplaces.search_product("x", marketplace="walmart") == []
+    assert await marketplaces.get_product("1", marketplace="walmart") == {}

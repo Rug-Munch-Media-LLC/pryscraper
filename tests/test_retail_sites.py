@@ -494,8 +494,3 @@ async def test_commerce_retail_http_error_returns_empty() -> None:
             return_value=httpx.Response(403, text="forbidden")
         )
         assert await marketplaces.search_product("tv", marketplace="target") == []
-
-
-async def test_commerce_unknown_marketplace_still_empty() -> None:
-    assert await marketplaces.search_product("x", marketplace="walmart") == []
-    assert await marketplaces.get_product("1", marketplace="walmart") == {}

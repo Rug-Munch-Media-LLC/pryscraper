@@ -51,7 +51,8 @@ def _caller_key(request: Request) -> str:
         from pry.payments.x402_middleware.classification import _caller_key_from_scope
 
         return _caller_key_from_scope(request.scope)
-    except Exception:  # noqa: BLE001 - an unbound caller just fails the binding check
+    except Exception:  # an unbound caller just fails the binding check
+        logger.debug("x402: no caller key in scope", exc_info=True)
         return ""
 
 
