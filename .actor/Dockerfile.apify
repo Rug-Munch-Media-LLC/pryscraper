@@ -20,7 +20,8 @@ WORKDIR /usr/src/app
 COPY requirements.lock .
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.lock \
     && pip install --no-cache-dir --disable-pip-version-check "apify>=4.0" \
-    && python -m playwright install chromium 2>&1 | tail -1
+    && python -m playwright install chromium 2>&1 | tail -1 \
+    && python -m camoufox fetch 2>&1 | tail -1
 
 # Actor source + application code.
 # apify_actor.py / apify_schema.py live at src/pry/actors/ (NOT repo root) —

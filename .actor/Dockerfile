@@ -13,7 +13,8 @@ WORKDIR /usr/src/app
 
 COPY requirements.lock .
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.lock \
-    && pip install --no-cache-dir --disable-pip-version-check "apify>=2.7"
+    && pip install --no-cache-dir --disable-pip-version-check "apify>=2.7" \
+    && python -m camoufox fetch
 
 COPY actor_factory/ actor_factory/
 COPY src/pry/ src/pry/

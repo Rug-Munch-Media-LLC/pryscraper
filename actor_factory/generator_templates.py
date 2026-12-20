@@ -66,6 +66,11 @@ WORKDIR /usr/src/app
 COPY requirements.lock .
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.lock \\
     && pip install --no-cache-dir --disable-pip-version-check "apify>=2.7"
+# Camoufox and curl_cffi are in requirements.lock (ACTOR_RUNTIME_PACKAGES) so
+# the `_tier_camoufox` and `_tier_tls_fingerprint` rungs are live in the image
+# instead of dead (`camoufox_not_available`). Camoufox's Firefox binary is a
+# separate download; fetch it at build time so the run does not pay for it.
+RUN python -m camoufox fetch
 
 COPY actor_factory/ actor_factory/
 COPY src/pry/ src/pry/
