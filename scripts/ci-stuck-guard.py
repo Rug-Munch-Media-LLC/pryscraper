@@ -16,12 +16,13 @@ Exit 0 = no stuck run, 1 = stuck run(s) listed.
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import os
 import sys
-import urllib.request
 from datetime import UTC, datetime
+from urllib.parse import urlparse
 
 STUCK_STATUSES = {"pending", "waiting", "running", "blocked"}
 
@@ -62,17 +63,31 @@ def _stuck_runs(runs: list[dict], now: datetime, max_age_min: float) -> list[dic
     return [s for s in found if s is not None]
 
 
-def _fetch_runs(base: str, token: str, slug: str) -> list[dict] | None:
-    url = f"{base}/api/v1/repos/{slug}/actions/runs?limit=30"
-    req = urllib.request.Request(url)  # noqa: S310
-    if token:
-        req.add_header("Authorization", f"token {token}")
+def _http_json(url: str, headers: dict[str, str]) -> object | None:
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https"):
+        logging.warning("ci-stuck-guard: refusing non-http URL %r", url)
+        return None
+    conn_cls = (
+        http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+    )
+    target = parts.path + (f"?{parts.query}" if parts.query else "")
+    conn = conn_cls(parts.netloc, timeout=20)
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
-            data = json.load(resp)
-    except (OSError, ValueError) as exc:
+        conn.request("GET", target, headers=headers)
+        return json.loads(conn.getresponse().read())
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         logging.warning("ci-stuck-guard: API unreachable: %s", exc)
         print(f"::warning title=ci-stuck-guard API unreachable::{exc}")
+        return None
+    finally:
+        conn.close()
+
+
+def _fetch_runs(base: str, token: str, slug: str) -> list[dict] | None:
+    url = f"{base}/api/v1/repos/{slug}/actions/runs?limit=30"
+    data = _http_json(url, {"Authorization": f"token {token}"} if token else {})
+    if data is None:
         return None
     if isinstance(data, list):
         return data
