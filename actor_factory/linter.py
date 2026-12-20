@@ -138,8 +138,7 @@ STABLE_PREFILL_HOSTS = (
 
 def lint_actor(spec: ActorSpec) -> list[str]:
     """Return store-readiness findings. Empty list = ready to publish."""
-    findings: list[str] = []
-    findings.extend(lint_store_copy(spec))
+    findings: list[str] = lint_store_copy(spec)
 
     # ── Ease of use / SEO ──
     if len(spec.description) < MIN_DESCRIPTION_CHARS:
@@ -238,9 +237,8 @@ REQUIRED_README_SECTIONS = (
 
 def lint_generated(files: dict[str, Any]) -> list[str]:
     """Lint the GENERATED package against Store best practices."""
-    findings: list[str] = []
     readme = files["README.md"].read_text()
-    findings.extend(lint_store_copy(readme=readme))
+    findings: list[str] = lint_store_copy(readme=readme)
 
     # Length: docs say "aim for at least 300 words".
     words = len(readme.split())
