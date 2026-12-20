@@ -28,15 +28,39 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install -e '.[dev]' pytest-xdist pytest-timeout
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          ln -sf $HOME/.local/bin/uv /usr/local/bin/uv
+          ln -sf $HOME/.local/bin/uvx /usr/local/bin/uvx
+      - name: Setup Python
+        run: |
+          uv python install 3.12
+          uv venv --allow-existing --python 3.12 .venv
+      # uv honours [tool.uv] override-dependencies (mcp>=2.0,<3.0); bare pip
+      # cannot resolve semgrep's hard mcp==1.29.0 pin against it.
+      - name: Install dependencies
+        run: uv pip install --python .venv/bin/python -e ".[dev]" pytest-xdist pytest-timeout
       - name: collect (import gate, must be 9627 of 9638)
-        run: python3 -m pytest tests --collect-only -q
+        run: .venv/bin/python -m pytest tests --collect-only -q
   full:
     if: github.event_name == 'schedule'
     runs-on: docker-x64
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install -e '.[dev]' pytest-xdist pytest-timeout
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          ln -sf $HOME/.local/bin/uv /usr/local/bin/uv
+          ln -sf $HOME/.local/bin/uvx /usr/local/bin/uvx
+      - name: Setup Python
+        run: |
+          uv python install 3.12
+          uv venv --allow-existing --python 3.12 .venv
+      # uv honours [tool.uv] override-dependencies (mcp>=2.0,<3.0); bare pip
+      # cannot resolve semgrep's hard mcp==1.29.0 pin against it.
+      - name: Install dependencies
+        run: uv pip install --python .venv/bin/python -e ".[dev]" pytest-xdist pytest-timeout
       - name: full tier (everything, never a PR gate)
-        run: python3 -m pytest tests -q -n 4 --dist loadfile --timeout=120
+        run: .venv/bin/python -m pytest tests -q -n 4 --dist loadfile --timeout=120
