@@ -151,4 +151,7 @@ X402_PRICING: dict[str, dict[str, Any]] = {
     "ocr_extract": {"price_usd": 0.005, "description": "Image OCR"},
     "graphql_query": {"price_usd": 0.003, "description": "GraphQL query execution"},
     "schema_extract": {"price_usd": 0.002, "description": "Schema.org/JSON-LD extraction"},
+    # MCP tools/call — one priced operation for the MCP surface (the REST gate
+    # is path-based; this one is paid via X-Payment-Id, see pry_mcp/x402_gate).
+    "mcp_tool_call": {"price_usd": 0.001, "description": "MCP tools/call (one tool invocation)"},
 }
