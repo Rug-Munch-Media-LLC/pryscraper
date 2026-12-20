@@ -38,7 +38,15 @@ format:
 	ruff format .
 
 typecheck:
-	mypy .
+	# Mirrors the CI "Type check (mypy)" step exactly. `mypy .` walked scripts/,
+	# which is not a package — the same file was resolved as both
+	# target_reachability and scripts.target_reachability (duplicate module).
+	# The typed surface is the production packages; overlapping nested paths are
+	# separate invocations by design (CI comment, 2026-12-20).
+	mypy src/pry pry_mcp/ datasets/sports_data/derivatives/
+	mypy src/pry/payments/x402/solana_transfer/
+	mypy src/pry/commerce/reconciliation/
+	mypy datasets/sports_data/parlay_legs/
 
 test:
 	pytest tests/ -v --cov=. --cov-report=term-missing
