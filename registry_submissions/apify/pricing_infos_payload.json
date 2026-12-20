@@ -1,0 +1,1534 @@
+{
+	"pry-accessibility-scanner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-scanned": {
+					"eventDescription": "One page scanned for accessibility signals.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Page scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-ad-intel-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"placement-scanned": {
+					"eventDescription": "One page scanned for ad placements.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Placement scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-ai-model-pricing-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"price-card-parsed": {
+					"eventDescription": "One model pricing card parsed with context and rates.",
+					"eventPriceUsd": 0.005,
+					"eventTitle": "Price card parsed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-air-quality-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"reading-collected": {
+					"eventDescription": "One air-quality reading collected.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Reading collected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-api-docs-diff": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"docs-scanned": {
+					"eventDescription": "One documentation source scanned.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Docs scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-app-store-rank-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"rank-snapshot-pulled": {
+					"eventDescription": "One app rank snapshot pulled for a keyword. Billed per keyword tracked: total run cost scales with the keyword count (each keyword requires its own store page check), so a 50-keyword app costs 50x the single-keyword PPE price.",
+					"eventPriceUsd": 0.01,
+					"eventTitle": "Rank snapshot pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-app-store-review-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"review-mined": {
+					"eventDescription": "One review or metadata record extracted.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Review mined",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-appexchange-marketplace-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"listing-extracted": {
+					"eventDescription": "One marketplace listing with pricing tiers extracted.",
+					"eventPriceUsd": 0.02,
+					"eventTitle": "Listing extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-arxiv-paper-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"papers-scanned": {
+					"eventDescription": "One arXiv query page scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Papers scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-blog-post-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"post-extracted": {
+					"eventDescription": "One blog post extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Post extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-broken-links-auditor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-audited": {
+					"eventDescription": "One page crawled with all links status-checked.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Page audited",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-chain-tvl-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"tvl-pulled": {
+					"eventDescription": "One TVL snapshot pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "TVL pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-change-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"change-detected": {
+					"eventDescription": "Premium event: fired only when a real change is found.",
+					"eventPriceUsd": 0.002,
+					"eventTitle": "Change detected",
+					"isPrimaryEvent": false
+				},
+				"page-checked": {
+					"eventDescription": "One monitored URL checked for changes.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Page checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-changelog-tracker": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"changelog-scanned": {
+					"eventDescription": "One changelog source scanned for updates.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Changelog scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-chargepoint-ev-station-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"station-status-pulled": {
+					"eventDescription": "One charging station status pulled with availability.",
+					"eventPriceUsd": 0.005,
+					"eventTitle": "Station status pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-clinical-trials-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"trial-detected": {
+					"eventDescription": "One trial posting detected and emitted.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Trial detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-contact-form-finder": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"site-probed": {
+					"eventDescription": "One site probed for contact channels.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Site probed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-course-catalog-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"course-extracted": {
+					"eventDescription": "One course listing normalized into the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Course extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-court-docket-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"docket-updated": {
+					"eventDescription": "One monitored docket checked; changes emitted.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Docket updated",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-crypto-listing-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"signal-checked": {
+					"eventDescription": "One source page scanned for listing signals.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Signal checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-crypto-market-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"market-pulled": {
+					"eventDescription": "One market snapshot pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Market snapshot pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-cve-advisory-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"advisory-detected": {
+					"eventDescription": "One new security advisory detected.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Advisory detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-deal-radar": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"deal-scanned": {
+					"eventDescription": "One offer page scanned for discounts.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Deal scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-defi-yield-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"pools-pulled": {
+					"eventDescription": "One yield pool feed pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Yield pools pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-document-parser": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"document-parsed": {
+					"eventDescription": "One document parsed to structured text.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Document parsed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-earthquake-alert-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"seismic-scanned": {
+					"eventDescription": "One seismic feed scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Seismic feed scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-ecommerce-catalog-crawler": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"product-extracted": {
+					"eventDescription": "One product extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Product extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-electricity-price-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"tariff-captured": {
+					"eventDescription": "One electricity price point captured.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Tariff captured",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-esg-scorecard-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"metric-extracted": {
+					"eventDescription": "One ESG metric extracted with value, unit and source.",
+					"eventPriceUsd": 0.03,
+					"eventTitle": "Metric extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-event-listings-aggregator": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"event-extracted": {
+					"eventDescription": "One event listing extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Event extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-fda-recall-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"recalls-scanned": {
+					"eventDescription": "One recall feed scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Recalls scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-flight-price-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"fare-captured": {
+					"eventDescription": "One fare observation captured and normalized.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Fare captured",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-forum-discussion-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"thread-extracted": {
+					"eventDescription": "One forum thread extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Thread extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-fx-rate-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"rates-pulled": {
+					"eventDescription": "One rates snapshot pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Rates pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-gas-fee-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"gas-pulled": {
+					"eventDescription": "One gas snapshot pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Gas snapshot pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-gdpr-cookie-checker": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-checked": {
+					"eventDescription": "One page checked for consent/privacy markers.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Page checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-github-release-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"release-checked": {
+					"eventDescription": "One repository release feed checked.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Release checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-gpu-cloud-price-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"gpu-price-pulled": {
+					"eventDescription": "One GPU offer price pulled from a cloud provider.",
+					"eventPriceUsd": 0.005,
+					"eventTitle": "GPU price pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-hacker-news-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"hn-page-scanned": {
+					"eventDescription": "One search result page scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "HN page scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-hotel-rate-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"rate-captured": {
+					"eventDescription": "One hotel rate captured and normalized.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Rate captured",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-insurance-rate-compare": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"quote-captured": {
+					"eventDescription": "One insurance quote captured with rate and coverage.",
+					"eventPriceUsd": 0.03,
+					"eventTitle": "Quote captured",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-inventory-alert": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"stock-checked": {
+					"eventDescription": "One product availability check.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Stock checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-jobs-aggregator": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"job-extracted": {
+					"eventDescription": "One job posting normalized into the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Job extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-json-api-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"endpoint-checked": {
+					"eventDescription": "One API endpoint checked.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Endpoint checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-knowledge-base-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"faq-pair-extracted": {
+					"eventDescription": "One question-answer pair extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "FAQ pair extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-lead-harvester": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"lead-set-harvested": {
+					"eventDescription": "One domain processed with contacts extracted.",
+					"eventPriceUsd": 0.005,
+					"eventTitle": "Lead set harvested",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-llm-corpus-builder": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"document-emitted": {
+					"eventDescription": "One cleaned markdown document added to the corpus.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Document emitted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-local-business-schema-auditor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"business-audited": {
+					"eventDescription": "One business listing audited.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Business audited",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-local-directory-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"listing-extracted": {
+					"eventDescription": "One directory listing extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Listing extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-maps-lead-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"business-extracted": {
+					"eventDescription": "One business listing with contact details extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Business extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-news-feed-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"article-extracted": {
+					"eventDescription": "One full article extracted into the dataset.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Article extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-newsletter-archive-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"issue-extracted": {
+					"eventDescription": "One newsletter issue extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Issue extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-ngo-grant-deadline-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"grant-deadline-detected": {
+					"eventDescription": "One grant deadline detected with eligibility detail.",
+					"eventPriceUsd": 0.01,
+					"eventTitle": "Grant deadline detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-npm-package-stats": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"package-stats-pulled": {
+					"eventDescription": "One package stats record extracted.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Package stats pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-onion-site-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"onion-page-checked": {
+					"eventDescription": "One .onion page fetched through the Tor tier.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Onion page checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-outbound-link-harvester": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-harvested": {
+					"eventDescription": "One page's outbound link profile harvested.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Page harvested",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-pdf-invoice-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"invoice-extracted": {
+					"eventDescription": "One invoice extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Invoice extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-pharma-pipeline-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"milestone-detected": {
+					"eventDescription": "One pipeline milestone detected with source and date.",
+					"eventPriceUsd": 0.02,
+					"eventTitle": "Milestone detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-podcast-feed-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"episode-extracted": {
+					"eventDescription": "One podcast episode extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Episode extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-podcast-review-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"review-mined": {
+					"eventDescription": "One review extracted.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Review mined",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-prediction-market-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"market-snapshot-pulled": {
+					"eventDescription": "One prediction-market snapshot pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Market snapshot pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-press-release-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"release-extracted": {
+					"eventDescription": "One press release extracted.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Release extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-price-watcher": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"price-captured": {
+					"eventDescription": "One product price captured and normalized.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Price captured",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-product-data-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"product-extracted": {
+					"eventDescription": "One product extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Product extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-producthunt-launch-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"launches-scanned": {
+					"eventDescription": "One launch feed scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Launches scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-property-lister": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"listing-extracted": {
+					"eventDescription": "One property listing normalized into the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Listing extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-provider-finder": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"provider-extracted": {
+					"eventDescription": "One provider profile extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Provider extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-pypi-package-stats": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"package-stats-pulled": {
+					"eventDescription": "One package stats record extracted.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Package stats pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-rdap-domain-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"domain-checked": {
+					"eventDescription": "One domain's RDAP record pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Domain checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-recipe-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"recipe-extracted": {
+					"eventDescription": "One recipe extracted to the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Recipe extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-research-paper-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"paper-detected": {
+					"eventDescription": "One new paper detected and emitted.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Paper detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-restaurant-availability-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"slot-checked": {
+					"eventDescription": "One reservation slot checked for availability.",
+					"eventPriceUsd": 0.005,
+					"eventTitle": "Slot checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-restaurant-menu-extractor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"menu-extracted": {
+					"eventDescription": "One restaurant menu extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Menu extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-review-aggregator": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"review-collected": {
+					"eventDescription": "One review collected into the dataset.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Review collected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-rss-feed-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"feed-checked": {
+					"eventDescription": "One feed checked for new entries.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Feed checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-sanctions-screener": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"entity-screened": {
+					"eventDescription": "One entity screened against public sanctions sources.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Entity screened",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-scholarship-grants-finder": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"opportunity-extracted": {
+					"eventDescription": "One scholarship or grant extracted.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Opportunity extracted",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-screenshot-capture": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"screenshot-taken": {
+					"eventDescription": "One screenshot captured and stored.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Screenshot taken",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-sec-filings-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"filing-detected": {
+					"eventDescription": "One new filing detected and emitted.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Filing detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-seo-site-auditor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-audited": {
+					"eventDescription": "One page crawled with full SEO signal extraction.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Page audited",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-serp-rank-tracker": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"rank-checked": {
+					"eventDescription": "One keyword tracked on one engine.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Rank checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-serp-scraper": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"serp-scraped": {
+					"eventDescription": "One search results page parsed into structured listings.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "SERP scraped",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-shipment-carrier-rate-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"rate-table-parsed": {
+					"eventDescription": "One carrier rate table parsed with surcharges.",
+					"eventPriceUsd": 0.01,
+					"eventTitle": "Rate table parsed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-site-crawler": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-crawled": {
+					"eventDescription": "One page crawled and converted to markdown.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Page crawled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-sitemap-diff": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"sitemap-scanned": {
+					"eventDescription": "One sitemap scanned and diffed against prior state.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Sitemap scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-social-card-auditor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-audited": {
+					"eventDescription": "One page audited for social preview tags.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Page audited",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-space-launch-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"launches-scanned": {
+					"eventDescription": "One launch feed scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Launches scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-sports-odds-best-line": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"line-compared": {
+					"eventDescription": "One odds feed compared.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Line compared",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-ssl-cert-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"cert-checked": {
+					"eventDescription": "One domain's TLS certificate probed.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Certificate checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-stablecoin-flow-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"flows-pulled": {
+					"eventDescription": "One stablecoin flow snapshot pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Stablecoin flows pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-startup-funding-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"funding-news-scanned": {
+					"eventDescription": "One funding article scanned.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Funding news scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-status-page-aggregator": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"status-checked": {
+					"eventDescription": "One status page checked.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Status checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-steam-game-stats": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"game-stats-pulled": {
+					"eventDescription": "One game stats record pulled.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Game stats pulled",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-supplier-risk-signal-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"risk-signal-scored": {
+					"eventDescription": "One supplier risk signal scored from source events.",
+					"eventPriceUsd": 0.025,
+					"eventTitle": "Risk signal scored",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-tech-stack-detector": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"stack-detected": {
+					"eventDescription": "One site's technology stack detected.",
+					"eventPriceUsd": 0.0015,
+					"eventTitle": "Stack detected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-telecom-plan-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"plan-scraped": {
+					"eventDescription": "One carrier plan scraped with price and data cap.",
+					"eventPriceUsd": 0.01,
+					"eventTitle": "Plan scraped",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-tender-procurement-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"tender-scanned": {
+					"eventDescription": "One procurement portal page scanned.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Tender scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-terms-policy-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"policy-checked": {
+					"eventDescription": "One ToS/privacy page checked for changes.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Policy checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-ticket-resale-price-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"resale-price-captured": {
+					"eventDescription": "One resale ticket price captured with section detail.",
+					"eventPriceUsd": 0.01,
+					"eventTitle": "Resale price captured",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-token-safety-scanner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"token-scanned": {
+					"eventDescription": "One token screened for safety signals.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Token scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-token-unlock-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"unlock-checked": {
+					"eventDescription": "One unlock schedule checked.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Unlock schedule checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-universal-scraper": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-scraped": {
+					"eventDescription": "One URL scraped through the fallback chain.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Page scraped",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-usaspending-contracts": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"contracts-searched": {
+					"eventDescription": "One award search executed.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Contracts searched",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-uspto-patent-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"patents-scanned": {
+					"eventDescription": "One patent search executed.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Patents scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-utility-tariff-watch": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"tariff-parsed": {
+					"eventDescription": "One utility tariff parsed with unit rates and charges.",
+					"eventPriceUsd": 0.01,
+					"eventTitle": "Tariff parsed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-wayback-diff": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"page-compared": {
+					"eventDescription": "One live-vs-archive comparison computed.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Page compared",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-weather-data-collector": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"observation-collected": {
+					"eventDescription": "One weather observation collected.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Observation collected",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-whale-transfer-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"transfers-scanned": {
+					"eventDescription": "One transfer page scanned.",
+					"eventPriceUsd": 0.0005,
+					"eventTitle": "Transfers scanned",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-youtube-rss-monitor": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"channel-checked": {
+					"eventDescription": "One channel feed checked for new videos.",
+					"eventPriceUsd": 0.001,
+					"eventTitle": "Channel checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	}
+}

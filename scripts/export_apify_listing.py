@@ -8,6 +8,7 @@ review, so the Store copy is reviewed from code, never hand-maintained.
 Usage:
     python3 scripts/export_apify_listing.py                 # markdown table
     python3 scripts/export_apify_listing.py --json DIR      # one payload per file
+    python3 scripts/export_apify_listing.py --manifest FILE # combined manifest JSON
     python3 scripts/export_apify_listing.py --only universal-scraper
 
 Part of Pry - https://git.rugmunch.io/RugMunchMedia/pryscraper
@@ -63,9 +64,22 @@ def _write_json_dir(names: list[str], target: str) -> int:
     return 0
 
 
+def _write_manifest(names: list[str], target: str) -> int:
+    """One combined listing manifest: every actor's PUT payload keyed by preset."""
+    m = {n: build_publication_payload(ALL_PRESETS[n]) for n in names}
+    out = Path(target)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
+    print(f"wrote {len(m)} actor(s) to {out}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export the Apify Store listing for every actor.")
     ap.add_argument("--json", metavar="DIR", default=None, help="write one payload JSON per actor")
+    ap.add_argument(
+        "--manifest", metavar="FILE", default=None, help="write one combined payload manifest"
+    )
     ap.add_argument("--only", nargs="*", default=None, help="subset (with or without pry- prefix)")
     args = ap.parse_args()
 
@@ -76,6 +90,8 @@ def main() -> int:
 
     if args.json:
         return _write_json_dir(names, args.json)
+    if args.manifest:
+        return _write_manifest(names, args.manifest)
 
     print(_HEADER)
     print(_RULE)

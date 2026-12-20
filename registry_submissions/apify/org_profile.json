@@ -1,0 +1,18 @@
+{
+	"handle": "rugmunchmedia",
+	"displayName": "Rug Munch Media",
+	"tagline": "Web data for AI pipelines - clean, structured output from any site, even behind bot walls.",
+	"bio": "We build Actors that return data an LLM can use directly: clean markdown, typed JSON, one row per record - never raw HTML soup.\n\n- Crawlers and corpus builders for RAG and fine-tuning\n- Monitors for prices, filings, releases, rates and news\n- Document parsers: PDF, DOCX and images to structured text\n- Lead, SEO and marketplace extractors with structured-data-first parsing\n\nEvery Actor is pay-per-event, has a documented input schema, prefil examples you can run in one click, and is maintained weekly.\nDocs: https://docs.pryscraper.com - Catalog: https://api.pryscraper.com/v1/x402/catalog",
+	"picture": "assets/actors/icons/badge-512/pry.png",
+	"links": {
+		"website": "https://pryscraper.com",
+		"docs": "https://docs.pryscraper.com"
+	},
+	"console_only_actions": [
+		"Accept the Apify Store Publishing Terms as the org owner (no API).",
+		"Set payout/billing info under Console -> Monetization (no API; blocks pricingInfos PUTs with cannot-monetize-without-payout-billing-info).",
+		"Upload assets/actors/icons/badge-512/pry.png as the org picture (org profile has no API field).",
+		"Paste the bio and tagline above; set website/docs links; drop the codeberg link."
+	],
+	"status": "in-repo payload ready; Console application pending (no API for org profile, publishing terms or payout info)"
+}
