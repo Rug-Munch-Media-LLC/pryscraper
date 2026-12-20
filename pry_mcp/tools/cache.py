@@ -23,11 +23,29 @@ PRY_CACHE_TOOLS: list[dict[str, Any]] = [
             },
             "required": ["query"],
         },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "count": {"type": "integer"},
+                "results": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                },
+            },
+        },
     },
     {
         "name": "pry_cache_stats",
         "description": "Return the size, freshness and path of Pry's mega-search cache.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "rows": {"type": "integer"},
+            },
+        },
     },
 ]
 
