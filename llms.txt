@@ -164,7 +164,7 @@ Category: app_store
 
 ### pry_arbitrage
 
-Scan sportsbook lines for arbitrage candidates (before fees, slippage and stake limits): the same event quoted at different books where the combined implied probabilities total under 100%. Use to find arbitrage candidates (before fees, slippage and stake limits), e.g
+Scan sportsbook lines for guaranteed-profit arbitrage opportunities: the same event quoted at different books where the combined implied probabilities total und
 
 Category: sports_betting
 
@@ -197,6 +197,18 @@ Category: sports_betting
 Initiate a crypto purchase of a bulk scrape-credit pack. Pass a pack id (e.g. pack_id='starter' for $5/5,000 credits) and it returns a spec-compliant x402 PaymentRequired manifest with the real receiv
 
 Category: payments
+
+### pry_cache_search
+
+Search Pry's persistent FTS5 cache of every mega-search result (deduped by URL). Use when live engines are rate-limited or you want previous results for a topic
+
+Category: utility
+
+### pry_cache_stats
+
+Return the size, freshness and path of Pry's mega-search cache.
+
+Category: utility
 
 ### pry_cex_listings
 

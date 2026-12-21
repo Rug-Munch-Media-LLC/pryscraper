@@ -471,6 +471,14 @@
 				},
 				"required": []
 			}
+		},
+		{
+			"name": "pry_cache_search",
+			"description": "Search Pry's persistent FTS5 cache of every mega-search result (deduped by URL). Use when live engines are rate-limited or you want previous results for a topic without spending another query."
+		},
+		{
+			"name": "pry_cache_stats",
+			"description": "Return the size, freshness and path of Pry's mega-search cache."
 		}
 	]
 }
