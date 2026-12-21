@@ -73,3 +73,38 @@ def test_default_engines_ten_without_dead_qwant() -> None:
     assert len(sc.DEFAULT_ENGINES) == 10
     assert "qwant" not in sc.DEFAULT_ENGINES
     assert "google" in sc.DEFAULT_ENGINES
+
+
+_RSS = """<rss><channel>
+<item><title>How to use asyncio</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;url=https%3a%2f%2fwww.infoworld.com%2fa.html</link><description>desc one</description></item>
+<item><title>Second</title><link>https://example.org/b</link><description>desc two</description></item>
+</channel></rss>"""
+
+
+def test_bingnews_unwraps_publisher_url() -> None:
+    from pry.engine import engine_bingnews as bn
+
+    rows = bn._rows(_RSS, 10)
+    assert rows[0]["url"] == "https://www.infoworld.com/a.html"
+    assert rows[0]["title"] == "How to use asyncio"
+    assert rows[1]["url"] == "https://example.org/b"
+
+
+def test_gnews_rows_keep_links() -> None:
+    from pry.engine import engine_gnews as gn
+
+    rows = gn._rows(_RSS, 1)
+    assert len(rows) == 1
+    assert rows[0]["url"].startswith("http")
+
+
+def test_news_topic_selects_news_engines() -> None:
+    from pry.engine import mega_scoring as sc, mega_search as ms
+
+    assert ms._chosen_engines(ms.SearchOptions(topic="news")) == sc.NEWS_ENGINES
+    web = ms._chosen_engines(ms.SearchOptions())
+    assert len(web) == 10
+    # twelve engines are offered by default (ten web + two news), and every
+    # offered name resolves to a callable.
+    assert len(set(web) | set(sc.NEWS_ENGINES)) == 12
+    assert all(ms._engine_func(n) is not None for n in set(web) | set(sc.NEWS_ENGINES))

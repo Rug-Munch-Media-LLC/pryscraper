@@ -52,6 +52,12 @@ PRY_MEGA_SEARCH_TOOLS: list[dict[str, Any]] = [
                     "description": "Semantically rerank with Qwen3-Reranker-8B (failover 0.6B, then consensus). Default true.",
                     "default": True,
                 },
+                "topic": {
+                    "type": "string",
+                    "enum": ["web", "news"],
+                    "description": "web (default) asks the ten web engines; news asks Google News + Bing News.",
+                    "default": "web",
+                },
             },
             "required": ["query"],
         },
@@ -110,7 +116,10 @@ def _kwargs(arguments: dict[str, Any]) -> dict[str, Any]:
     return {
         "query": str(arguments.get("query") or ""),
         "num_results": int(arguments.get("num_results") or 10),
-        "options": SearchOptions(rerank=bool(arguments.get("rerank", True))),
+        "options": SearchOptions(
+            rerank=bool(arguments.get("rerank", True)),
+            topic=str(arguments.get("topic") or "web"),
+        ),
     }
 
 

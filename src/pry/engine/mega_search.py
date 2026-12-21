@@ -31,6 +31,8 @@ if TYPE_CHECKING:
 # function that did not change, only move.
 from pry.engine import (
     engine_bing,
+    engine_bingnews,
+    engine_gnews,
     engine_google,
     engine_hn,
     engine_marginalia,
@@ -47,6 +49,7 @@ from pry.engine.fetch_lanes import lane_table
 from pry.engine.mega_scoring import (
     DEFAULT_ENGINES,
     ENGINE_HOSTS,
+    NEWS_ENGINES,
     _clean_title,
     _vendor_hosts,
     score,
@@ -127,6 +130,7 @@ class SearchOptions:
     engines: tuple[str, ...] | None = None
     per_engine_timeout: float = PER_ENGINE_TIMEOUT
     rerank: bool = True
+    topic: str = "web"
 
 
 # Engine -> (module, attribute); explicit so a module move fails loudly here.
@@ -144,6 +148,8 @@ ENGINE_SOURCES: dict[str, tuple[Any, str]] = {
     "google": (engine_google, "search_google"),
     "hackernews": (engine_hn, "search_hn"),
     "mwmbl": (engine_mwmbl, "search_mwmbl"),
+    "bingnews": (engine_bingnews, "search_bingnews"),
+    "gnews": (engine_gnews, "search_gnews"),
 }
 
 
@@ -295,7 +301,7 @@ def _merge(grouped: dict[str, list[Result]], query: str) -> list[Result]:
 def _chosen_engines(opts: SearchOptions) -> tuple[str, ...]:
     if opts.engines:
         return tuple(opts.engines)
-    return DEFAULT_ENGINES
+    return NEWS_ENGINES if opts.topic == "news" else DEFAULT_ENGINES
 
 
 async def _rerank_pool(query: str, results: list[Result]) -> tuple[list[Result], dict[str, Any]]:

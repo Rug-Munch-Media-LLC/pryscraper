@@ -35,7 +35,14 @@ ENGINE_WEIGHTS: dict[str, float] = {
     "qwant": 0.90,
     "marginalia": 0.85,
     "mwmbl": 0.85,
+    "bingnews": 1.00,
+    "gnews": 1.00,
 }
+
+#: News sources, asked when ``SearchOptions.topic == "news"`` instead of the
+#: web engines. Kept out of the web default so a technical query is not diluted
+#: by headlines (Tavily exposes the same selector as ``topic``).
+NEWS_ENGINES: tuple[str, ...] = ("gnews", "bingnews")
 
 #: The ten engines the lane asks by default. qwant is DataDome-blocked and
 #: yahoo/marginalia exceed the fan-out budget (measured 2026-12-21), so they are
@@ -71,6 +78,8 @@ ENGINE_HOSTS: dict[str, str] = {
     "google": "api.brightdata.com",
     "hackernews": "hn.algolia.com",
     "mwmbl": "api.mwmbl.org",
+    "bingnews": "www.bing.com",
+    "gnews": "news.google.com",
 }
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
