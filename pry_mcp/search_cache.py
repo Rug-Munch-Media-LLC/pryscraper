@@ -16,7 +16,7 @@ from typing import Any
 #: TOOL_EXECUTION_FAILED (measured 2026-12-21 by the MCP backtest lane).
 _DB_PATH = Path(
     os.getenv("PRY_SEARCH_CACHE_PATH")
-    or str(Path(os.getenv("PRY_DATA_DIR") or "/tmp") / "search_cache.sqlite")  # noqa: S108 - TMPDIR fallback
+    or str(Path(os.getenv("PRY_DATA_DIR") or "/tmp") / "search_cache.sqlite")  # noqa: S108  # nosec B108 - TMPDIR fallback
 )
 _LOCK = threading.Lock()
 
