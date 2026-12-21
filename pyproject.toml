@@ -576,7 +576,11 @@ pythonpath = ["src", "."]
 # the full rootdir (9.7k tests) at startup, so a bare `pytest --collect-only` hangs
 # for minutes with no output. Disabling only the plugin keeps @given/@settings tests
 # working and drops collection to ~25 s. Remove once the plugin stops the crawl.
-addopts = "-p no:hypothesispytest -p pytest_netmarks -m 'not integration and not slow' --ignore=tests/contract"
+# --timeout: a hung test must FAIL, name itself and print its stack (thread
+# method) — never hang silently. CI already passed --timeout=120
+# --timeout-method=thread; without it here a bare local/`make test` run could
+# sit forever with no report. Same 120s budget as the CI `test` job.
+addopts = "-p no:hypothesispytest -p pytest_netmarks -m 'not integration and not slow' --ignore=tests/contract --timeout=120 --timeout-method=thread"
 # Keep only the CURRENT session's tmp_path, and always delete it.
 #
 # MEASURED 2026-11-20: /tmp/pytest-of-root had grown to 20GB across 27 session
