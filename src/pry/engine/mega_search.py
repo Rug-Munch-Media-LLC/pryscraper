@@ -17,6 +17,7 @@ import asyncio
 import atexit
 import html as _html
 import logging
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -25,6 +26,9 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+# Re-exported under the historical private names: callers and tests already use
+# `mega_search._term_overlap`, and a rename would be a breaking change for a
+# function that did not change, only move.
 from pry.engine import (
     engine_bing,
     engine_google,
@@ -40,10 +44,6 @@ from pry.engine import (
     web_search as ws,
 )
 from pry.engine.fetch_lanes import lane_table
-
-# Re-exported under the historical private names: callers and tests already use
-# `mega_search._term_overlap`, and a rename would be a breaking change for a
-# function that did not change, only move.
 from pry.engine.mega_scoring import (
     DEFAULT_ENGINES,
     ENGINE_HOSTS,
@@ -309,25 +309,10 @@ def _build_response(ctx: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-async def mega_search(
-    query: str,
-    num_results: int = 10,
-    *,
-    options: SearchOptions | None = None,
-    resolve: Callable[[str], Any | None] | None = None,
+async def _live_search(
+    q: str, num_results: int, opts: SearchOptions, resolve: Callable[[str], Any | None] | None
 ) -> dict[str, Any]:
-    """Search every configured engine at once and return a consensus ranking.
-
-    ``options.rerank`` (default on) re-scores the merged pool with
-    Qwen3-Reranker-8B, failing over to Qwen3-Reranker-0.6B and finally to
-    consensus order; the outcome is reported under ``rerank`` and can never
-    fail the search. ``options.engines`` / ``options.per_engine_timeout``
-    override the fan-out for tests or callers.
-    """
-    q = str(query or "").strip()
-    if not q:
-        return {}
-    opts = options if options is not None else SearchOptions()
+    """Run the fan-out, merge, optional rerank, and build the response."""
     chosen = _chosen_engines(opts)
     engine_fn = resolve if resolve is not None else _engine_func
     fan = await _fan_out(q, chosen, engine_fn, opts.per_engine_timeout)
@@ -345,6 +330,74 @@ async def mega_search(
             "rerank_info": rerank_info,
         }
     )
+
+
+async def mega_search(
+    query: str,
+    num_results: int = 10,
+    *,
+    options: SearchOptions | None = None,
+    resolve: Callable[[str], Any | None] | None = None,
+) -> dict[str, Any]:
+    """Search every configured engine at once and return a consensus ranking.
+
+    ``options.rerank`` (default on) re-scores the merged pool with
+    Qwen3-Reranker-8B, failing over to Qwen3-Reranker-0.6B and finally to
+    consensus order; the outcome is reported under ``rerank`` and can never
+    fail the search. ``options.engines`` / ``options.per_engine_timeout``
+    override the fan-out for tests or callers.
+
+    A repeated query (same engine set, rerank flag and count) is served from the
+    Redis response cache with ``cached: true`` (``PRY_REDIS_URL``); no Redis
+    means no cache and the engines run every time.
+    """
+    q = str(query or "").strip()
+    if not q:
+        return {}
+    opts = options if options is not None else SearchOptions()
+    chosen = _chosen_engines(opts)
+
+    async def _produce() -> dict[str, Any]:
+        return await _live_search(q, num_results, opts, resolve)
+
+    return await _cached(q, chosen, opts, num_results, _produce)
+
+
+def _cache_ttl() -> int:
+    """Search response TTL: PRY_SEARCH_CACHE_TTL_S, default 900 (15 min)."""
+    try:
+        return max(0, int(os.environ.get("PRY_SEARCH_CACHE_TTL_S") or 900))
+    except (TypeError, ValueError):
+        return 900
+
+
+async def _cached(
+    q: str,
+    chosen: tuple[str, ...],
+    opts: SearchOptions,
+    num_results: int,
+    produce: Any,
+) -> dict[str, Any]:
+    """Reuse the canonical response cache (pry.core.deps.cache: LRU + Redis).
+
+    Keyed on the query + engine set + rerank flag + count, so a rerank-on call
+    can never be served a rerank-off list. ``cached`` is annotated when the hit
+    came from the cache. No Redis and an in-process L1 hit still counts; a cache
+    error never breaks the search (ResponseCache degrades to memory).
+    """
+    from pry.core.deps import cache as response_cache
+
+    url = f"mega:{q}"
+    options = {"engines": sorted(chosen), "rerank": opts.rerank, "num": num_results}
+    ran = False
+
+    async def _once() -> dict[str, Any]:
+        nonlocal ran
+        ran = True
+        return await produce()
+
+    response = await response_cache.fetch_or_load(url, options, _once, ttl=_cache_ttl())
+    return response if ran else {**response, "cached": True}
 
 
 def _close_pool() -> None:
