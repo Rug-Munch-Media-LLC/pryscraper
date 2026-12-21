@@ -88,3 +88,32 @@ live probe + gold-query backtest -> MCP tool description/doc updates -> PR to
 
 Earlier iterations: 0.60 hit / 7 polluted -> clean_title URL-only + breadcrumb
 strip + official-host prior -> 0.70 / 0.
+
+## 2026-12-21 update (parity pass)
+
+Rebased onto main and extended. Measured live from Talos (`megasearch_backtest.py`,
+10 gold queries, 10 results):
+
+- **Engines now 10 by default**: google, searxng, bing, duckduckgo, startpage,
+  mojeek, seznam, wikipedia, hackernews, mwmbl. qwant stays registered but opt-in
+  (DataDome-blocked from datacenter IPs). yahoo/marginalia stay registered but
+  out of the default set (24-39 s legs).
+- **New engines** (all verified 200 from this box): `engine_google.py` (Google
+  via the Bright Data SERP zone - direct Google is a JS wall here), 
+  `engine_mwmbl.py` (open index, JSON), `engine_hn.py` (Algolia HN JSON).
+- **Per-engine deadlines** (`ENGINE_DEADLINE`, total ceiling 18 s, was 30 s):
+  a slow leg is dropped as timed out instead of holding the call.
+- **Backtest**: hit@3 = 0.70, polluted = 0, Qwen3-Reranker-8B applied on 10/10
+  queries, 5.8-16.2 s per query (was 29.95 s, partial, no rerank).
+- **REST `/v1/search` now runs megasearch** (`includeDomains` / `excludeDomains`
+  supported) instead of the SearXNG+DDG lane that returned Czech spam.
+- **Redis response cache** via the canonical `pry.core.cache.ResponseCache`
+  (no second cache module): a repeated query returns `cached: true` with
+  `cache_age_s`; TTL 900 s (`PRY_SEARCH_CACHE_TTL_S`).
+- **Accuracy rules**: token-based overlap (not substring), one title normaliser,
+  an English-locale preference for ASCII queries, and a vendor site-boost leg
+  (`site:<official host>` on bing/google) so the official page enters the pool.
+
+Known remaining gaps: official-docs recall on 3 gold queries (vendor page not
+returned by the engines), `:8004` embedding lane down, SearXNG contributing only
+bing+seznam from this box.
