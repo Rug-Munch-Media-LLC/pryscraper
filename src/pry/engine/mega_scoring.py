@@ -79,6 +79,13 @@ _TAG_RE = re.compile(r"<[^>]+>")
 #: the URL stops at the first uppercase character after the host so the real
 #: title stays, while lowercase breadcrumb segments (``\u203a en``) are consumed.
 _URL_PREFIX = re.compile(r"^.*?https?://[^\s\u203aA-Z]+(?:\s*\u203a\s*[a-z0-9._-]+)*\s*", re.S)
+#: A locale path segment (``/ko/``, ``/ja/``, ``/es/3.8/``) in a result URL.
+_LOCALE_SEG = re.compile(
+    r"/(?:ar|cs|da|de|el|es|fa|fi|fr|he|hi|hu|id|it|ja|ko|nl|no|pl|pt|ro|ru|sk|sv|th|tr|uk|vi|zh)"
+    r"(?:[-_][a-z]+)?/"
+)
+#: How much a non-English locale variant loses against an English query.
+_LOCALE_PENALTY = 0.6
 
 
 def _tokens(text: str) -> set[str]:
@@ -158,19 +165,34 @@ def _clean_title(text: str) -> str:
     return cleaned[:200]
 
 
+def _locale_penalty(url: str, query: str) -> float:
+    """Penalty for a non-English locale variant when the query is ASCII.
+
+    Measured 2026-12-21: an English query ranked docs.python.org/ko, /ja and
+    /es above the English page because the reranker saw translated titles of
+    the SAME page. An English query prefers the English page; a query with
+    non-ASCII characters is not penalised at all.
+    """
+    if any(ord(ch) > 127 for ch in str(query)):
+        return 0.0
+    return _LOCALE_PENALTY if _LOCALE_SEG.search(str(url)) else 0.0
+
+
 def score(entry: Result, engines: dict[str, int], query: str) -> float:
     """Rank one merged result.
 
-    Three signals, summed:
+    Signals, summed:
       * the summed weight of every engine that returned it - the consensus value
         that makes this lane worth running;
       * a small bonus for appearing high in a result list;
       * query-term overlap with the title and snippet, which keeps a
-        high-consensus but off-topic hit from outranking a precise one.
+        high-consensus but off-topic hit from outranking a precise one;
+      * minus a locale penalty for a translated page under an English query.
     """
     weight = sum(ENGINE_WEIGHTS.get(e, 0.8) for e in engines)
     overlap = _term_overlap(query, str(entry.get("title") or ""), str(entry.get("snippet") or ""))
-    return weight + 0.5 / (1 + min(engines.values())) + overlap
+    locale = _locale_penalty(str(entry.get("url") or ""), query)
+    return weight + 0.5 / (1 + min(engines.values())) + overlap - locale
 
 
 def _agreeing(grouped: dict[str, list[Result]]) -> int:

@@ -211,3 +211,35 @@ def test_clean_title_strips_leading_breadcrumb_without_url() -> None:
         "\u203a OpenZeppelin \u203a o-contracts[Security Audit] ERC4626 Inflation Attack Risk"
     )
     assert cleaned == "o-contracts[Security Audit] ERC4626 Inflation Attack Risk"
+
+
+def test_locale_variant_penalised_for_english_query() -> None:
+    """docs.python.org/ko must rank below the English page for an English query."""
+    ko = {
+        "url": "https://docs.python.org/ko/3/library/asyncio.html",
+        "title": "asyncio",
+        "snippet": "",
+    }
+    en = {
+        "url": "https://docs.python.org/3/library/asyncio.html",
+        "title": "asyncio",
+        "snippet": "",
+    }
+    engines = {"bing": 0}
+    assert scoring.score(ko, engines, "asyncio") < scoring.score(en, engines, "asyncio")
+
+
+def test_locale_variant_kept_for_matching_language_query() -> None:
+    """A Korean query must not penalise the Korean page."""
+    ko = {
+        "url": "https://docs.python.org/ko/3/library/asyncio.html",
+        "title": "asyncio",
+        "snippet": "",
+    }
+    en = {
+        "url": "https://docs.python.org/3/library/asyncio.html",
+        "title": "asyncio",
+        "snippet": "",
+    }
+    engines = {"bing": 0}
+    assert scoring.score(ko, engines, "비동기") == scoring.score(en, engines, "비동기")
