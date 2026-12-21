@@ -17,11 +17,23 @@ if TYPE_CHECKING:
 REPO = Path(__file__).resolve().parent.parent
 
 
+def _tools_section(text: str) -> str:
+    """Return the ``## Tools`` body, where one ``### <tool>`` per tool lives.
+
+    The document also uses ``###`` for its Install headings ("### Docker",
+    "### From source"), which are structure, not tool sections. Scoping to the
+    Tools block keeps those out of the tool-name check instead of reporting
+    them as "not a PRY_TOOL".
+    """
+    head, marker, tail = text.partition("\n## Tools\n")
+    return tail if marker else head
+
+
 def check_llms_txt(
     problems: list[str], descs: dict[str, str], fail: Callable[[list[str], str], None]
 ) -> None:
     """Every llms.txt section must carry its own tool's description."""
-    text = (REPO / "llms.txt").read_text()
+    text = _tools_section((REPO / "llms.txt").read_text())
     for sec in re.split(r"^### ", text, flags=re.M)[1:]:
         name = sec.split("\n", 1)[0].strip()
         if name not in descs:
@@ -32,7 +44,9 @@ def check_llms_txt(
                 f"llms.txt: `{name}` body does not match its real description "
                 f"(copy-paste?) — regenerate from PRY_TOOLS",
             )
-    missing = set(descs) - set(re.findall(r"^### (pry_\w+)$", text, re.M))
+    # Tool names are not all ``pry_``-prefixed (``dextools_search``), so match
+    # any heading in the Tools block, not only ``pry_*``.
+    missing = set(descs) - set(re.findall(r"^### (\w+)$", text, re.M))
     if missing:
         fail(
             problems,

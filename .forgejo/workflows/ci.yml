@@ -374,6 +374,39 @@ jobs:
           path: website/build
           retention-days: 7
 
+  # Doc-claims gate (top-150 #24/#25): check-doc-claims.py and docs_sync.py
+  # --check were referenced by NO workflow, so the 99->103 tool-count drift and
+  # the stale llms.txt bodies shipped while every check stayed green. Both
+  # scripts import the real app (pry_mcp.tools, pry.api.api,
+  # actor_factory.presets), so this installs runtime deps the same way
+  # structure-gate's claims gate does.
+  #
+  # ADVISORY, not required (GATE-POLICY: "a check that is red for the whole
+  # fleet is a breakage to fix, never a blocker to add"; docs gates catch
+  # drift, not breakage). It runs on every PR so the drift is visible, and
+  # merge is not blocked. Promote to REQUIRED once these two gates are green on
+  # >=90% of recent PRs and the residual llms.txt body drift is fixed.
+  doc-claims-gate:
+    name: Doc claims gate
+    needs: [commitlint]
+    runs-on: docker-x64
+    timeout-minutes: 30
+    container:
+      image: nikolaik/python-nodejs:python3.11-nodejs22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install runtime deps (needed by the doc-claims gate)
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev \
+            && rm -rf /var/lib/apt/lists/*
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet --upgrade pip
+          .venv/bin/python -m pip install --quiet -e .
+      - name: Doc-claims gate (tool/actor counts, tool refs, llms.txt bodies)
+        run: .venv/bin/python scripts/check-doc-claims.py
+      - name: Docs sync gate (doc counts must match source; --check writes nothing)
+        run: .venv/bin/python scripts/docs_sync.py --check
+
   # T1 win #4: Integration test gate on PRs (blocking). Spins up ephemeral
   # Postgres + Redis and runs the full integration suite. Blocks merge on
   # failure — no more "integration tests only run nightly" blind spot.
