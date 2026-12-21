@@ -191,6 +191,19 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+      # MEASURED 2026-12-21: six runner slots, several test jobs of this repo
+      # installing at once wrote ~93 MB/s with the disk 89% busy, so ext4's
+      # journal blocked (58 D-state tasks, load 80) and every job crawled.
+      # Warm the wheel cache and the venv so `uv sync --frozen` only verifies.
+      - name: Restore uv cache + venv
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cache/uv
+            .venv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock', 'requirements.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-
       - name: Install uv + setup
         run: |
           apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev curl ca-certificates && rm -rf /var/lib/apt/lists/*
