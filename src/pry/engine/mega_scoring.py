@@ -23,6 +23,7 @@ Result = dict[str, Any]
 #: hit found only by a low-weight one when agreement is otherwise equal.
 ENGINE_WEIGHTS: dict[str, float] = {
     "searxng": 1.30,
+    "google": 1.25,
     "duckduckgo": 1.15,
     "bing": 1.10,
     "startpage": 1.08,
@@ -30,12 +31,27 @@ ENGINE_WEIGHTS: dict[str, float] = {
     "seznam": 1.00,
     "wikipedia": 0.98,
     "yahoo": 0.95,
-    "marginalia": 0.85,
+    "hackernews": 0.93,
     "qwant": 0.90,
+    "marginalia": 0.85,
+    "mwmbl": 0.85,
 }
 
-#: Every engine this lane asks, in weight order.
-DEFAULT_ENGINES: tuple[str, ...] = tuple(ENGINE_WEIGHTS)
+#: The ten engines the lane asks by default. qwant is DataDome-blocked and
+#: yahoo/marginalia exceed the fan-out budget (measured 2026-12-21), so they are
+#: registered for opt-in (options.engines) but not in the default set.
+DEFAULT_ENGINES: tuple[str, ...] = (
+    "google",
+    "searxng",
+    "bing",
+    "duckduckgo",
+    "startpage",
+    "mojeek",
+    "seznam",
+    "wikipedia",
+    "hackernews",
+    "mwmbl",
+)
 
 #: How many engines must return the SAME url for it to count as agreement.
 MIN_CONSENSUS = 2
@@ -52,6 +68,9 @@ ENGINE_HOSTS: dict[str, str] = {
     "yahoo": "search.yahoo.com",
     "marginalia": "search.marginalia.nu",
     "qwant": "api.qwant.com",
+    "google": "api.brightdata.com",
+    "hackernews": "hn.algolia.com",
+    "mwmbl": "api.mwmbl.org",
 }
 
 _WORD_RE = re.compile(r"[a-z0-9]+")

@@ -27,8 +27,11 @@ if TYPE_CHECKING:
 
 from pry.engine import (
     engine_bing,
+    engine_google,
+    engine_hn,
     engine_marginalia,
     engine_mojeek,
+    engine_mwmbl,
     engine_qwant,
     engine_seznam,
     engine_startpage,
@@ -68,7 +71,37 @@ _PER_ENGINE = 12
 #
 # This is also the pool's hard deadline (_fan_out waits at most this long), so
 # it must sit above the slowest observed leg with headroom.
-PER_ENGINE_TIMEOUT = 30.0
+#
+# 2026-12-21: measured again in-container — bing 1.8s, wikipedia 0.8s, searxng
+# 3.8s, startpage 16.1s, mojeek 17.8s, duckduckgo 21.3s, seznam 33.1s,
+# marginalia 23.9s, yahoo 38.8s. A 30s ceiling let the slow legs dominate wall
+# time (29.95s, partial:true) and blew client timeouts (the MCP bridge has ~15s).
+# PER_ENGINE_DEADLINE caps each leg: a leg that has not returned is dropped as
+# timed out, and the merge runs on what the fast tier produced.
+PER_ENGINE_TIMEOUT = 18.0
+#: Per-engine effective deadline (seconds). Engines not listed use
+#: PER_ENGINE_TIMEOUT. Measured latencies above set each value with headroom.
+ENGINE_DEADLINE: dict[str, float] = {
+    "google": 30.0,  # Bright Data SERP round-trip ~0.9-9s
+    "searxng": 10.0,
+    "bing": 10.0,
+    "wikipedia": 6.0,
+    "hackernews": 6.0,
+    "mwmbl": 8.0,
+    "duckduckgo": 16.0,
+    "startpage": 16.0,
+    "mojeek": 16.0,
+    "seznam": 30.0,
+    "yahoo": 30.0,
+    "marginalia": 20.0,
+    "qwant": 3.0,
+}
+
+
+def _deadline_for(name: str, default: float) -> float:
+    return min(ENGINE_DEADLINE.get(name, default), default)
+
+
 # Reserved out of the budget for merge/response assembly, so wall time stays
 # inside PER_ENGINE_TIMEOUT.
 _RESPONSE_RESERVE = 0.05
@@ -107,6 +140,9 @@ ENGINE_SOURCES: dict[str, tuple[Any, str]] = {
     "startpage": (engine_startpage, "search_startpage"),
     "marginalia": (engine_marginalia, "search_marginalia"),
     "wikipedia": (engine_wikipedia, "search_wikipedia"),
+    "google": (engine_google, "search_google"),
+    "hackernews": (engine_hn, "search_hn"),
+    "mwmbl": (engine_mwmbl, "search_mwmbl"),
 }
 
 
@@ -115,11 +151,18 @@ def _engine_func(name: str) -> Any | None:
     return getattr(source[0], source[1]) if source else None
 
 
-def _run_leg(name: str, func: Any, query: str) -> tuple[str, list[Result], int]:
+def _run_leg(
+    name: str, func: Any, query: str, timeout: float | None = None
+) -> tuple[str, list[Result], int]:
     """Run one engine in its own event loop inside this thread; never raise."""
     started = time.perf_counter()
     try:
-        rows = [r for r in asyncio.run(func(query, _PER_ENGINE)) or [] if r.get("url")]
+        coro = func(query, _PER_ENGINE)
+        rows = [
+            r
+            for r in asyncio.run(asyncio.wait_for(coro, timeout or PER_ENGINE_TIMEOUT)) or []
+            if r.get("url")
+        ]
     except Exception as exc:  # noqa: BLE001 - one leg must not sink the rest
         logger.debug("mega_search_leg_failed", extra={"engine": name, "error": str(exc)})
         rows = []
@@ -144,7 +187,10 @@ async def _fan_out(
             "partial": False,
         }
     loop = asyncio.get_running_loop()
-    futures = {loop.run_in_executor(_POOL, _run_leg, n, f, query): n for n, f in usable.items()}
+    futures = {
+        loop.run_in_executor(_POOL, _run_leg, n, f, query, _deadline_for(n, per_engine_timeout)): n
+        for n, f in usable.items()
+    }
     grouped: dict[str, list[Result]] = {}
     per_engine_ms: dict[str, int] = {}
     pending: set[Any] = set(futures)

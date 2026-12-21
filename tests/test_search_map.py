@@ -37,21 +37,48 @@ class _FakeResponse:
 def test_search_returns_result_shape(client: TestClient) -> None:
     payload = {
         "results": [
-            {"url": "https://example.com/a", "title": "A", "snippet": "first"},
-            {"url": "https://example.com/b", "title": "B", "snippet": "second"},
-        ]
+            {
+                "url": "https://example.com/a",
+                "title": "A",
+                "snippet": "first",
+                "consensus": 2,
+                "sources": ["bing"],
+            },
+            {
+                "url": "https://example.com/b",
+                "title": "B",
+                "snippet": "second",
+                "consensus": 1,
+                "sources": ["bing"],
+            },
+        ],
+        "engines_ok": ["bing"],
+        "engines_failed": [],
+        "rerank": {"applied": False, "reason": "disabled"},
     }
-    with patch(f"{MODULE}.search_web", AsyncMock(return_value=payload)):
+    with patch("pry.engine.mega_search.mega_search", AsyncMock(return_value=payload)):
         response = client.post("/v1/search", json={"query": "pry api", "limit": 2})
 
     assert response.status_code == 200
     body: dict[str, Any] = response.json()
     assert body["query"] == "pry api"
-    expected = [
-        {"url": "https://example.com/a", "title": "A", "description": "first"},
-        {"url": "https://example.com/b", "title": "B", "description": "second"},
+    assert body["engines_ok"] == ["bing"]
+    assert body["results"] == [
+        {
+            "url": "https://example.com/a",
+            "title": "A",
+            "description": "first",
+            "consensus": 2,
+            "sources": ["bing"],
+        },
+        {
+            "url": "https://example.com/b",
+            "title": "B",
+            "description": "second",
+            "consensus": 1,
+            "sources": ["bing"],
+        },
     ]
-    assert body["results"] == expected
 
 
 def test_map_returns_deduped_same_origin_links(client: TestClient) -> None:
