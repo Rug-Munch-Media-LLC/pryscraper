@@ -99,7 +99,7 @@ Rebased onto main and extended. Measured live from Talos (`megasearch_backtest.p
   (DataDome-blocked from datacenter IPs). yahoo/marginalia stay registered but
   out of the default set (24-39 s legs).
 - **New engines** (all verified 200 from this box): `engine_google.py` (Google
-  via the Bright Data SERP zone - direct Google is a JS wall here), 
+  via the Bright Data SERP zone - direct Google is a JS wall here),
   `engine_mwmbl.py` (open index, JSON), `engine_hn.py` (Algolia HN JSON).
 - **Per-engine deadlines** (`ENGINE_DEADLINE`, total ceiling 18 s, was 30 s):
   a slow leg is dropped as timed out instead of holding the call.
