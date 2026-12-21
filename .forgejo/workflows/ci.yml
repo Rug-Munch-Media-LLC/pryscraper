@@ -1662,9 +1662,13 @@ jobs:
           # brought in. Comparing against the first parent's true merge-base
           # avoids linting a merge's own side branch twice.
           #
-          # .commitlintrc.yml is the authoritative config -- .github/workflows/
-          # ci.yml pins it by name -- so subject-case applies and a real
-          # sentence-case subject still fails below.
+          # There is ONE commitlint config: commitlint.config.js (the commit-msg
+          # hook passes it explicitly and discovery finds it here). The old
+          # .commitlintrc.yml duplicated it with DIFFERENT rules (header 100 vs
+          # 120, subject-case on vs off), so a commit could pass the hook and
+          # fail CI -- measured 2026-12-21. The stricter rules now live in the
+          # single js config; subject-case applies and a real sentence-case
+          # subject still fails below.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             RANGE="origin/${{ github.base_ref }}..HEAD"
           elif [ "$(git rev-list --parents -n1 HEAD | wc -w)" -gt 2 ]; then
