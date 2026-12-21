@@ -22,23 +22,27 @@ _API = "https://hn.algolia.com/api/v1/search?query={q}&hitsPerPage={n}"
 _UA = "Mozilla/5.0 (compatible; PrySearch/1.0; +https://pryscraper.com)"
 
 
+def _snippet(points: Any) -> str:
+    return f"Hacker News: {points} points" if points else ""
+
+
+def _title_of(hit: dict[str, Any]) -> str:
+    return str(hit.get("title") or hit.get("story_title") or "").strip()
+
+
+def _row_from(hit: Any) -> dict[str, Any] | None:
+    """One Algolia hit -> ``{url,title,snippet}``, or None when it has no URL."""
+    url = str(hit.get("url") or "") if isinstance(hit, dict) else ""
+    if not url.startswith(("http://", "https://")):
+        return None
+    return {"url": url, "title": _title_of(hit)[:200], "snippet": _snippet(hit.get("points"))}
+
+
 def _rows(hits: Any, num_results: int) -> list[dict[str, Any]]:
     if not isinstance(hits, list):
         return []
-    out: list[dict[str, Any]] = []
-    for hit in hits:
-        if not isinstance(hit, dict):
-            continue
-        url = str(hit.get("url") or "")
-        if not url.startswith(("http://", "https://")):
-            continue
-        title = str(hit.get("title") or hit.get("story_title") or "").strip()
-        points = hit.get("points")
-        snippet = f"Hacker News: {points} points" if points else ""
-        out.append({"url": url, "title": title[:200], "snippet": snippet})
-        if len(out) >= num_results:
-            break
-    return out
+    rows = [row for row in (_row_from(hit) for hit in hits) if row is not None]
+    return rows[:num_results]
 
 
 async def search_hn(query: str, num_results: int) -> list[dict[str, Any]]:

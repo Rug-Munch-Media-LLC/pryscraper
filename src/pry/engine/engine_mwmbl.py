@@ -30,26 +30,29 @@ def _fragments(parts: Any) -> str:
     return "".join(str(p.get("value") or "") for p in parts if isinstance(p, dict)).strip()
 
 
+def _is_http(url: str) -> bool:
+    return url.startswith(("http://", "https://"))
+
+
+def _row_from(item: Any) -> dict[str, Any] | None:
+    """One Mwmbl item -> ``{url,title,snippet}``, or None when unciteable."""
+    if not isinstance(item, dict):
+        return None
+    url = str(item.get("url") or "")
+    if not _is_http(url):
+        return None
+    return {
+        "url": url,
+        "title": _fragments(item.get("title"))[:200],
+        "snippet": _fragments(item.get("extract"))[:500],
+    }
+
+
 def _rows(payload: Any, num_results: int) -> list[dict[str, Any]]:
     if not isinstance(payload, list):
         return []
-    out: list[dict[str, Any]] = []
-    for item in payload:
-        if not isinstance(item, dict):
-            continue
-        url = str(item.get("url") or "")
-        if not url.startswith(("http://", "https://")):
-            continue
-        out.append(
-            {
-                "url": url,
-                "title": _fragments(item.get("title"))[:200],
-                "snippet": _fragments(item.get("extract"))[:500],
-            }
-        )
-        if len(out) >= num_results:
-            break
-    return out
+    rows = [row for row in (_row_from(item) for item in payload) if row is not None]
+    return rows[:num_results]
 
 
 async def search_mwmbl(query: str, num_results: int) -> list[dict[str, Any]]:

@@ -122,14 +122,16 @@ async def search(request: SearchRequest) -> dict[str, Any]:
     return await _mega_payload(request)
 
 
+def _matches(host: str, domains: list[str]) -> bool:
+    return any(host == d.lower() or host.endswith("." + d.lower()) for d in domains)
+
+
 def _host_ok(url: str, include: list[str] | None, exclude: list[str] | None) -> bool:
     """Domain filter over a result URL: include list is a suffix match."""
     host = urlparse(url).netloc.lower()
-    if include and not any(host == d.lower() or host.endswith("." + d.lower()) for d in include):
+    if include and not _matches(host, include):
         return False
-    return not (
-        exclude and any(host == d.lower() or host.endswith("." + d.lower()) for d in exclude)
-    )
+    return not (exclude and _matches(host, exclude))
 
 
 async def _mega_payload(request: SearchRequest) -> dict[str, Any]:

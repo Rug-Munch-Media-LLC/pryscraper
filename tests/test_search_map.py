@@ -34,51 +34,61 @@ class _FakeResponse:
         self.status_code = status_code
 
 
-def test_search_returns_result_shape(client: TestClient) -> None:
-    payload = {
-        "results": [
-            {
-                "url": "https://example.com/a",
-                "title": "A",
-                "snippet": "first",
-                "consensus": 2,
-                "sources": ["bing"],
-            },
-            {
-                "url": "https://example.com/b",
-                "title": "B",
-                "snippet": "second",
-                "consensus": 1,
-                "sources": ["bing"],
-            },
-        ],
-        "engines_ok": ["bing"],
-        "engines_failed": [],
-        "rerank": {"applied": False, "reason": "disabled"},
-    }
-    with patch("pry.engine.mega_search.mega_search", AsyncMock(return_value=payload)):
-        response = client.post("/v1/search", json={"query": "pry api", "limit": 2})
+_SEARCH_ROWS = [
+    {
+        "url": "https://example.com/a",
+        "title": "A",
+        "snippet": "first",
+        "consensus": 2,
+        "sources": ["bing"],
+    },
+    {
+        "url": "https://example.com/b",
+        "title": "B",
+        "snippet": "second",
+        "consensus": 1,
+        "sources": ["bing"],
+    },
+]
+_SEARCH_EXPECTED = [
+    {
+        "url": "https://example.com/a",
+        "title": "A",
+        "description": "first",
+        "consensus": 2,
+        "sources": ["bing"],
+    },
+    {
+        "url": "https://example.com/b",
+        "title": "B",
+        "description": "second",
+        "consensus": 1,
+        "sources": ["bing"],
+    },
+]
+_SEARCH_PAYLOAD = {
+    "results": _SEARCH_ROWS,
+    "engines_ok": ["bing"],
+    "engines_failed": [],
+    "rerank": {"applied": False, "reason": "disabled"},
+}
 
+
+def _search(client: TestClient, limit: int = 2) -> dict[str, Any]:
+    with patch("pry.engine.mega_search.mega_search", AsyncMock(return_value=_SEARCH_PAYLOAD)):
+        response = client.post("/v1/search", json={"query": "pry api", "limit": limit})
     assert response.status_code == 200
-    body: dict[str, Any] = response.json()
+    return response.json()
+
+
+def test_search_returns_query_and_engine_status(client: TestClient) -> None:
+    body = _search(client)
     assert body["query"] == "pry api"
     assert body["engines_ok"] == ["bing"]
-    assert body["results"] == [
-        {
-            "url": "https://example.com/a",
-            "title": "A",
-            "description": "first",
-            "consensus": 2,
-            "sources": ["bing"],
-        },
-        {
-            "url": "https://example.com/b",
-            "title": "B",
-            "description": "second",
-            "consensus": 1,
-            "sources": ["bing"],
-        },
-    ]
+
+
+def test_search_returns_result_shape(client: TestClient) -> None:
+    assert _search(client)["results"] == _SEARCH_EXPECTED
 
 
 def test_map_returns_deduped_same_origin_links(client: TestClient) -> None:
