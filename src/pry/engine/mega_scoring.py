@@ -196,6 +196,23 @@ def _clean_title(text: str) -> str:
     return cleaned[:200]
 
 
+def _official_bonus(url: str, query: str) -> float:
+    """One consensus vote for a vendor's own docs host when the query names it.
+
+    Measured 2026-12-21: on "Rust borrow checker official book" the pool held
+    rustc-dev-guide but not the Book, and the reranker put two O'Reilly paywall
+    pages in the top three. The vendor host is the answer for its own topic, so
+    it gets the same weight as one independent engine agreeing.
+    """
+    host = _host(url)
+    return 1.0 if any(host == v or host.endswith("." + v) for v in _vendor_hosts(query)) else 0.0
+
+
+def _host(url: str) -> str:
+    match = re.match(r"https?://([^/:?#]+)", str(url), re.I)
+    return match.group(1).lower() if match else ""
+
+
 def _locale_penalty(url: str, query: str) -> float:
     """Penalty for a non-English locale variant when the query is ASCII.
 
@@ -222,8 +239,11 @@ def score(entry: Result, engines: dict[str, int], query: str) -> float:
     """
     weight = sum(ENGINE_WEIGHTS.get(e, 0.8) for e in engines)
     overlap = _term_overlap(query, str(entry.get("title") or ""), str(entry.get("snippet") or ""))
-    locale = _locale_penalty(str(entry.get("url") or ""), query)
-    return weight + 0.5 / (1 + min(engines.values())) + overlap - locale
+    url = str(entry.get("url") or "")
+    locale = _locale_penalty(url, query)
+    return (
+        weight + 0.5 / (1 + min(engines.values())) + overlap - locale + _official_bonus(url, query)
+    )
 
 
 def _agreeing(grouped: dict[str, list[Result]]) -> int:

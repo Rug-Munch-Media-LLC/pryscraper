@@ -268,3 +268,11 @@ def _split_vendor(tasks: list[tuple[str, object, str]]) -> tuple[list, list]:
 def test_leg_tasks_plain_query_has_no_vendor_legs() -> None:
     tasks = ms._leg_tasks("random words only", {"bing": object()})
     assert [t[2] for t in tasks] == ["random words only"]
+
+
+def test_official_host_gets_one_vote_bonus() -> None:
+    engines = {"bing": 0}
+    official = {"url": "https://doc.rust-lang.org/book/", "title": "The Book", "snippet": ""}
+    third = {"url": "https://example.com/rust", "title": "The Book", "snippet": ""}
+    q = "Rust borrow checker"
+    assert scoring.score(official, engines, q) > scoring.score(third, engines, q)
