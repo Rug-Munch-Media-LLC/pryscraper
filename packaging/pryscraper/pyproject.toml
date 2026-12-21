@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rug Munch Media LLC
+# Part of Pry — https://git.rugmunch.io/RugMunchMedia/pryscraper
+# Licensed under MIT. See LICENSE.
+#
+# Alias distribution: `pip install pryscraper` installs `pryscraper-mcp`
+# (the real distribution; the PyPI name `pry` is already taken by an
+# unrelated project). Metadata only — no code ships in this package.
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pryscraper"
+version = "3.0.1"
+description = "Alias for pryscraper-mcp — Pry, the self-hosted web scraping and browser automation MCP"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Rug Munch Media LLC" }]
+keywords = ["scraping", "crawler", "mcp", "x402", "ai-agents"]
+dependencies = ["pryscraper-mcp==3.0.1"]
+
+[project.urls]
+Homepage = "https://pryscraper.com"
+Repository = "https://github.com/Rug-Munch-Media-LLC/pryscraper"
+
+[tool.setuptools]
+packages = []
