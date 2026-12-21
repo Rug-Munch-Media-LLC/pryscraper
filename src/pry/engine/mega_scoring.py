@@ -84,6 +84,37 @@ _LOCALE_SEG = re.compile(
     r"/(?:ar|cs|da|de|el|es|fa|fi|fr|he|hi|hu|id|it|ja|ko|nl|no|pl|pt|ro|ru|sk|sv|th|tr|uk|vi|zh)"
     r"(?:[-_][a-z]+)?/"
 )
+#: Vendor token -> its official docs host. A query naming a vendor also asks the
+#: fast engines for ``site:<host>``, so the official page is IN the pool: measured
+#: 2026-12-21 the pool lacked doc.rust-lang.org / docs.docker.com / docs.github.com
+#: for their own topics, and no rerank can rank a page that was never returned.
+VENDOR_HOSTS: dict[str, str] = {
+    "rust": "doc.rust-lang.org",
+    "docker": "docs.docker.com",
+    "github": "docs.github.com",
+    "python": "docs.python.org",
+    "postgres": "postgresql.org",
+    "postgresql": "postgresql.org",
+    "clickhouse": "clickhouse.com",
+    "fastapi": "fastapi.tiangolo.com",
+    "openzeppelin": "docs.openzeppelin.com",
+    "qdrant": "qdrant.tech",
+    "sqd": "docs.sqd.dev",
+    "siliconflow": "siliconflow.com",
+}
+
+
+def _vendor_hosts(query: str) -> list[str]:
+    """Official hosts named by the query's tokens (deduped, in token order)."""
+    tokens = _tokens(query)
+    seen: list[str] = []
+    for token in sorted(tokens):
+        host = VENDOR_HOSTS.get(token)
+        if host and host not in seen:
+            seen.append(host)
+    return seen
+
+
 #: How much a non-English locale variant loses against an English query.
 _LOCALE_PENALTY = 0.6
 

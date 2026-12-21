@@ -48,6 +48,7 @@ from pry.engine.mega_scoring import (
     DEFAULT_ENGINES,
     ENGINE_HOSTS,
     _clean_title,
+    _vendor_hosts,
     score,
 )
 from pry.engine.url_key import url_key
@@ -169,6 +170,24 @@ def _run_leg(
     return name, rows, int((time.perf_counter() - started) * 1000)
 
 
+def _leg_tasks(query: str, usable: dict[str, Any]) -> list[tuple[str, Any, str]]:
+    """Every ``(engine, func, query)`` leg to run.
+
+    The base legs ask each engine the query once. When the query names a vendor,
+    the two fast engines are ALSO asked ``site:<official-host> <query>`` so the
+    vendor's own page enters the pool - a page no engine returned can never be
+    ranked, whatever the reranker thinks.
+    """
+    tasks = [(name, func, query) for name, func in usable.items()]
+    for host in _vendor_hosts(query):
+        tasks += [
+            (name, usable[name], f"site:{host} {query}")
+            for name in ("bing", "google")
+            if name in usable
+        ]
+    return tasks
+
+
 async def _fan_out(
     query: str,
     engines: tuple[str, ...],
@@ -204,7 +223,7 @@ async def _fan_out(
         )
         for future in done:
             name, rows, ms = future.result()
-            grouped[name] = rows
+            grouped[name] = grouped.get(name, []) + rows
             per_engine_ms[name] = ms
         # Wait for every configured leg (bounded by the shared deadline) so a
         # fast pair of engines cannot cancel the slower independent indexes.

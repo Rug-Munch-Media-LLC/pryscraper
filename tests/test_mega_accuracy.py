@@ -243,3 +243,28 @@ def test_locale_variant_kept_for_matching_language_query() -> None:
     }
     engines = {"bing": 0}
     assert scoring.score(ko, engines, "비동기") == scoring.score(en, engines, "비동기")
+
+
+def test_vendor_hosts_from_query_tokens() -> None:
+    assert scoring._vendor_hosts("Rust borrow checker official book") == ["doc.rust-lang.org"]
+    assert scoring._vendor_hosts("python asyncio tutorial") == ["docs.python.org"]
+    assert scoring._vendor_hosts("random words only") == []
+
+
+def test_leg_tasks_add_vendor_site_legs_on_fast_engines() -> None:
+    funcs = {"bing": object(), "google": object(), "startpage": object()}
+    tasks = ms._leg_tasks("Rust borrow checker", funcs)
+    base, vendor = _split_vendor(tasks)
+    assert len(base) == 3
+    assert sorted(t[0] for t in vendor) == ["bing", "google"]  # never startpage
+    assert {t[2] for t in vendor} == {"site:doc.rust-lang.org Rust borrow checker"}
+
+
+def _split_vendor(tasks: list[tuple[str, object, str]]) -> tuple[list, list]:
+    vendor = [t for t in tasks if t[2].startswith("site:")]
+    return [t for t in tasks if not t[2].startswith("site:")], vendor
+
+
+def test_leg_tasks_plain_query_has_no_vendor_legs() -> None:
+    tasks = ms._leg_tasks("random words only", {"bing": object()})
+    assert [t[2] for t in tasks] == ["random words only"]
