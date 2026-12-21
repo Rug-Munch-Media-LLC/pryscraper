@@ -62,7 +62,7 @@ Design rules the badges follow, and why:
   is recognisably ours before the glyph is read.
 - **Glyph ~23% of the tile, stroke >= 3 px at 256** - survives the 64 px card.
 - **Domain label (two words) + accent dots** - distinguishes actors inside the
-  same glyph family; the old set said "SCRAPER" on all 109.
+  same glyph family; the old set said "SCRAPER" on all 109 (before batch 23).
 - Glyphs are picked domain-first (`cve` -> shield, `price` -> tag): an action word
   ("monitor", "watch") never overrides a domain noun.
 

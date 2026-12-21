@@ -6,7 +6,7 @@ CODE_OF_CONDUCT, AGENTS (agent contract), RADICLE (P2P mirror), SKILL.
 ## Strategy (`docs/strategy/`)
 | Doc | What it covers |
 |---|---|
-| ACTOR-FACTORY.md | How the Actor factory works end to end (109 presets, measured 2026-12-18) |
+| ACTOR-FACTORY.md | How the Actor factory works end to end (113 presets, measured 2026-12-20) |
 | ACTOR-STANDARDS.md | Store-readiness rules every Actor must pass |
 | ACTOR-STORE-STRATEGY.md | Apify launch + growth plan |
 | LICENSING_PRICING_STRATEGY.md | Dual-license + PPE tier rationale |

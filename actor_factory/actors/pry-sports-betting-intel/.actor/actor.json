@@ -61,7 +61,7 @@
 				"title": "Include Prediction Markets",
 				"type": "boolean",
 				"description": "Cross-reference sportsbook odds against prediction market prices (Polymarket/Kalshi style venues).",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},
@@ -69,7 +69,7 @@
 				"title": "Include Weather Impact",
 				"type": "boolean",
 				"description": "Attach weather conditions and betting-impact assessment for outdoor events.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},
@@ -77,7 +77,7 @@
 				"title": "Include Sharp Money Intelligence",
 				"type": "boolean",
 				"description": "Track steam moves, reverse line movement (RLM), and bet/money percentage divergence.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},
@@ -85,7 +85,7 @@
 				"title": "Include Kelly Criterion Sizing",
 				"type": "boolean",
 				"description": "Compute fractional Kelly stake sizing for detected +EV opportunities.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},

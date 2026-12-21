@@ -185,6 +185,11 @@ PRESET_CATEGORY_MAP: dict[str, str] = {
     "pry-shipment-carrier-rate-watch": "BUSINESS",
     "pry-ngo-grant-deadline-watch": "BUSINESS",
     "pry-supplier-risk-signal-watch": "BUSINESS",
+    # batch 23: niche actors (top-150 45)
+    "pry-company-registry-lookup": "BUSINESS",
+    "pry-legal-records-search": "BUSINESS",
+    "pry-video-transcript-miner": "VIDEOS",
+    "pry-keyword-demand-probe": "SEO_TOOLS",
 }
 
 

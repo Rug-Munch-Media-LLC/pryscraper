@@ -110,7 +110,7 @@ REST surface, all under the same base URL. Bodies are JSON.
 
 ### pry_actor_catalog
 
-List every Pry Apify Store actor (109) with description, category, pricing events and per-event USD price. Store parity surface: anything runnable on Apify is discoverable here. Filter by optional 'domain' substring (e.g. 'monitor', 'crypto', 'seo'). Supports offset/limit pagination over the full catalog.
+List every Pry Apify Store actor (113) with description, category, pricing events and per-event USD price. Store parity surface: anything runnable on Apify is discoverable here. Filter by optional 'domain' substring (e.g. 'monitor', 'crypto', 'seo'). Supports offset/limit pagination over the full catalog.
 
 Category: actors
 

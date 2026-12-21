@@ -1,7 +1,7 @@
 # Pry FAQ — Everything You Need to Know
 
 > Clear answers about Pry, the self-hosted web scraping + browser automation
-> API with native x402 crypto micropayments and a 109-actor Apify Store surface.
+> API with native x402 crypto micropayments and a 113-actor Apify Store surface.
 
 ## General
 
@@ -127,7 +127,7 @@ Pry refuses to send unsigned webhooks. Set `PRY_WEBHOOK_SECRET` (or gopass
 ## Actors (Apify Store parity)
 
 **How many actors are there?**
-109 store-ready Apify Actors, across 17 categories (business, developer tools,
+113 store-ready Apify Actors, across 17 categories (business, developer tools,
 SEO, ecommerce, lead generation, news, automation, social media, and more).
 Every actor is an Apify-parity preset: same input schema shape, pricing
 events with per-event USD pricing, memory specs, and a processor that runs
@@ -136,12 +136,12 @@ the same engine code path as the core API.
 **How do actors relate to the MCP tools?**
 Two surfaces, one engine: 103 MCP tools cover the core operations (scrape,
 crawl, extract, templates, monitors, 10 data domains), and the actor surface
-(`pry_actor_catalog` + `pry_actor_run`) exposes all 109 store actors through
+(`pry_actor_catalog` + `pry_actor_run`) exposes all 113 store actors through
 MCP — so an agent can enumerate the store and run any actor without leaving
 the MCP protocol.
 
 **How do I run an actor?**
-Via MCP: `pry_actor_catalog` lists all 109 with inputs and per-event pricing;
+Via MCP: `pry_actor_catalog` lists all 113 with inputs and per-event pricing;
 `pry_actor_run` executes any of them over your URLs through the same
 PPEScraperRunner + processor code path the hosted API uses.
 

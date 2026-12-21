@@ -52,7 +52,7 @@ platform costs); this doc covers the *where to play* decisions.
 
 ## Launch sequence (PUBLISH LOCKED — nothing live until org exists)
 
-> **Status:** catalog is 109 presets @ v1.1 (measured 2026-12-18), all store-standard packaging,
+> **Status:** catalog is 113 presets @ v1.1 (measured 2026-12-20), all store-standard packaging,
 > lint-clean, tests green. NOTHING is on the Apify platform except the
 > review actor `pry-recipe-miner` (build 1.0.27). Publishing is armed but
 > locked: CI publish job runs on manual dispatch only

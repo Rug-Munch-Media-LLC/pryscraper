@@ -26,7 +26,7 @@ Multi-source crypto intelligence crawler (pryscraper). Scraper, extractor, parse
 - `pry_mcp/`: 103 MCP tools across 33 categories (scraping, sports betting, crypto, prediction markets, consensus web search, etc.)
 - `pry_x402/`: x402 constants + enums (split from `x402.py` 2026-07-06)
 - `pry_<name>.py`: 19 root modules renamed to remove `routers/` collision (2026-07-06)
-- `actor_factory/`: 109 actors with PPE monetization (3 sports betting actors: intel, odds-comparison, props-engine)
+- `actor_factory/`: 113 actors with PPE monetization (3 sports betting actors: intel, odds-comparison, props-engine)
 - `src/pry/engine/site_mapper.py`: Firecrawl-style domain mapping + crawl-to-markdown
 - `src/pry/engine/content_filter.py`: Crawl4AI-style content filtering + RAG chunking
 - `datasets/sports_data/`: 60+ modules covering odds, arbitrage, +EV, props, sharp money, live analytics, weather, prediction markets, Kelly criterion, derivatives
@@ -48,7 +48,7 @@ Multi-source crypto intelligence crawler (pryscraper). Scraper, extractor, parse
 ## Competitive Position
 - 103 MCP tools (Firecrawl: ~6, Crawl4AI: ~4, ScrapeGraphAI: ~3)
 - 15-tier anti-bot bypass (direct request through to a stealth browser)
-- 109 actors (largest fleet on Apify)
+- 113 actors (largest fleet on Apify)
 - x402 native pay-per-call
 - Sports betting intelligence (odds, arbitrage candidates, +EV filters)
 

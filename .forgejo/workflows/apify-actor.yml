@@ -11,15 +11,19 @@ on:
     branches: [main]
     paths:
       - ".actor/**"
+      - "actor_factory/**"
       - "apify_actor.py"
       - "apify_schema.py"
       - "requirements.lock"
+      - "scripts/validate_actor_schemas.py"
       - ".forgejo/workflows/apify-actor.yml"
   pull_request:
     paths:
       - ".actor/**"
+      - "actor_factory/**"
       - "apify_actor.py"
       - "apify_schema.py"
+      - "scripts/validate_actor_schemas.py"
   workflow_dispatch: {}
 
 jobs:
@@ -45,6 +49,25 @@ jobs:
           props = spec["input"]["schema"]["properties"]
           assert "urls" in props, "urls input required"
           print(f"OK: actor '{spec['name']}' v{spec['version']} packaging valid")
+          PY
+
+      - name: Validate all actor input schemas (every preset)
+        run: |
+          python3 scripts/validate_actor_schemas.py --root actor_factory/actors
+          python3 - << 'PY'
+          import sys
+          sys.path.insert(0, "scripts")
+          from validate_actor_schemas import _validate as validate
+          from actor_factory.presets import ALL_PRESETS
+          from actor_factory.generator import generate_actor
+          from pathlib import Path
+          import tempfile
+          problems = validate(Path("actor_factory/actors"))
+          assert not problems, problems[:20]
+          for name, spec in ALL_PRESETS.items():
+              with tempfile.TemporaryDirectory() as td:
+                  generate_actor(spec, Path(td))
+          print(f"OK: {len(ALL_PRESETS)} preset schemas generate and validate")
           PY
 
       - name: Factory + adapter tests (all three layers)

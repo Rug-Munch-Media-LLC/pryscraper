@@ -56,7 +56,7 @@
 				"title": "Include Arbitrage Detection",
 				"type": "boolean",
 				"description": "Detect arbitrage opportunities across books: legs, books, guaranteed ROI, stake split.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},
@@ -64,7 +64,7 @@
 				"title": "Include +EV Bets",
 				"type": "boolean",
 				"description": "Identify +EV opportunities: fair probability, best price, edge percentage, EV per unit.",
-				"editor": "boolean",
+				"editor": "checkbox",
 				"default": true,
 				"example": true
 			},

@@ -32,12 +32,7 @@
 				"type": "array",
 				"description": "Flag items whose content matches any keyword (lists, delist, futures).",
 				"editor": "stringList",
-				"prefill": [
-					"listing",
-					"delist",
-					"futures",
-					"spot"
-				],
+				"prefill": ["listing", "delist", "futures", "spot"],
 				"default": null,
 				"required": false,
 				"enum": null,
@@ -98,11 +93,7 @@
 				"prefill": null,
 				"default": "medium",
 				"required": false,
-				"enum": [
-					"low",
-					"medium",
-					"high"
-				],
+				"enum": ["low", "medium", "high"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -157,11 +148,7 @@
 				"type": "array",
 				"description": "Filter to specific filing forms.",
 				"editor": "stringList",
-				"prefill": [
-					"10-K",
-					"10-Q",
-					"8-K"
-				],
+				"prefill": ["10-K", "10-Q", "8-K"],
 				"default": null,
 				"required": false,
 				"enum": null,
@@ -222,10 +209,7 @@
 				"prefill": null,
 				"default": "fuzzy",
 				"required": false,
-				"enum": [
-					"exact",
-					"fuzzy"
-				],
+				"enum": ["exact", "fuzzy"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -415,11 +399,7 @@
 				"prefill": null,
 				"default": "economy",
 				"required": false,
-				"enum": [
-					"economy",
-					"business",
-					"first"
-				],
+				"enum": ["economy", "business", "first"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -979,13 +959,7 @@
 				"prefill": null,
 				"default": "any",
 				"required": false,
-				"enum": [
-					"any",
-					"phase-1",
-					"phase-2",
-					"phase-3",
-					"phase-4"
-				],
+				"enum": ["any", "phase-1", "phase-2", "phase-3", "phase-4"],
 				"enum_titles": null,
 				"minimum": null,
 				"maximum": null,
@@ -1040,11 +1014,7 @@
 				"type": "array",
 				"description": "Flag tenders matching these keywords.",
 				"editor": "stringList",
-				"prefill": [
-					"construction",
-					"software",
-					"consulting"
-				],
+				"prefill": ["construction", "software", "consulting"],
 				"default": null,
 				"required": false,
 				"enum": null,
@@ -1068,5 +1038,301 @@
 		"build_tag": "latest",
 		"uses_browser": true,
 		"processor": "news"
+	},
+	{
+		"name": "pry-company-registry-lookup",
+		"title": "Pry Company Registry Lookup",
+		"description": "Look up companies in national business registries: legal name, registration number, status, incorporation date, officers and registered address. Compliance and KYC research without manual portal navigation.",
+		"version": "1.1",
+		"category": "SCRAPER",
+		"inputs": [
+			{
+				"name": "urls",
+				"title": "Target URLs",
+				"type": "array",
+				"description": "One or more https:// URLs to process.",
+				"editor": "requestListSources",
+				"prefill": [
+					{
+						"url": "https://www.gov.uk/government/organisations/companies-house"
+					}
+				],
+				"default": null,
+				"required": true,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": null,
+				"item_type": null
+			},
+			{
+				"name": "company_filter",
+				"title": "Company name filter",
+				"type": "string",
+				"description": "Only emit registry entries whose name contains this text.",
+				"editor": null,
+				"prefill": null,
+				"default": "",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Lookup settings",
+				"item_type": null
+			},
+			{
+				"name": "jurisdiction",
+				"title": "Jurisdiction code",
+				"type": "string",
+				"description": "Registry jurisdiction code (e.g. GB, US-DE, DE) when the source covers multiple registries.",
+				"editor": null,
+				"prefill": null,
+				"default": "",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Lookup settings",
+				"item_type": null
+			}
+		],
+		"pricing_events": [
+			{
+				"name": "registry-checked",
+				"title": "Registry checked",
+				"description": "One company or registry search result checked and emitted.",
+				"price_usd": 0.002
+			}
+		],
+		"min_memory_mbytes": 512,
+		"max_memory_mbytes": 2048,
+		"build_tag": "latest",
+		"uses_browser": true,
+		"processor": "news"
+	},
+	{
+		"name": "pry-legal-records-search",
+		"title": "Pry Legal Records Search",
+		"description": "Search court filings, judgments and legal notices for parties, dockets and case numbers. Litigation intelligence for researchers, journalists and compliance teams.",
+		"version": "1.1",
+		"category": "SCRAPER",
+		"inputs": [
+			{
+				"name": "urls",
+				"title": "Target URLs",
+				"type": "array",
+				"description": "One or more https:// URLs to process.",
+				"editor": "requestListSources",
+				"prefill": [
+					{
+						"url": "https://www.courtlistener.com"
+					}
+				],
+				"default": null,
+				"required": true,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": null,
+				"item_type": null
+			},
+			{
+				"name": "party_filter",
+				"title": "Party name filter",
+				"type": "string",
+				"description": "Only emit records matching this party or company name.",
+				"editor": null,
+				"prefill": null,
+				"default": "",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Search settings",
+				"item_type": null
+			},
+			{
+				"name": "case_type",
+				"title": "Case type",
+				"type": "string",
+				"description": "Optional case type filter (civil, criminal, bankruptcy).",
+				"editor": null,
+				"prefill": null,
+				"default": "",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Search settings",
+				"item_type": null
+			}
+		],
+		"pricing_events": [
+			{
+				"name": "record-emitted",
+				"title": "Record emitted",
+				"description": "One court filing or legal record checked and emitted.",
+				"price_usd": 0.002
+			}
+		],
+		"min_memory_mbytes": 512,
+		"max_memory_mbytes": 2048,
+		"build_tag": "latest",
+		"uses_browser": true,
+		"processor": "news"
+	},
+	{
+		"name": "pry-video-transcript-miner",
+		"title": "Pry Video Transcript Miner",
+		"description": "Collect video transcripts and captions from public video pages for research, content analysis and SEO. Returns timestamped transcript segments per video.",
+		"version": "1.1",
+		"category": "SCRAPER",
+		"inputs": [
+			{
+				"name": "urls",
+				"title": "Target URLs",
+				"type": "array",
+				"description": "One or more https:// URLs to process.",
+				"editor": "requestListSources",
+				"prefill": [
+					{
+						"url": "https://www.youtube.com"
+					}
+				],
+				"default": null,
+				"required": true,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": null,
+				"item_type": null
+			},
+			{
+				"name": "language",
+				"title": "Transcript language",
+				"type": "string",
+				"description": "Preferred caption language code (e.g. en, es, de).",
+				"editor": null,
+				"prefill": null,
+				"default": "en",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Transcript settings",
+				"item_type": null
+			},
+			{
+				"name": "max_duration_minutes",
+				"title": "Max duration (minutes)",
+				"type": "integer",
+				"description": "Skip videos longer than this many minutes.",
+				"editor": "number",
+				"prefill": null,
+				"default": 120,
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": 1,
+				"maximum": 1440,
+				"section_caption": "Transcript settings",
+				"item_type": null
+			}
+		],
+		"pricing_events": [
+			{
+				"name": "transcript-extracted",
+				"title": "Transcript extracted",
+				"description": "One video page fetched and its transcript extracted.",
+				"price_usd": 0.003
+			}
+		],
+		"min_memory_mbytes": 512,
+		"max_memory_mbytes": 2048,
+		"build_tag": "latest",
+		"uses_browser": true,
+		"processor": "corpus"
+	},
+	{
+		"name": "pry-keyword-demand-probe",
+		"title": "Pry Keyword Demand Probe",
+		"description": "Probe search-result pages for keyword volume signals, autocomplete suggestions and related queries. Demand research for SEO, content and market validation.",
+		"version": "1.1",
+		"category": "SCRAPER",
+		"inputs": [
+			{
+				"name": "urls",
+				"title": "Target URLs",
+				"type": "array",
+				"description": "One or more https:// URLs to process.",
+				"editor": "requestListSources",
+				"prefill": [
+					{
+						"url": "https://www.google.com"
+					}
+				],
+				"default": null,
+				"required": true,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": null,
+				"item_type": null
+			},
+			{
+				"name": "seed_keyword",
+				"title": "Seed keyword",
+				"type": "string",
+				"description": "Root keyword to expand with autocomplete and related queries.",
+				"editor": null,
+				"prefill": null,
+				"default": "web scraping",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Probe settings",
+				"item_type": null
+			},
+			{
+				"name": "locale",
+				"title": "Locale",
+				"type": "string",
+				"description": "Search locale code (e.g. en-US, de-DE).",
+				"editor": null,
+				"prefill": null,
+				"default": "en-US",
+				"required": false,
+				"enum": null,
+				"enum_titles": null,
+				"minimum": null,
+				"maximum": null,
+				"section_caption": "Probe settings",
+				"item_type": null
+			}
+		],
+		"pricing_events": [
+			{
+				"name": "keyword-probed",
+				"title": "Keyword probed",
+				"description": "One keyword or suggestion endpoint probed and emitted.",
+				"price_usd": 0.002
+			}
+		],
+		"min_memory_mbytes": 512,
+		"max_memory_mbytes": 2048,
+		"build_tag": "latest",
+		"uses_browser": true,
+		"processor": "serp"
 	}
 ]
