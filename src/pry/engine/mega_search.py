@@ -392,7 +392,8 @@ def _cache_ttl() -> int:
     """Search response TTL: PRY_SEARCH_CACHE_TTL_S, default 900 (15 min)."""
     try:
         return max(0, int(os.environ.get("PRY_SEARCH_CACHE_TTL_S") or 900))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError) as exc:
+        logger.debug("search_cache_ttl_invalid", extra={"error": str(exc)})
         return 900
 
 

@@ -101,7 +101,8 @@ def _body_of(resp: httpx.Response) -> str:
         return ""
     try:
         data = resp.json()
-    except ValueError:
+    except ValueError as exc:
+        logger.debug("google_bd_json_invalid", extra={"error": str(exc)})
         return ""
     return str(data.get("body") or "") if isinstance(data, dict) else ""
 
