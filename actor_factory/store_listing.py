@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from actor_factory.spec import ActorSpec
 
+_TITLE_MAX = 50
 _SEO_TITLE_MAX = 50
 _SEO_DESC_MAX = 156
 
@@ -33,7 +34,8 @@ _OVERRIDES: dict[str, dict[str, str]] = {
         "seoTitle": "Universal Web Scraper - Any Page to Markdown",
         "seoDescription": (
             "Scrape any URL to clean markdown or JSON with a 12-tier adaptive "
-            "anti-bot chain. No proxy setup, no per-site code, pay per page."
+            "anti-bot chain. No proxy setup, no per-site code, pay per page, "
+            "no subscription."
         ),
     },
     "pry-site-crawler": {
@@ -42,40 +44,43 @@ _OVERRIDES: dict[str, dict[str, str]] = {
         "seoDescription": (
             "Crawl a whole site from seed URLs into a clean, deduplicated "
             "markdown corpus for RAG and fine-tuning. Depth and page caps, "
-            "pay per page."
+            "pay per page crawled."
         ),
     },
     "pry-llm-corpus-builder": {
-        "title": "LLM Corpus Builder - Website to Training-Ready Text",
+        "title": "LLM Corpus Builder - Website to Training Text",
         "seoTitle": "LLM Corpus Builder - Site to Training Text",
         "seoDescription": (
             "Turn any website into a clean, deduplicated LLM corpus: crawl, "
-            "extract, normalise. Ready for RAG or fine-tuning. Pay per document."
+            "extract, normalise. Ready for RAG or fine-tuning. Pay per "
+            "document, no setup."
         ),
     },
     "pry-document-parser": {
-        "title": "Document Parser - PDF, DOCX and Images to Clean Text",
+        "title": "Document Parser - PDF, DOCX and Images to Text",
         "seoTitle": "Document Parser - PDF and DOCX to Clean Text",
         "seoDescription": (
             "Parse PDF, DOCX and image documents into clean text and tables, "
-            "even behind bot walls. One row per document, pay per document."
+            "even behind bot walls. One row per document, pay per document, "
+            "no subscription fees."
         ),
     },
     "pry-lead-harvester": {
-        "title": "Lead Harvester - Business Contacts from Any Website",
+        "title": "Lead Harvester - Business Contacts from Any Site",
         "seoTitle": "Lead Harvester - Business Contacts from Sites",
         "seoDescription": (
             "Harvest publicly listed business contacts - emails, phones, "
-            "socials - from any website into a clean lead list. Pay per domain."
+            "socials - from any website into a clean lead list. Pay per "
+            "domain, no subscription."
         ),
     },
     "pry-seo-site-auditor": {
-        "title": "SEO Site Auditor - Full-Site Audit Behind Bot Walls",
+        "title": "SEO Site Auditor - Full-Site Audit Behind Walls",
         "seoTitle": "SEO Site Auditor - Full-Site Audit at Scale",
         "seoDescription": (
             "Crawl every page of a site and audit titles, meta, links, "
             "structured data and more - even behind anti-bot walls. "
-            "Pay per page."
+            "Pay per page, no subscription."
         ),
     },
     "pry-price-watcher": {
@@ -83,15 +88,17 @@ _OVERRIDES: dict[str, dict[str, str]] = {
         "seoTitle": "Price Watcher - E-commerce Price Tracking",
         "seoDescription": (
             "Track product prices across storefronts with JS-rendered pages "
-            "and structured data first. One row per product, pay per product."
+            "and structured data first. One row per product, pay per product, "
+            "no subscription."
         ),
     },
     "pry-news-feed-monitor": {
-        "title": "News Feed Monitor - RSS and Full-Text",
-        "seoTitle": "News Feed Monitor - RSS Plus Full-Text",
+        "title": "News Feed Monitor - RSS and Full-Text Alerts",
+        "seoTitle": "News Feed Monitor - RSS Plus Full-Text Feeds",
         "seoDescription": (
             "Watch news sites and blogs through RSS discovery plus full-text "
-            "extraction behind bot defenses. One row per article, pay per article."
+            "extraction behind bot defenses. One row per article, pay per "
+            "article scraped."
         ),
     },
     "pry-screenshot-capture": {
@@ -99,7 +106,8 @@ _OVERRIDES: dict[str, dict[str, str]] = {
         "seoTitle": "Screenshot Capture - Any URL, Even Behind WAFs",
         "seoDescription": (
             "Render one PNG per URL with Playwright and Chromium, surviving "
-            "anti-bot walls most screenshot tools fail on. Pay per capture."
+            "anti-bot walls most screenshot tools fail on. Pay per capture, "
+            "no subscription."
         ),
     },
     "pry-change-monitor": {
@@ -107,7 +115,8 @@ _OVERRIDES: dict[str, dict[str, str]] = {
         "seoTitle": "Change Monitor - Watch Any URL for Changes",
         "seoDescription": (
             "Watch URLs for content changes with SimHash near-duplicate "
-            "detection: what changed, when, and by how much. Pay per check."
+            "detection: what changed, when, and by how much. Pay per check, "
+            "no subscription fees."
         ),
     },
 }
@@ -123,20 +132,25 @@ def _clip(text: str, limit: int) -> str:
 
 def _title(spec: ActorSpec) -> str:
     """Store title: the actor's name, punchy and search-shaped."""
-    return _OVERRIDES.get(spec.name, {}).get("title", spec.title.removeprefix("Pry "))
+    override = _OVERRIDES.get(spec.name)
+    if override is not None:
+        return _clip(override["title"], _TITLE_MAX)
+    return spec.title.removeprefix("Pry ")
 
 
 def _seo_title(spec: ActorSpec) -> str:
     """SEO title (<=50 chars): the actor's job plus the platform qualifier."""
-    if spec.name in _OVERRIDES:
-        return _OVERRIDES[spec.name]["seoTitle"]
+    override = _OVERRIDES.get(spec.name)
+    if override is not None:
+        return _clip(override["seoTitle"], _SEO_TITLE_MAX)
     return _clip(f"{spec.title.removeprefix('Pry ')} - Apify Actor", _SEO_TITLE_MAX)
 
 
 def _seo_description(spec: ActorSpec) -> str:
     """SEO description (<=156 chars): the value line, then the payment model."""
-    if spec.name in _OVERRIDES:
-        return _OVERRIDES[spec.name]["seoDescription"]
+    override = _OVERRIDES.get(spec.name)
+    if override is not None:
+        return _clip(override["seoDescription"], _SEO_DESC_MAX)
     return _clip(spec.description, _SEO_DESC_MAX)
 
 

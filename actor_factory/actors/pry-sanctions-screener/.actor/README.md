@@ -1,14 +1,10 @@
 # Pry Sanctions Screener
 
-Scrape screening pages only. No OFAC/EU watchlist data is bundled, so items are marked unavailable rather than matched.
+Scrape sanctions screening pages for entity matches only. No OFAC/EU watchlist snapshot is bundled; every item is marked status=unavailable.
 
 > Need **sanctions screener data** without infrastructure headaches? This actor scrapes, monitors and exports it on Apify's managed runtime - pay per result, no subscription.
 
 This actor runs on the engine: a **12-tier adaptive anti-bot ladder** (Cloudflare, DataDome, Akamai) with per-domain memory, block-signal detection and circuit breakers. Cheaper tiers are tried first; escalation happens only when a target actually fights back.
-
-## Scope and data sources
-
-This actor does exactly one thing, and says so above. It does not claim capabilities beyond the items listed under Limitations; anything unavailable is returned with an explicit `unavailable` or `error` field rather than fabricated data.
 
 ## What it does
 
@@ -91,26 +87,28 @@ Items with `status: "error"` include an `error` reason - invalid targets are bil
 
 ## More actors
 
-This actor is part of the [actor family](https://apify.com/cryptorugmuncher) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
+This actor is part of the [actor family](https://apify.com/rugmunchmedia) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
 
-## Using this Actor with the Apify API
+## How to use this Actor
 
-Run it programmatically:
+Run it from the Apify API with a single curl call. Replace $APIFY_TOKEN with your Apify API token:
 
 ```bash
-curl -X POST https://api.apify.com/v2/acts/~run \\
-  -H "Authorization: Bearer $APIFY_TOKEN" \\
-  -H "Content-Type: application/json" \\
+curl -X POST https://api.apify.com/v2/acts/rugmunchmedia~sanctions-screener/runs \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
   -d '{"urls": ["https://sanctionssearch.ofac.treas.gov"]}'
 ```
+
+The response carries the run id and `defaultDatasetId`; fetch the results with `GET https://api.apify.com/v2/datasets/$DATASET_ID/items`. Run it from the Apify Console or the Store page instead if you prefer no code.
 
 Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Apify platform.
 
 ## Limitations
 
-- No OFAC/EU watchlist snapshot is shipped: every item returns `status=unavailable` with `unavailable=sanctions_data_not_bundled`
-- No fuzzy name matching is performed; `match_sensitivity` is accepted but cannot produce matches without a data source
-- The item never reports an unverified 'clear' result - absence of data is labelled, not interpreted as compliance
+- Publicly accessible pages only - login-walled or paywalled content is not supported
+- Extremely aggressive anti-bot targets may still block some requests; failures are reported honestly per URL
+- Data quality mirrors the source: if a page hides its data behind images or canvas, extraction may be partial
 
 ## Troubleshooting
 
@@ -126,7 +124,7 @@ Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Api
 
 ## FAQ
 
-**What exactly does Pry Sanctions Screener deliver?** Screen entity names against public sanctions and watchlist lists sources (OFAC SDN, EU consolidated lists). Compliance-grade monitoring with match evidence in every dataset item. Results land in the dataset as structured items with transparent status reporting.
+**What exactly does Pry Sanctions Screener deliver?** Scrape sanctions screening pages for entity matches only. No OFAC/EU watchlist snapshot is bundled; every item is marked status=unavailable. Results land in the dataset as structured items with transparent status reporting.
 
 **Is this allowed?** We stick to publicly available data and documented sources, and we respect robots.txt, ToS and privacy law. The core even ships compliance tooling - consent handling, deletion, retention - for self-hosters.
 

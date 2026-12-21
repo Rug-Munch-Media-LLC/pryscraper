@@ -33,6 +33,10 @@ from typing import Any
 
 VERSION_RE = re.compile(r"^\d+\.\d+$")
 
+# Apify org that owns every Pry actor. Single source for the actor-id
+# (``<org>~<name>``), the Store URL and the README API examples.
+APIFY_ORG = "rugmunchmedia"
+
 # Real Apify platform editor vocabulary (upload validation fails on
 # anything else; numeric fields accept ONLY "number"/"hidden").
 VALID_EDITORS = {
@@ -261,6 +265,25 @@ class ActorSpec:
         if not self.pricing_events:
             raise ValueError(f"actor '{self.name}' has no pricing events")
         return self.pricing_events[0]
+
+    @property
+    def actor_id(self) -> str:
+        """Platform actor id: ``<org>~<slug>`` (slug = name without ``pry-``).
+
+        Single source for the Store URL, the API run endpoint and the README
+        curl example - all three must agree or the published links break.
+        """
+        return f"{APIFY_ORG}~{self.name.removeprefix('pry-')}"
+
+    @property
+    def store_url(self) -> str:
+        """Public Apify Store URL for this actor."""
+        return f"https://apify.com/{APIFY_ORG}/{self.name.removeprefix('pry-')}"
+
+    @property
+    def org_store_url(self) -> str:
+        """Apify Store URL of the org that owns every Pry actor."""
+        return f"https://apify.com/{APIFY_ORG}"
 
     @property
     def icon(self) -> str:

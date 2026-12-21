@@ -29,10 +29,13 @@ operator" means in practice.
 - ≥300 words (ours run ~600)
 - Sections: What can this Actor do / Tutorial / How much will it cost /
   Input reference / Output reference / How can I use this data /
-  More Pry actors / Apify API usage / FAQ / Support
+  More Pry actors / How to use this Actor (curl example) / FAQ / Support
 - SEO keywords woven into the intro callout
 - JSON output example present
-- H2/H3 only (Store renders the name as H1)
+- H2/H3 only (Store renders the name as H1); the linter rejects H4+ and
+  requires at least one H2 + a >=300-word body
+- "How to use this Actor" section carries a runnable curl example built from
+  the actor id (`<org>~<slug>`), not a placeholder
 - price-per-1,000-items stated explicitly
 
 ## Billing standards (PPE)

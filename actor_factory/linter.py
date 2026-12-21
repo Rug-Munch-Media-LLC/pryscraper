@@ -33,6 +33,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from actor_factory.spec import ActorSpec
 
+from actor_factory.store_copy_lint import lint_store_copy
+
 MIN_DESCRIPTION_CHARS = 80
 # Known-stable prefill targets for the daily automated default-input test.
 # Keep in sync with presets.PREFILL_URLS (every host used there must appear).
@@ -136,7 +138,7 @@ STABLE_PREFILL_HOSTS = (
 
 def lint_actor(spec: ActorSpec) -> list[str]:
     """Return store-readiness findings. Empty list = ready to publish."""
-    findings: list[str] = []
+    findings: list[str] = lint_store_copy(spec)
 
     # ── Ease of use / SEO ──
     if len(spec.description) < MIN_DESCRIPTION_CHARS:
@@ -235,8 +237,8 @@ REQUIRED_README_SECTIONS = (
 
 def lint_generated(files: dict[str, Any]) -> list[str]:
     """Lint the GENERATED package against Store best practices."""
-    findings: list[str] = []
     readme = files["README.md"].read_text()
+    findings: list[str] = lint_store_copy(readme=readme)
 
     # Length: docs say "aim for at least 300 words".
     words = len(readme.split())

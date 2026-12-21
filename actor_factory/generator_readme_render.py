@@ -166,18 +166,24 @@ def _render_readme(spec: ActorSpec) -> str:
         "Apify API in your own tools\n\n"
         "## More actors\n\n"
         "This actor is part of the "
-        "[actor family](https://apify.com/cryptorugmuncher) - 50+ "
+        f"[actor family]({spec.org_store_url}) - 50+ "
         "scrapers, crawlers and monitors covering SERP, maps leads, LLM "
         "corpora, compliance monitoring and dark-web sources. Same engine, "
         "same reliability, one subscription-free billing model.\n\n"
-        "## Using this Actor with the Apify API\n\n"
-        "Run it programmatically:\n\n"
+        "## How to use this Actor\n\n"
+        "Run it from the Apify API with a single curl call. Replace "
+        "$APIFY_TOKEN with your Apify API token:\n\n"
         "```bash\n"
-        "curl -X POST https://api.apify.com/v2/acts/~run \\\\\n"
-        '  -H "Authorization: Bearer $APIFY_TOKEN" \\\\\n'
-        '  -H "Content-Type: application/json" \\\\\n'
+        f"curl -X POST https://api.apify.com/v2/acts/{spec.actor_id}/runs \\\n"
+        '  -H "Authorization: Bearer $APIFY_TOKEN" \\\n'
+        '  -H "Content-Type: application/json" \\\n'
         f'  -d \'{{"urls": ["{example_url}"]}}\'\n'
         "```\n\n"
+        "The response carries the run id and `defaultDatasetId`; fetch the "
+        "results with "
+        "`GET https://api.apify.com/v2/datasets/$DATASET_ID/items`. Run it "
+        "from the Apify Console or the Store page instead if you prefer "
+        "no code.\n\n"
         "Integrations: Zapier, Make, n8n, Airbyte and webhooks are "
         "first-class on the Apify platform.\n\n"
         + _limitations_section(spec)

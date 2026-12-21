@@ -3,7 +3,9 @@
 What the Apify page looks like, what the top Actors do differently, and the
 exact copy/commands to apply. Code is the source of truth for the listing:
 `actor_factory/store_listing.py` derives every title/SEO field and
-`scripts/export_apify_listing.py` prints the payloads.
+`scripts/export_apify_listing.py` prints the payloads. The 10 flagship
+`_OVERRIDES` are clipped to the documented lengths (title/seoTitle 40-50,
+seoDescription 140-156) and `lint_actor` flags any override outside them.
 
 ## 1. What the org page shows today (apify.com/rugmunchmedia)
 

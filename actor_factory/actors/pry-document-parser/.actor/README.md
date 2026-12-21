@@ -1,14 +1,10 @@
 # Pry Document Parser
 
-Extract text and tables from PDF URLs. DOCX, images and OCR are out of scope.
+Extract text and tables from PDF URLs via PDFTableExtractor. DOCX, images and OCR are not supported.
 
 > Need **document parser data** without infrastructure headaches? This actor scrapes, monitors and exports it on Apify's managed runtime - pay per result, no subscription.
 
 This actor runs on the engine: a **12-tier adaptive anti-bot ladder** (Cloudflare, DataDome, Akamai) with per-domain memory, block-signal detection and circuit breakers. Cheaper tiers are tried first; escalation happens only when a target actually fights back.
-
-## Scope and data sources
-
-This actor does exactly one thing, and says so above. It does not claim capabilities beyond the items listed under Limitations; anything unavailable is returned with an explicit `unavailable` or `error` field rather than fabricated data.
 
 ## What it does
 
@@ -91,26 +87,28 @@ Items with `status: "error"` include an `error` reason - invalid targets are bil
 
 ## More actors
 
-This actor is part of the [actor family](https://apify.com/cryptorugmuncher) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
+This actor is part of the [actor family](https://apify.com/rugmunchmedia) - 50+ scrapers, crawlers and monitors covering SERP, maps leads, LLM corpora, compliance monitoring and dark-web sources. Same engine, same reliability, one subscription-free billing model.
 
-## Using this Actor with the Apify API
+## How to use this Actor
 
-Run it programmatically:
+Run it from the Apify API with a single curl call. Replace $APIFY_TOKEN with your Apify API token:
 
 ```bash
-curl -X POST https://api.apify.com/v2/acts/~run \\
-  -H "Authorization: Bearer $APIFY_TOKEN" \\
-  -H "Content-Type: application/json" \\
+curl -X POST https://api.apify.com/v2/acts/rugmunchmedia~document-parser/runs \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
   -d '{"urls": ["https://www.irs.gov"]}'
 ```
+
+The response carries the run id and `defaultDatasetId`; fetch the results with `GET https://api.apify.com/v2/datasets/$DATASET_ID/items`. Run it from the Apify Console or the Store page instead if you prefer no code.
 
 Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Apify platform.
 
 ## Limitations
 
-- Only PDF extraction is implemented (`document_type=pdf` via Pry's PDFTableExtractor); DOCX and image OCR are **not** supported
-- `ocr_fallback` is accepted for schema compatibility but no Tesseract/OCR path exists - `ocr_used` stays false
-- Non-PDF URLs fall back to the generic HTML scrape and are labelled `document_type=html`
+- Publicly accessible pages only - login-walled or paywalled content is not supported
+- Extremely aggressive anti-bot targets may still block some requests; failures are reported honestly per URL
+- Data quality mirrors the source: if a page hides its data behind images or canvas, extraction may be partial
 
 ## Troubleshooting
 
@@ -126,7 +124,7 @@ Integrations: Zapier, Make, n8n, Airbyte and webhooks are first-class on the Api
 
 ## FAQ
 
-**What exactly does Pry Document Parser deliver?** Parse PDFs, DOCX and images behind URLs into clean text/markdown with OCR fallback. Results land in the dataset as structured items with transparent status reporting.
+**What exactly does Pry Document Parser deliver?** Extract text and tables from PDF URLs via PDFTableExtractor. DOCX, images and OCR are not supported. Results land in the dataset as structured items with transparent status reporting.
 
 **Is this allowed?** We stick to publicly available data and documented sources, and we respect robots.txt, ToS and privacy law. The core even ships compliance tooling - consent handling, deletion, retention - for self-hosters.
 
