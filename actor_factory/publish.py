@@ -94,6 +94,14 @@ ACTOR_RUNTIME_PACKAGES: tuple[str, ...] = (
     "prometheus_client",
     "opentelemetry-api",
     "opentelemetry-sdk",
+    # Camoufox (anti-detection Firefox) and curl_cffi (TLS fingerprint) back
+    # the `_tier_camoufox` and `_tier_tls_fingerprint` rungs. Both are CORE
+    # dependencies in pyproject (commit eda4c0d9) — without them the actor
+    # image boots with CamoufoxBrowser unavailable (`camoufox_not_available`)
+    # and the TLS rung dead, which is the named cause of 25 empty-dataset
+    # platform runs (2026-12-19 audit).
+    "camoufox",
+    "curl_cffi",
 )
 
 

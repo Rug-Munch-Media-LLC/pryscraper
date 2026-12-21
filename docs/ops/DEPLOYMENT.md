@@ -89,12 +89,21 @@ default, or `PRY_SECRET_BACKEND=env|file|auto`.
 
 ### CAPTCHA
 
+Solving is ON by default (see `docs/CAPTCHA-POLICY.md`). The deployed image
+installs the `captcha` extra (T3 ONNX OCR via ddddocr + onnxruntime, T2 audio
+ASR via faster-whisper, T4 vision via OpenCV); T0 and T5 run from the core
+deps and T1 from the bundled FlareSolverr sidecar. A rung whose engine or model
+is absent is skipped with `unavailable.model`, never attempted.
+
 | Var | Default | Purpose |
 |-----|---------|---------|
 | `PRY_CAPTCHA_ENABLED` | `true` | Master toggle |
-| `PRY_CAPTCHA_2CAPTCHA_API_KEY` | unset | 2captcha-style (also anti-captcha/capmonster) key |
-| `PRY_CAPTCHA_CAPSOLVER_API_KEY` | unset | Capsolver (tried after 2captcha) |
+| `PRY_CAPTCHA_MAX_SECONDS` | `60` | Wall-clock cap for the whole ladder |
+| `PRY_CAPTCHA_OCR_MODEL` | `~/.cache/pry/models/ddddocr/common.onnx` | T3 ONNX model file |
+| `PRY_CAPTCHA_ASR_MODEL` | `~/.cache/pry/models/faster-whisper-base` | T2 faster-whisper model dir |
 | `PRY_CAPTCHA_OCR_BACKEND` | `tesseract` | `tesseract` / `easyocr` / `auto` |
+| `PRY_CAPTCHA_2CAPTCHA_API_KEY` | unset | retired by policy |
+| `PRY_CAPTCHA_CAPSOLVER_API_KEY` | unset | retired by policy |
 
 ### x402 Payments (the payee)
 

@@ -94,3 +94,11 @@ class TestSelfhostEnvTemplate:
 
     def test_allows_sqlite_in_prod(self, env: dict[str, str]) -> None:
         assert env["PRY_ALLOW_SQLITE_PROD"] == "1"
+
+    def test_captcha_default_matches_captcha_policy(self, env: dict[str, str]) -> None:
+        """Regression: the template must not ship a default-off CAPTCHA switch.
+
+        docs/CAPTCHA-POLICY.md makes solving ON by default; a self-host
+        template that said 0 silently disabled the whole ladder.
+        """
+        assert env["PRY_CAPTCHA_ENABLED"] in ("1", "true", "yes", "on")
