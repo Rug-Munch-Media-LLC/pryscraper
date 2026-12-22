@@ -1,0 +1,29 @@
+# ── main-red-guard — fail when main's head has a RED required check ──────────
+# WHY: 2026-12-22 main went red (supply-chain OSV + trivy on an unfixable
+# orjson CRITICAL, plus a stale apify-actor validate) and nothing shouted: the
+# failure was visible only on the commit page. ci-heartbeat proves CI *ran*;
+# ci-stuck-guard proves a run is not frozen; neither asks whether main's latest
+# run came back RED. This job FAILS (so the alert fires) when any REQUIRED
+# context on main's head commit is failure/error.
+name: main-red-guard
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  main-red:
+    runs-on: docker-x64
+    timeout-minutes: 10
+    container:
+      image: nikolaik/python-nodejs:python3.12-nodejs22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check main head against required contexts
+        env:
+          API_BASE: ${{ vars.FORGEJO_URL || github.server_url }}
+          API_TOKEN: ${{ secrets.FORGEJO_TOKEN || github.token }}
+          REPO_SLUG: ${{ github.repository }}
+          BRANCH: main
+        run: python3 scripts/main-red-guard.py
