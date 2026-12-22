@@ -1243,14 +1243,29 @@ jobs:
           apt-get install -y --no-install-recommends nodejs
           rm -rf /var/lib/apt/lists/*
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Same locked, cached install as the `test` job (2026-12-22): the old
+      # `uv python install 3.12` + unlocked `uv pip install -e ".[dev]"` pulled a
+      # managed CPython from the network and re-resolved every time, which is
+      # what this job died on (55s, before any mutant ran). The image already
+      # ships Python 3.12; `uv sync --frozen` installs the LOCKED graph.
+      - name: Restore uv cache + venv
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cache/uv
+            .venv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock', 'requirements.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-
       - name: Install uv + setup
         run: |
           apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev curl ca-certificates && rm -rf /var/lib/apt/lists/*
           curl -LsSf https://astral.sh/uv/install.sh | sh
           ln -sf $HOME/.local/bin/uv /usr/local/bin/uv
-          uv python install 3.12
-          uv venv --allow-existing --python 3.12 .venv
-          uv pip install --python .venv/bin/python -e ".[dev]"
+          ln -sf $HOME/.local/bin/uvx /usr/local/bin/uvx
+          python3 --version
+          export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
+          uv sync --frozen --extra dev --python python3
       - name: Run mutation tests (targeted)
         run: |
           source .venv/bin/activate
