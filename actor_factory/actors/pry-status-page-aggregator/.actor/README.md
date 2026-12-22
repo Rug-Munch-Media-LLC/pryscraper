@@ -43,6 +43,17 @@ Example: 100 items at 256 MB costs roughly **$0.10** in event charges (platform 
 |---|---|---|---|
 | `status-checked` | Status checked | $0.0010 | One status page checked. |
 
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `status-checked` - $0.0010 each: One status page checked.
+
+- **Per item** - every item the run writes to the dataset is charged `status-checked` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
+
 ## Input reference
 
 | Field | Type | Required | Description |

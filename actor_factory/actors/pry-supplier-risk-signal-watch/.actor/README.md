@@ -43,6 +43,17 @@ Example: 100 items at 1024 MB costs roughly **$2.50** in event charges (platform
 |---|---|---|---|
 | `risk-signal-scored` | Risk signal scored | $0.0250 | One supplier risk signal scored from source events. |
 
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `risk-signal-scored` - $0.0250 each: One supplier risk signal scored from source events.
+
+- **Per item** - every item the run writes to the dataset is charged `risk-signal-scored` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
+
 ## Input reference
 
 | Field | Type | Required | Description |

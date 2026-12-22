@@ -29,6 +29,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -126,7 +127,7 @@ def _make_org_push(org: str, token: str):
     return _push
 
 
-def main() -> int:
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--staging-root",
@@ -135,6 +136,12 @@ def main() -> int:
         help="where staged packages + results.json live (default: <tmpdir>/opencode/apify-staging)",
     )
     parser.add_argument("--only", nargs="*", help="push only these preset names")
+    parser.add_argument(
+        "--wave",
+        choices=("flagships", "rest"),
+        default=None,
+        help="push one launch wave from the single flagship source (flagships first, then rest)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="stage+validate only, no upload")
     parser.add_argument("--resume", action="store_true", help="skip presets already pushed ok")
     parser.add_argument(
@@ -148,30 +155,57 @@ def main() -> int:
         default=None,
         help="Apify org username/slug - pushes as org~actor-name (for org-owned catalogs)",
     )
+    return parser
+
+
+def _resolve_only(parser: argparse.ArgumentParser, args: argparse.Namespace) -> list[str] | None:
+    """--only or --wave -> the names to push; None means the whole catalog."""
+    if not args.wave:
+        return args.only
+    if args.only:
+        parser.error("--wave and --only are mutually exclusive")
+    from actor_factory.presets import ALL_PRESETS
+    from actor_factory.publish_waves import wave_names
+
+    return list(wave_names(args.wave, all_names=sorted(ALL_PRESETS)))
+
+
+def _push_fn(args: argparse.Namespace) -> Any:
+    """Org upload push_fn, or None when --org, --dry-run or APIFY_TOKEN disallow it."""
+    token = os.environ.get("APIFY_TOKEN")
+    if not (args.org and not args.dry_run and token):
+        return None
+    return _make_org_push(args.org, token)
+
+
+def _push_all(args: argparse.Namespace, only: list[str] | None) -> tuple[int, list[str]]:
+    """Run the batch; returns (count, failures)."""
+    count = 0
+    failures: list[str] = []
+    for result in run_batch(
+        REPO,
+        args.staging_root,
+        only=only,
+        dry_run=args.dry_run,
+        resume=args.resume,
+        delay_seconds=args.delay,
+        actor_id_prefix=args.org,
+        push_fn=_push_fn(args),
+    ):
+        count += 1
+        if not result.ok:
+            failures.append(result.name)
+    return count, failures
+
+
+def main() -> int:
+    parser = _build_parser()
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-
-    failures: list[str] = []
-    count = 0
+    only = _resolve_only(parser, args)
     try:
-        for result in run_batch(
-            REPO,
-            args.staging_root,
-            only=args.only,
-            dry_run=args.dry_run,
-            resume=args.resume,
-            delay_seconds=args.delay,
-            actor_id_prefix=args.org,
-            push_fn=(
-                _make_org_push(args.org, os.environ["APIFY_TOKEN"])
-                if args.org and not args.dry_run and os.environ.get("APIFY_TOKEN")
-                else None
-            ),
-        ):
-            count += 1
-            if not result.ok:
-                failures.append(result.name)
+        count, failures = _push_all(args, only)
     except RuntimeError as exc:
         logger.error("%s", exc)
         return 2

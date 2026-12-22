@@ -43,6 +43,17 @@ Example: 100 items at 512 MB costs roughly **$0.15** in event charges (platform 
 |---|---|---|---|
 | `funding-news-scanned` | Funding news scanned | $0.0015 | One funding article scanned. |
 
+## Pricing transparency
+
+What you pay for, in plain terms:
+
+- `funding-news-scanned` - $0.0015 each: One funding article scanned.
+
+- **Per item** - every item the run writes to the dataset is charged `funding-news-scanned` once, whether its `status` is `ok` or `error` - work the run attempted is billed, failures included.
+- **Startup** - the synthetic `apify-actor-start` event covers run startup compute; it is the only charge that fires before any item is processed.
+- **Caps** - the `max_items` input and your Apify spending limit both stop the run before further charges accrue.
+- **No surprise fees** - no subscription, no minimum and no per-run platform markup beyond Apify's own compute pricing.
+
 ## Input reference
 
 | Field | Type | Required | Description |
