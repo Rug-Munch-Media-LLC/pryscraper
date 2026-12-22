@@ -47,4 +47,5 @@ def test_all_green_required_contexts_pass_clean():
     red, pending = g._evaluate(
         ["CI / test (pull_request)", "CI / semgrep (pull_request)"], statuses
     )
-    assert red == [] and pending == []
+    assert red == []
+    assert pending == []
