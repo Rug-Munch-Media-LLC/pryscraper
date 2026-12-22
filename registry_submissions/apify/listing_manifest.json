@@ -313,7 +313,7 @@
 				}
 			}
 		],
-		"seoDescription": "Watch URLs for content changes with SimHash near-duplicate detection: what changed, when, and by how much. Pay per check.",
+		"seoDescription": "Watch URLs for content changes with SimHash near-duplicate detection: what changed, when, and by how much. Pay per check, no subscription fees.",
 		"seoTitle": "Change Monitor - Watch Any URL for Changes",
 		"title": "Change Monitor - Watch Any URL for Content Changes"
 	},
@@ -388,6 +388,30 @@
 		"seoDescription": "Monitor clinical trial registries for new studies by condition, phase or sponsor. Structured trial metadata for pharma intel and recruitment platforms.",
 		"seoTitle": "Clinical Trials Watch - Apify Actor",
 		"title": "Clinical Trials Watch"
+	},
+	"pry-company-registry-lookup": {
+		"categories": ["BUSINESS"],
+		"description": "Look up companies in national business registries: legal name, registration number, status, incorporation date, officers and registered address. Compliance and KYC research without manual portal navigation.",
+		"isPublic": true,
+		"pricingInfos": [
+			{
+				"apifyMarginPercentage": 0.2,
+				"pricingModel": "PAY_PER_EVENT",
+				"pricingPerEvent": {
+					"actorChargeEvents": {
+						"registry-checked": {
+							"eventDescription": "One company or registry search result checked and emitted.",
+							"eventPriceUsd": 0.002,
+							"eventTitle": "Registry checked",
+							"isPrimaryEvent": true
+						}
+					}
+				}
+			}
+		],
+		"seoDescription": "Look up companies in national business registries: legal name, registration number, status, incorporation date, officers and registered address.\u2026",
+		"seoTitle": "Company Registry Lookup - Apify Actor",
+		"title": "Company Registry Lookup"
 	},
 	"pry-contact-form-finder": {
 		"categories": ["LEAD_GENERATION"],
@@ -601,9 +625,9 @@
 				}
 			}
 		],
-		"seoDescription": "Parse PDF, DOCX and image documents into clean text and tables, even behind bot walls. One row per document, pay per document.",
+		"seoDescription": "Parse PDF, DOCX and image documents into clean text and tables, even behind bot walls. One row per document, pay per document, no subscription fees.",
 		"seoTitle": "Document Parser - PDF and DOCX to Clean Text",
-		"title": "Document Parser - PDF, DOCX and Images to Clean Text"
+		"title": "Document Parser - PDF, DOCX and Images to Text"
 	},
 	"pry-earthquake-alert-monitor": {
 		"categories": ["OTHER"],
@@ -1061,6 +1085,30 @@
 		"seoTitle": "JSON API Monitor - Apify Actor",
 		"title": "JSON API Monitor"
 	},
+	"pry-keyword-demand-probe": {
+		"categories": ["SEO_TOOLS"],
+		"description": "Probe search-result pages for keyword volume signals, autocomplete suggestions and related queries. Demand research for SEO, content and market validation.",
+		"isPublic": true,
+		"pricingInfos": [
+			{
+				"apifyMarginPercentage": 0.2,
+				"pricingModel": "PAY_PER_EVENT",
+				"pricingPerEvent": {
+					"actorChargeEvents": {
+						"keyword-probed": {
+							"eventDescription": "One keyword or suggestion endpoint probed and emitted.",
+							"eventPriceUsd": 0.002,
+							"eventTitle": "Keyword probed",
+							"isPrimaryEvent": true
+						}
+					}
+				}
+			}
+		],
+		"seoDescription": "Probe search-result pages for keyword volume signals, autocomplete suggestions and related queries. Demand research for SEO, content and market validation.",
+		"seoTitle": "Keyword Demand Probe - Apify Actor",
+		"title": "Keyword Demand Probe"
+	},
 	"pry-knowledge-base-miner": {
 		"categories": ["BUSINESS"],
 		"description": "Turn help centers and FAQ pages into clean question-answer pairs using FAQPage and HowTo structured data - training data for support chatbots, AI agents and self-service knowledge bases.",
@@ -1105,9 +1153,33 @@
 				}
 			}
 		],
-		"seoDescription": "Harvest publicly listed business contacts - emails, phones, socials - from any website into a clean lead list. Pay per domain.",
+		"seoDescription": "Harvest publicly listed business contacts - emails, phones, socials - from any website into a clean lead list. Pay per domain, no subscription.",
 		"seoTitle": "Lead Harvester - Business Contacts from Sites",
-		"title": "Lead Harvester - Business Contacts from Any Website"
+		"title": "Lead Harvester - Business Contacts from Any Site"
+	},
+	"pry-legal-records-search": {
+		"categories": ["BUSINESS"],
+		"description": "Search court filings, judgments and legal notices for parties, dockets and case numbers. Litigation intelligence for researchers, journalists and compliance teams.",
+		"isPublic": true,
+		"pricingInfos": [
+			{
+				"apifyMarginPercentage": 0.2,
+				"pricingModel": "PAY_PER_EVENT",
+				"pricingPerEvent": {
+					"actorChargeEvents": {
+						"record-emitted": {
+							"eventDescription": "One court filing or legal record checked and emitted.",
+							"eventPriceUsd": 0.002,
+							"eventTitle": "Record emitted",
+							"isPrimaryEvent": true
+						}
+					}
+				}
+			}
+		],
+		"seoDescription": "Search court filings, judgments and legal notices for parties, dockets and case numbers. Litigation intelligence for researchers, journalists and\u2026",
+		"seoTitle": "Legal Records Search - Apify Actor",
+		"title": "Legal Records Search"
 	},
 	"pry-llm-corpus-builder": {
 		"categories": ["AI"],
@@ -1129,9 +1201,9 @@
 				}
 			}
 		],
-		"seoDescription": "Turn any website into a clean, deduplicated LLM corpus: crawl, extract, normalise. Ready for RAG or fine-tuning. Pay per document.",
+		"seoDescription": "Turn any website into a clean, deduplicated LLM corpus: crawl, extract, normalise. Ready for RAG or fine-tuning. Pay per document, no setup.",
 		"seoTitle": "LLM Corpus Builder - Site to Training Text",
-		"title": "LLM Corpus Builder - Website to Training-Ready Text"
+		"title": "LLM Corpus Builder - Website to Training Text"
 	},
 	"pry-local-business-schema-auditor": {
 		"categories": ["SEO_TOOLS"],
@@ -1225,9 +1297,9 @@
 				}
 			}
 		],
-		"seoDescription": "Watch news sites and blogs through RSS discovery plus full-text extraction behind bot defenses. One row per article, pay per article.",
-		"seoTitle": "News Feed Monitor - RSS Plus Full-Text",
-		"title": "News Feed Monitor - RSS and Full-Text"
+		"seoDescription": "Watch news sites and blogs through RSS discovery plus full-text extraction behind bot defenses. One row per article, pay per article scraped.",
+		"seoTitle": "News Feed Monitor - RSS Plus Full-Text Feeds",
+		"title": "News Feed Monitor - RSS and Full-Text Alerts"
 	},
 	"pry-newsletter-archive-miner": {
 		"categories": ["MARKETING"],
@@ -1513,7 +1585,7 @@
 				}
 			}
 		],
-		"seoDescription": "Track product prices across storefronts with JS-rendered pages and structured data first. One row per product, pay per product.",
+		"seoDescription": "Track product prices across storefronts with JS-rendered pages and structured data first. One row per product, pay per product, no subscription.",
 		"seoTitle": "Price Watcher - E-commerce Price Tracking",
 		"title": "Price Watcher - E-commerce Price Tracking"
 	},
@@ -1769,7 +1841,7 @@
 					"actorChargeEvents": {
 						"review-collected": {
 							"eventDescription": "One review collected into the dataset.",
-							"eventPriceUsd": 0.0015,
+							"eventPriceUsd": 0.0005,
 							"eventTitle": "Review collected",
 							"isPrimaryEvent": true
 						}
@@ -1873,7 +1945,7 @@
 				}
 			}
 		],
-		"seoDescription": "Render one PNG per URL with Playwright and Chromium, surviving anti-bot walls most screenshot tools fail on. Pay per capture.",
+		"seoDescription": "Render one PNG per URL with Playwright and Chromium, surviving anti-bot walls most screenshot tools fail on. Pay per capture, no subscription.",
 		"seoTitle": "Screenshot Capture - Any URL, Even Behind WAFs",
 		"title": "Screenshot Capture - Any URL, Even Behind WAFs"
 	},
@@ -1921,9 +1993,9 @@
 				}
 			}
 		],
-		"seoDescription": "Crawl every page of a site and audit titles, meta, links, structured data and more - even behind anti-bot walls. Pay per page.",
+		"seoDescription": "Crawl every page of a site and audit titles, meta, links, structured data and more - even behind anti-bot walls. Pay per page, no subscription.",
 		"seoTitle": "SEO Site Auditor - Full-Site Audit at Scale",
-		"title": "SEO Site Auditor - Full-Site Audit Behind Bot Walls"
+		"title": "SEO Site Auditor - Full-Site Audit Behind Walls"
 	},
 	"pry-serp-rank-tracker": {
 		"categories": ["SEO_TOOLS"],
@@ -2017,7 +2089,7 @@
 				}
 			}
 		],
-		"seoDescription": "Crawl a whole site from seed URLs into a clean, deduplicated markdown corpus for RAG and fine-tuning. Depth and page caps, pay per page.",
+		"seoDescription": "Crawl a whole site from seed URLs into a clean, deduplicated markdown corpus for RAG and fine-tuning. Depth and page caps, pay per page crawled.",
 		"seoTitle": "Website Crawler - Site to LLM-Ready Corpus",
 		"title": "Website Crawler - Whole Site to LLM-Ready Corpus"
 	},
@@ -2449,7 +2521,7 @@
 				}
 			}
 		],
-		"seoDescription": "Scrape any URL to clean markdown or JSON with a 12-tier adaptive anti-bot chain. No proxy setup, no per-site code, pay per page.",
+		"seoDescription": "Scrape any URL to clean markdown or JSON with a 12-tier adaptive anti-bot chain. No proxy setup, no per-site code, pay per page, no subscription.",
 		"seoTitle": "Universal Web Scraper - Any Page to Markdown",
 		"title": "Universal Web Scraper - Any Page to Clean Markdown"
 	},
@@ -2524,6 +2596,30 @@
 		"seoDescription": "Watch retail electricity and gas tariff pages by region - rate schedules, standing charges and unit rates parsed from utility portals that geo-block\u2026",
 		"seoTitle": "Utility Tariff Watch - Apify Actor",
 		"title": "Utility Tariff Watch"
+	},
+	"pry-video-transcript-miner": {
+		"categories": ["VIDEOS"],
+		"description": "Collect video transcripts and captions from public video pages for research, content analysis and SEO. Returns timestamped transcript segments per video.",
+		"isPublic": true,
+		"pricingInfos": [
+			{
+				"apifyMarginPercentage": 0.2,
+				"pricingModel": "PAY_PER_EVENT",
+				"pricingPerEvent": {
+					"actorChargeEvents": {
+						"transcript-extracted": {
+							"eventDescription": "One video page fetched and its transcript extracted.",
+							"eventPriceUsd": 0.003,
+							"eventTitle": "Transcript extracted",
+							"isPrimaryEvent": true
+						}
+					}
+				}
+			}
+		],
+		"seoDescription": "Collect video transcripts and captions from public video pages for research, content analysis and SEO. Returns timestamped transcript segments per video.",
+		"seoTitle": "Video Transcript Miner - Apify Actor",
+		"title": "Video Transcript Miner"
 	},
 	"pry-wayback-diff": {
 		"categories": ["AUTOMATION"],

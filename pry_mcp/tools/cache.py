@@ -13,13 +13,21 @@ PRY_CACHE_TOOLS: list[dict[str, Any]] = [
         "description": (
             "Search Pry's persistent FTS5 cache of every mega-search result "
             "(deduped by URL). Use when live engines are rate-limited or you want "
-            "previous results for a topic without spending another query."
+            "previous results for a topic without spending another query. "
+            "Example: pry_cache_search(query='best rust web frameworks', limit=5) "
+            "returns the cached rows for that topic and how many matched."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Search terms."},
-                "limit": {"type": "integer", "default": 10, "minimum": 1, "maximum": 100},
+                "limit": {
+                    "type": "integer",
+                    "description": "Maximum cached rows to return (1-100, default 10).",
+                    "default": 10,
+                    "minimum": 1,
+                    "maximum": 100,
+                },
             },
             "required": ["query"],
         },
@@ -37,7 +45,12 @@ PRY_CACHE_TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "pry_cache_stats",
-        "description": "Return the size, freshness and path of Pry's mega-search cache.",
+        "description": (
+            "Return the size, freshness and on-disk path of Pry's persistent "
+            "mega-search cache so you can tell whether a cached answer is worth "
+            "trusting before re-querying the engines. Takes no arguments. "
+            "Example: pry_cache_stats() -> {path, rows, newest}."
+        ),
         "inputSchema": {"type": "object", "properties": {}, "required": []},
         "outputSchema": {
             "type": "object",

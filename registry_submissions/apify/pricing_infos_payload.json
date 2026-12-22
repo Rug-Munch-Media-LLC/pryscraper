@@ -229,6 +229,20 @@
 			}
 		}
 	},
+	"pry-company-registry-lookup": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"registry-checked": {
+					"eventDescription": "One company or registry search result checked and emitted.",
+					"eventPriceUsd": 0.002,
+					"eventTitle": "Registry checked",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
 	"pry-contact-form-finder": {
 		"apifyMarginPercentage": 0.2,
 		"pricingModel": "PAY_PER_EVENT",
@@ -621,6 +635,20 @@
 			}
 		}
 	},
+	"pry-keyword-demand-probe": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"keyword-probed": {
+					"eventDescription": "One keyword or suggestion endpoint probed and emitted.",
+					"eventPriceUsd": 0.002,
+					"eventTitle": "Keyword probed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
 	"pry-knowledge-base-miner": {
 		"apifyMarginPercentage": 0.2,
 		"pricingModel": "PAY_PER_EVENT",
@@ -644,6 +672,20 @@
 					"eventDescription": "One domain processed with contacts extracted.",
 					"eventPriceUsd": 0.005,
 					"eventTitle": "Lead set harvested",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-legal-records-search": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"record-emitted": {
+					"eventDescription": "One court filing or legal record checked and emitted.",
+					"eventPriceUsd": 0.002,
+					"eventTitle": "Record emitted",
 					"isPrimaryEvent": true
 				}
 			}
@@ -1034,7 +1076,7 @@
 			"actorChargeEvents": {
 				"review-collected": {
 					"eventDescription": "One review collected into the dataset.",
-					"eventPriceUsd": 0.0015,
+					"eventPriceUsd": 0.0005,
 					"eventTitle": "Review collected",
 					"isPrimaryEvent": true
 				}
@@ -1470,6 +1512,20 @@
 					"eventDescription": "One utility tariff parsed with unit rates and charges.",
 					"eventPriceUsd": 0.01,
 					"eventTitle": "Tariff parsed",
+					"isPrimaryEvent": true
+				}
+			}
+		}
+	},
+	"pry-video-transcript-miner": {
+		"apifyMarginPercentage": 0.2,
+		"pricingModel": "PAY_PER_EVENT",
+		"pricingPerEvent": {
+			"actorChargeEvents": {
+				"transcript-extracted": {
+					"eventDescription": "One video page fetched and its transcript extracted.",
+					"eventPriceUsd": 0.003,
+					"eventTitle": "Transcript extracted",
 					"isPrimaryEvent": true
 				}
 			}

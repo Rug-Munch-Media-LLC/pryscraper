@@ -69,7 +69,7 @@ def _resolve_token() -> str:
         )
         raise SystemExit(2)
     proc = subprocess.run(  # noqa: S603 - resolved absolute path, fixed argv
-        [os.getenv("APIFY_TOKEN", "")],
+        [gopass, "show", "-o", "rmi/infra/apify_org_token"],
         capture_output=True,
         text=True,
         check=False,

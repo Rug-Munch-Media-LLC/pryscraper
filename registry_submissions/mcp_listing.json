@@ -2,7 +2,7 @@
 	"name": "io.rugmunch/pry",
 	"displayName": "Pry Scraping API",
 	"description": "Self-hosted web intelligence MCP: scrape, search, crawl, map, extract, monitor, parse, screenshot, x402 pricing, plus ten data domains (crypto, marketplace, legal, real estate, jobs, travel, attention, local, gov, ip). 15-tier anti-detection fallback. Pay-per-call via x402.",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"author": {
 		"name": "Rug Munch Media LLC",
 		"email": "admin@pryscraper.com"
@@ -314,6 +314,14 @@
 			"description": "Search the web with EVERY engine at once and return one consensus-ranked list."
 		},
 		{
+			"name": "pry_cache_search",
+			"description": "Search Pry's persistent FTS5 cache of every mega-search result (deduped by URL). Use when live engines are rate-limited or you want previous results for a topic without spending another query."
+		},
+		{
+			"name": "pry_cache_stats",
+			"description": "Return the size, freshness and path of Pry's mega-search cache."
+		},
+		{
 			"name": "pry_scrape_methods",
 			"description": "List the extraction methods Pry uses to scrape sportsbook odds pages directly: JSON endpoints, __NEXT_DATA__ (Next.js), __NUXT__, __INITIAL_STATE__ / _dida_config_, HTML tables, and browser rendering."
 		},
@@ -493,5 +501,5 @@
 	"tags": ["scraping", "web", "data", "x402", "crypto", "ai-agents", "mcp"],
 	"categories": ["developer-tools", "data", "ai-agents"],
 	"featured": true,
-	"tools_count": 99
+	"tools_count": 103
 }
