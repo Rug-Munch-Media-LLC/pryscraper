@@ -9,7 +9,8 @@ Everything here is transport- and manifest-facing, not unit-level:
 
 * the stdio entry point completes an MCP handshake and lists every advertised tool;
 * the HTTP transport answers ``initialize`` / ``tools/list`` / ``health``;
-* ``tools/call`` is gated (anonymous -> 401, valid Bearer -> not 401);
+* ``tools/call`` is gated (anonymous -> 402 x402 challenge, or 401 when the
+  paywall is off; valid Bearer -> not 401);
 * every shipped manifest agrees with ``PRY_TOOLS`` and contains no dead
   (404 / codeberg) URLs.
 

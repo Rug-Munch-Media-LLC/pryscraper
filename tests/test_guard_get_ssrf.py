@@ -118,6 +118,15 @@ def test_normal_public_redirect_still_followed(monkeypatch) -> None:
     final = respx.get("https://example.com/product").mock(
         return_value=httpx.Response(200, text=SUGGEST_PAGE)
     )
+    # /v1/suggest also asks the LOCAL Ollama for selector suggestions. That is
+    # server configuration, not caller input, so it is deliberately not
+    # SSRF-guarded — but respx asserts on ANY unmocked request, and
+    # AllMockedAssertionError is not an httpx.HTTPError, so it escaped the
+    # best-effort except and surfaced as a 500. The sibling test above mocks it;
+    # this one did not, so it only passed on hosts with no Ollama listener.
+    respx.post(url__startswith="http://localhost:11434").mock(
+        return_value=httpx.Response(200, json={"response": "{}"})
+    )
 
     r = client.post("/v1/suggest", json={"url": "http://example.com/product"})
 

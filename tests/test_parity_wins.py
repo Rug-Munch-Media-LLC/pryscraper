@@ -209,12 +209,25 @@ def test_search_rejects_unimplemented_sources(client: TestClient) -> None:
 
 
 def test_search_plain_does_not_scrape(client: TestClient) -> None:
-    payload = {"results": [{"url": "https://e.com", "title": "E", "snippet": "s"}]}
+    """Plain /v1/search runs the megasearch consensus engine and never scrapes.
+
+    The seam moved in the megasearch parity change (#152): plain search calls
+    ``pry.engine.mega_search.mega_search`` (imported inside ``_mega_payload``)
+    instead of the retired ``search_web`` lane, so the mock must target the
+    engine that is actually called.
+    """
+    payload = {
+        "results": [{"url": "https://e.com", "title": "E", "snippet": "s"}],
+        "engines_ok": ["bing"],
+        "engines_failed": [],
+        "rerank": None,
+    }
     with (
-        patch(f"{SEARCH_MAP}.search_web", AsyncMock(return_value=payload)),
+        patch("pry.engine.mega_search.mega_search", AsyncMock(return_value=payload)) as mega,
         patch(f"{SEARCH_MAP}.search_and_scrape", AsyncMock()) as scrape,
     ):
         response = client.post("/v1/search", json={"query": "pry"})
     assert response.status_code == 200, response.text
     assert "markdown" not in response.json()["results"][0]
     scrape.assert_not_awaited()
+    mega.assert_awaited_once()

@@ -206,7 +206,7 @@ Category: utility
 
 ### pry_cache_stats
 
-Return the size, freshness and path of Pry's mega-search cache.
+Return the size, freshness and on-disk path of Pry's persistent mega-search cache so you can tell whether a cached answer is worth trusting before re-querying the engines. Takes no arguments. Example: pry_cache_stats() -> {path, rows, newest}.
 
 Category: utility
 
@@ -494,7 +494,7 @@ Category: utility
 
 ### pry_cache_stats
 
-Return the size, freshness and path of Pry's mega-search cache.
+Return the size, freshness and on-disk path of Pry's persistent mega-search cache so you can tell whether a cached answer is worth trusting before re-querying the engines. Takes no arguments. Example: pry_cache_stats() -> {path, rows, newest}.
 
 Category: utility
 

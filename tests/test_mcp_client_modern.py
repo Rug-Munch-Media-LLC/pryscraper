@@ -91,8 +91,9 @@ def test_modern_discover_does_not_authorize_tools_call(live_server: Any, auth_ke
                 {"_meta": modern_meta(), "name": "pry_scrape_methods", "arguments": {}},
             ),
         )
-    assert anonymous.status_code == 401
+    assert anonymous.status_code == 402
     assert anonymous.json()["error"]["code"] == -32001
+    assert anonymous.json()["error"]["data"]["x402Version"] == 1
 
 
 def test_modern_unsupported_version_is_minus_32022(live_server: Any) -> None:

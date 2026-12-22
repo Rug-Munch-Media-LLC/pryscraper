@@ -113,12 +113,22 @@ def test_notifications_return_202(client: TestClient) -> None:
 
 
 def test_tools_call_requires_a_key(client: TestClient, api_key: str) -> None:
+    """Anonymous / wrong-key tools/call is fail-closed with the x402 challenge.
+
+    The contract moved from 401 to 402 (top-150 audit #134: an anonymous
+    tools/call now gets the x402 challenge — ``x402Version`` 1 — instead of a
+    bare "requires an API key"). The JSON-RPC error code is unchanged (-32001),
+    and a wrong key is refused the same way as no key at all.
+    """
     anonymous = client.post("/", json=CALL)
-    assert anonymous.status_code == 401
-    assert anonymous.json()["error"]["code"] == -32001
+    assert anonymous.status_code == 402
+    body = anonymous.json()
+    assert body["error"]["code"] == -32001
+    assert body["error"]["data"]["x402Version"] == 1
+    assert "accepts" in body["error"]["data"]["paymentRequired"]
 
     wrong = client.post("/", json=CALL, headers={"authorization": "Bearer nope"})
-    assert wrong.status_code == 401
+    assert wrong.status_code == 402
 
 
 def test_tools_call_with_key_returns_structured_content(client: TestClient, api_key: str) -> None:

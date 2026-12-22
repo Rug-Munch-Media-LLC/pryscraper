@@ -45,8 +45,11 @@ def test_tools_call_requires_the_bearer_header(live_server: Any, auth_key: str) 
         headers = {"Accept": "application/json", "Mcp-Session-Id": session_id}
 
         anonymous = client.post(url, headers=headers, json=call)
-        assert anonymous.status_code == 401
+        # Fail-closed moved from 401 to 402: an anonymous tools/call gets the
+        # x402 challenge (audit #134). The JSON-RPC code is still -32001.
+        assert anonymous.status_code == 402
         assert anonymous.json()["error"]["code"] == -32001
+        assert anonymous.json()["error"]["data"]["x402Version"] == 1
 
         authorized = client.post(
             url, headers={**headers, "Authorization": f"Bearer {key}"}, json=call
