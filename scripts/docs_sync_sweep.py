@@ -163,7 +163,12 @@ def verify_llms_sections(tools_n: int, check: bool = False) -> list[str]:
     llms = path.read_text()
 
     notes: list[str] = []
-    n_sections = len(re.findall(r"^### pry_", llms, re.M))
+    # Tool names are not all ``pry_``-prefixed (``dextools_search``), so count
+    # the sections whose heading IS a PRY_TOOL name, not a prefix match: the
+    # old ``^### pry_`` count read 102 for a complete 103-tool file.
+    names = {t["name"] for t in PRY_TOOLS}
+    present = set(re.findall(r"^### (\w+)$", llms, re.M))
+    n_sections = len(names & present)
     if n_sections != tools_n:
         notes.append(f"  llms.txt: {n_sections} tool sections vs {tools_n} in PRY_TOOLS")
 

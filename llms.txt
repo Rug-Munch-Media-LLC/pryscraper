@@ -164,7 +164,7 @@ Category: app_store
 
 ### pry_arbitrage
 
-Scan sportsbook lines for guaranteed-profit arbitrage opportunities: the same event quoted at different books where the combined implied probabilities total und
+Scan sportsbook lines for cross-book arbitrage opportunities: the same event quoted at different books where the combined implied probabilities total under 100%. Use to find arbitrage candidates, e.g.
 
 Category: sports_betting
 
