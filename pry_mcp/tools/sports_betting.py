@@ -100,10 +100,10 @@ PRY_TOOLS: list[dict[str, Any]] = [
     {
         "name": "pry_arbitrage",
         "description": (
-            "Scan sportsbook lines for guaranteed-profit arbitrage opportunities: "
+            "Scan sportsbook lines for cross-book arbitrage opportunities: "
             "the same event quoted at different books where the combined implied "
             "probabilities total under 100%. "
-            "Use to find risk-free bets, e.g. 'show me NFL arbitrage opportunities "
+            "Use to find arbitrage candidates, e.g. 'show me NFL arbitrage opportunities "
             "with at least 0.8% yield' or call with sport='all' to sweep every "
             "tracked league."
         ),

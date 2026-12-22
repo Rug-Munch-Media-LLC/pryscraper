@@ -25,16 +25,19 @@ PRY_MEGA_SEARCH_TOOLS: list[dict[str, Any]] = [
         "name": "pry_mega_search",
         "description": (
             "Search the web with EVERY engine at once and return one consensus-ranked "
-            "list. Six independent engines (SearXNG, DuckDuckGo, Mojeek, Seznam, Yahoo, "
-            "Qwant) are queried in parallel, results are deduplicated, and each hit is "
-            "ranked by how many engines independently found it - so a link four engines "
-            "agree on outranks a link only one returned. Use this when you want the best "
-            "possible answer to a factual question and do not need page bodies; for "
-            "full-page reading use pry_search instead. Results carry 'consensus' (engine "
-            "count) and 'sources'; engines_ok / engines_failed show which legs answered."
-            "For example, pry_mega_search(query='best rust web frameworks 2026', "
-            "num_results=10) returns one deduplicated list where every result reports "
-            "how many engines found it."
+            "list. Ten independent engines (Google via Bright Data when configured, "
+            "SearXNG, Bing, DuckDuckGo, Startpage, Mojeek, Seznam, Wikipedia, Hacker "
+            "News, Mwmbl) are queried in parallel, results are deduplicated, each hit "
+            "is ranked by cross-engine agreement, and the merged pool is then "
+            "semantically reranked with Qwen3-Reranker-8B (automatic failover to "
+            "Qwen3-Reranker-0.6B, then consensus order, so rerank can never take "
+            "search down). Use this for the best possible answer to a factual question "
+            "without page bodies; for full-page reading use pry_search instead. "
+            "Results carry 'consensus' (engine count), 'sources' and optional "
+            "'rerank_score'; engines_ok / engines_failed / engines_timeout and "
+            "'rerank' report the lanes that answered. Pass rerank=false to skip the "
+            "semantic rerank; topic='news' asks Google News + Bing News. Example: "
+            "pry_mega_search(query='best rust web frameworks 2026', num_results=10)."
         ),
         "inputSchema": {
             "type": "object",
@@ -44,6 +47,17 @@ PRY_MEGA_SEARCH_TOOLS: list[dict[str, Any]] = [
                     "type": "integer",
                     "description": "How many merged results to return (default 10).",
                     "default": 10,
+                },
+                "rerank": {
+                    "type": "boolean",
+                    "description": "Semantically rerank with Qwen3-Reranker-8B (failover 0.6B, then consensus). Default true.",
+                    "default": True,
+                },
+                "topic": {
+                    "type": "string",
+                    "enum": ["web", "news"],
+                    "description": "web (default) asks the ten web engines; news asks Google News + Bing News.",
+                    "default": "web",
                 },
             },
             "required": ["query"],
@@ -98,9 +112,15 @@ _TOOL_FNS = {"pry_mega_search": "mega_search"}
 
 def _kwargs(arguments: dict[str, Any]) -> dict[str, Any]:
     """Map MCP arguments onto :func:`pry.engine.mega_search.mega_search`."""
+    from pry.engine.mega_search import SearchOptions  # lazy: keeps import light
+
     return {
         "query": str(arguments.get("query") or ""),
         "num_results": int(arguments.get("num_results") or 10),
+        "options": SearchOptions(
+            rerank=bool(arguments.get("rerank", True)),
+            topic=str(arguments.get("topic") or "web"),
+        ),
     }
 
 

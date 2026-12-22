@@ -10,7 +10,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-_DB_PATH = Path(os.getenv("PRY_SEARCH_CACHE_PATH", "/var/lib/pry-mcp/search_cache.sqlite"))
+#: The cache file lives under PRY_DATA_DIR (a named volume in the API container,
+#: /tmp in the read-only MCP container) - the old /var/lib/pry-mcp default was on
+#: a read-only filesystem there, so pry_cache_search/stats failed with
+#: TOOL_EXECUTION_FAILED (measured 2026-12-21 by the MCP backtest lane).
+_DB_PATH = Path(
+    os.getenv("PRY_SEARCH_CACHE_PATH")
+    or str(Path(os.getenv("PRY_DATA_DIR") or "/tmp") / "search_cache.sqlite")  # noqa: S108  # nosec B108 - TMPDIR fallback
+)
 _LOCK = threading.Lock()
 
 
