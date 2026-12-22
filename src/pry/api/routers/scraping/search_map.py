@@ -36,7 +36,6 @@ from pydantic import BaseModel, Field
 from pry.api.routers.scraping import scraping as _legacy_scraping
 from pry.core.errors import InvalidRequestError, ScrapeError
 from pry.engine.url_guard import safe_get, validate_url_async
-from pry.engine.web_search import search_web
 from pry.engine.web_search_pipeline import search_and_scrape
 
 logger = logging.getLogger(__name__)
@@ -67,6 +66,8 @@ class SearchRequest(BaseModel):
     limit: int = Field(default=5, ge=1, le=SEARCH_MAX_LIMIT)
     sources: list[str] | None = None
     scrapeOptions: dict[str, Any] | None = None
+    includeDomains: list[str] | None = None
+    excludeDomains: list[str] | None = None
 
 
 class MapRequest(BaseModel):
@@ -105,23 +106,64 @@ async def search(request: SearchRequest) -> dict[str, Any]:
 
     if _wants_markdown(request.scrapeOptions):
         payload = await search_and_scrape(request.query, request.limit, scrape=True)
-    else:
-        payload = await search_web(request.query, request.limit)
-    results = [
+        return {
+            "query": request.query,
+            "results": [
+                {
+                    "url": item.get("url", ""),
+                    "title": item.get("title", ""),
+                    "description": item.get("snippet", ""),
+                    "markdown": item.get("markdown", ""),
+                }
+                for item in payload.get("results", [])[: request.limit]
+                if item.get("url")
+            ],
+        }
+    return await _mega_payload(request)
+
+
+def _matches(host: str, domains: list[str]) -> bool:
+    return any(host == d.lower() or host.endswith("." + d.lower()) for d in domains)
+
+
+def _host_ok(url: str, include: list[str] | None, exclude: list[str] | None) -> bool:
+    """Domain filter over a result URL: include list is a suffix match."""
+    host = urlparse(url).netloc.lower()
+    if include and not _matches(host, include):
+        return False
+    return not (exclude and _matches(host, exclude))
+
+
+async def _mega_payload(request: SearchRequest) -> dict[str, Any]:
+    """REST search on the megasearch consensus engine (Firecrawl-shaped reply).
+
+    Replaces the SearXNG+DDG lane as the default: that lane returned Czech
+    spam in the top 5 for a technical query (measured 2026-12-21) and never
+    reported engine status. Domain filters are applied after the merge.
+    """
+    from pry.engine.mega_search import mega_search
+
+    out = await mega_search(request.query, num_results=max(request.limit * 2, 10))
+    include, exclude = request.includeDomains, request.excludeDomains
+    rows = [
         {
             "url": item.get("url", ""),
             "title": item.get("title", ""),
             "description": item.get("snippet", ""),
-            **(
-                {"markdown": item.get("markdown", "")}
-                if _wants_markdown(request.scrapeOptions)
-                else {}
-            ),
+            "consensus": item.get("consensus", 1),
+            "sources": item.get("sources", []),
+            **({"rerank_score": item["rerank_score"]} if "rerank_score" in item else {}),
         }
-        for item in payload.get("results", [])[: request.limit]
-        if item.get("url")
-    ]
-    return {"query": request.query, "results": results}
+        for item in out.get("results", [])
+        if item.get("url") and _host_ok(str(item.get("url", "")), include, exclude)
+    ][: request.limit]
+    return {
+        "query": request.query,
+        "results": rows,
+        "engines_ok": out.get("engines_ok", []),
+        "engines_failed": out.get("engines_failed", []),
+        "rerank": out.get("rerank"),
+    }
 
 
 def _same_origin(base: str, candidates: list[str]) -> list[str]:

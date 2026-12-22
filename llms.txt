@@ -164,7 +164,7 @@ Category: app_store
 
 ### pry_arbitrage
 
-Scan sportsbook lines for arbitrage candidates (before fees, slippage and stake limits): the same event quoted at different books where the combined implied probabilities total under 100%. Use to find arbitrage candidates (before fees, slippage and stake limits), e.g
+Scan sportsbook lines for cross-book arbitrage opportunities: the same event quoted at different books where the combined implied probabilities total under 100%. Use to find arbitrage candidates, e.g.
 
 Category: sports_betting
 
@@ -197,6 +197,18 @@ Category: sports_betting
 Initiate a crypto purchase of a bulk scrape-credit pack. Pass a pack id (e.g. pack_id='starter' for $5/5,000 credits) and it returns a spec-compliant x402 PaymentRequired manifest with the real receiv
 
 Category: payments
+
+### pry_cache_search
+
+Search Pry's persistent FTS5 cache of every mega-search result (deduped by URL). Use when live engines are rate-limited or you want previous results for a topic
+
+Category: utility
+
+### pry_cache_stats
+
+Return the size, freshness and path of Pry's mega-search cache.
+
+Category: utility
 
 ### pry_cex_listings
 
@@ -687,7 +699,7 @@ Full game-context bundle for a matchup: venue weather, weather impact on scoring
 
 ### pry_mega_search
 
-Search the web with EVERY engine at once and return one consensus-ranked list. Six independent engines (SearXNG, DuckDuckGo, Mojeek, Seznam, Yahoo, Qwant) are queried in parallel, results are deduplicated, and each hit is ranked by how many engines independently found it - so a link four engines agree on outranks a link only one returned. Use this when you want the best possible answer to a factual question and do not need page bodies; for full-page reading use pry_search instead. Results carry 'consensus' (engine count) and 'sources'; engines_ok / engines_failed show which legs answered.For example, pry_mega_search(query='best rust web frameworks 2026', num_results=10) returns one deduplicated list where every result reports how many engines found it.
+Search the web with EVERY engine at once and return one consensus-ranked list. Ten independent engines (Google via Bright Data when configured, SearXNG, Bing, DuckDuckGo, Startpage, Mojeek, Seznam, Wikipedia, Hacker News, Mwmbl) are queried in parallel, results are deduplicated, each hit is ranked by cross-engine agreement, and the merged pool is then semantically reranked with Qwen3-Reranker-8B (automatic failover to Qwen3-Reranker-0.6B, then consensus order, so rerank can never take search down). Use this for the best possible answer to a factual question without page bodies; for full-page reading use pry_search instead. Results carry 'consensus' (engine count), 'sources' and optional 'rerank_score'; engines_ok / engines_failed / engines_timeout and 'rerank' report the lanes that answered. Pass rerank=false to skip the semantic rerank; topic='news' asks Google News + Bing News. Example: pry_mega_search(query='best rust web frameworks 2026', num_results=10).
 
 ### pry_help
 

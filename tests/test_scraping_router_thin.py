@@ -162,13 +162,31 @@ def test_map_parity(client: TestClient) -> None:
 
 
 def test_search_parity(client: TestClient) -> None:
-    payload = {"results": [{"url": "https://example.com/a", "title": "A", "snippet": "first"}]}
-    module = "pry.api.routers.scraping.search_map"
-    with patch(f"{module}.search_web", AsyncMock(return_value=payload)):
+    payload = {
+        "results": [
+            {
+                "url": "https://example.com/a",
+                "title": "A",
+                "snippet": "first",
+                "consensus": 1,
+                "sources": ["bing"],
+            }
+        ],
+        "engines_ok": ["bing"],
+        "engines_failed": [],
+        "rerank": {"applied": False, "reason": "disabled"},
+    }
+    with patch("pry.engine.mega_search.mega_search", AsyncMock(return_value=payload)):
         response = client.post("/v1/search", json={"query": "pry api", "limit": 1})
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["query"] == "pry api"
     assert body["results"] == [
-        {"url": "https://example.com/a", "title": "A", "description": "first"}
+        {
+            "url": "https://example.com/a",
+            "title": "A",
+            "description": "first",
+            "consensus": 1,
+            "sources": ["bing"],
+        }
     ]

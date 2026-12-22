@@ -35,10 +35,10 @@ def test_normalize_drops_tracking_params() -> None:
 
 
 def test_term_overlap_fraction() -> None:
-    assert scoring.term_overlap("python asyncio tutorial", "python asyncio guide") == pytest.approx(
-        2 / 3
-    )
-    assert scoring.term_overlap("python asyncio", "") == 0.0
+    assert scoring._term_overlap(
+        "python asyncio tutorial", "python asyncio guide"
+    ) == pytest.approx(2 / 3)
+    assert scoring._term_overlap("python asyncio", "") == 0.0
 
 
 def test_consensus_outranks_single_engine_hit() -> None:
@@ -81,7 +81,8 @@ async def test_mega_search_reports_failed_legs() -> None:
     def resolve(name: str) -> object | None:
         return {"searxng": ok, "yahoo": boom}.get(name)
 
-    out = await ms.mega_search("q", 5, engines=("searxng", "yahoo"), resolve=resolve)
+    opts = ms.SearchOptions(engines=("searxng", "yahoo"))
+    out = await ms.mega_search("q", 5, options=opts, resolve=resolve)
     expected = ["searxng"]
     assert out["engines_ok"] == expected
     expected_2 = ["yahoo"]
@@ -109,7 +110,7 @@ def test_mega_search_owns_one_job() -> None:
     """
     # Scoring is pure and testable without I/O, so it must not be inlined here.
     assert hasattr(scoring, "score")
-    assert hasattr(scoring, "agreeing")
+    assert hasattr(scoring, "_agreeing")
     assert hasattr(scoring, "MIN_CONSENSUS")
     # And this module must actually USE it rather than carry a second copy.
     source = Path(ms.__file__).read_text()
