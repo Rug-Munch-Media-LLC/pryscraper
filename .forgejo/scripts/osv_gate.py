@@ -14,9 +14,12 @@ could never pass (the unfulfillable-gate defect) — and bump the pin instead.
 """
 
 import json
+import logging
 import sys
 from datetime import date
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 BLOCKING = frozenset({"CRITICAL", "HIGH", "UNKNOWN"})
 MAX_EXPIRY_DAYS = 90
@@ -36,6 +39,7 @@ def _allow_state(row: dict, today: date) -> str:
     try:
         expires = date.fromisoformat(str(row.get("expires_at", "")))
     except ValueError:
+        logger.warning("osv_gate: unparseable expires_at %r", row.get("expires_at"))
         return "no valid expires_at"
     if expires < today:
         return f"EXPIRED {expires}"
@@ -44,45 +48,79 @@ def _allow_state(row: dict, today: date) -> str:
     return "active"
 
 
-def main(path: str) -> int:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    allow = _load_allowlist()
-    today = date.today()
-    hits: list[str] = []
-    accepted: list[str] = []
-    seen: set[str] = set()
-    counts: dict[str, int] = {}
+def _severity(vuln: dict) -> str:
+    raw = (vuln.get("database_specific") or {}).get("severity")
+    return str(raw or "UNKNOWN").upper()
+
+
+def _iter_vulns(data: dict):
+    """Yield ``(package_name, vuln)`` for every advisory in an OSV result."""
     for result in data.get("results", []):
         for package in result.get("packages", []):
             name = (package.get("package") or {}).get("name")
             for vuln in package.get("vulnerabilities", []):
-                raw = (vuln.get("database_specific") or {}).get("severity")
-                sev = str(raw or "UNKNOWN").upper()
-                counts[sev] = counts.get(sev, 0) + 1
-                if sev not in BLOCKING:
-                    continue
-                vid = str(vuln.get("id"))
-                row = allow.get(vid)
-                if row is not None:
-                    seen.add(vid)
-                    state = _allow_state(row, today)
-                    if state == "active" and row.get("package") in (None, name):
-                        accepted.append(f"{sev} {name} {vid} (accepted to {row['expires_at']})")
-                        continue
-                    hits.append(f"{sev} {name} {vid} (allowlist entry NOT honoured: {state})")
-                    continue
-                hits.append(f"{sev} {name} {vid}")
+                yield name, vuln
+
+
+def _is_active(row: dict, name: str, today: date) -> bool:
+    """An exception is honoured only while valid AND for the right package."""
+    return _allow_state(row, today) == "active" and row.get("package") in (None, name)
+
+
+def _verdict(name: str, vuln: dict, allow: dict[str, dict], today: date):
+    """``('accepted'|'hit', line)`` for a blocking advisory; None when it is not blocking."""
+    sev = _severity(vuln)
+    if sev not in BLOCKING:
+        return None
+    vid = str(vuln.get("id"))
+    row = allow.get(vid)
+    if row is None:
+        return ("hit", f"{sev} {name} {vid}")
+    if _is_active(row, name, today):
+        return ("accepted", f"{sev} {name} {vid} (accepted to {row['expires_at']})")
+    return ("hit", f"{sev} {name} {vid} (allowlist entry NOT honoured: {_allow_state(row, today)})")
+
+
+def _scan(data: dict, allow: dict[str, dict], today: date):
+    """Fold every advisory into (counts, accepted lines, hit lines, allowlist ids seen)."""
+    counts: dict[str, int] = {}
+    accepted: list[str] = []
+    hits: list[str] = []
+    seen: set[str] = set()
+    for name, vuln in _iter_vulns(data):
+        sev = _severity(vuln)
+        counts[sev] = counts.get(sev, 0) + 1
+        verdict = _verdict(name, vuln, allow, today)
+        if verdict is None:
+            continue
+        if verdict[0] == "accepted":
+            seen.add(str(vuln.get("id")))
+            accepted.append(verdict[1])
+        else:
+            hits.append(verdict[1])
+    return counts, accepted, hits, seen
+
+
+def _emit(title: str, lines: list[str]) -> None:
+    if not lines:
+        return
+    sys.stdout.write(f"{title}\n")
+    for line in lines:
+        sys.stdout.write(f"  {line}\n")
+
+
+def main(path: str) -> int:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    allow = _load_allowlist()
+    counts, accepted, hits, seen = _scan(data, allow, date.today())
     sys.stdout.write(f"osv severity histogram: {counts or {'NONE': 0}}\n")
-    if accepted:
-        sys.stdout.write("accepted-risk (docs/ops/osv-ignore.json):\n")
-        for line in accepted:
-            sys.stdout.write(f"  {line}\n")
-    for vid in sorted(set(allow) - seen):
-        sys.stdout.write(f"stale allowlist entry (advisory no longer reported): {vid}\n")
+    _emit("accepted-risk (docs/ops/osv-ignore.json):", accepted)
+    _emit(
+        "stale allowlist entries (advisory no longer reported):",
+        [f"{vid} (advisory no longer reported)" for vid in sorted(set(allow) - seen)],
+    )
+    _emit("BLOCKING advisories:", hits)
     if hits:
-        sys.stdout.write("BLOCKING advisories:\n")
-        for hit in hits:
-            sys.stdout.write(f"  {hit}\n")
         return 1
     sys.stdout.write("gate: no CRITICAL/HIGH/UNKNOWN advisories\n")
     return 0

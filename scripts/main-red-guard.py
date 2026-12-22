@@ -31,21 +31,43 @@ def _normalise(context: str) -> str:
     return re.sub(r"\s*\([^()]*\)\s*$", "", context).strip()
 
 
-def _evaluate(required: list[str], statuses: list[dict]) -> tuple[list[str], list[str]]:
-    """(red, pending) required contexts, matched by name across event suffixes."""
-    by_ctx: dict[str, list[str]] = {}
+def _states_by_name(statuses: list[dict]) -> dict[str, list[str]]:
+    """Contexts keyed by name (event suffix dropped), each with its states."""
+    out: dict[str, list[str]] = {}
     for s in statuses:
         key = _normalise(str(s.get("context")))
-        by_ctx.setdefault(key, []).append(str(s.get("status", "")).lower())
+        out.setdefault(key, []).append(str(s.get("status", "")).lower())
+    return out
+
+
+def _classify(states: list[str]) -> str:
+    """'red' | 'green' | 'pending' for one required context."""
+    if RED.intersection(states):
+        return "red"
+    if states and states.count("success") == len(states):
+        return "green"
+    return "pending"
+
+
+def _split(verdicts: dict[str, str]) -> tuple[list[str], list[str]]:
     red: list[str] = []
     pending: list[str] = []
-    for ctx in required:
-        states = by_ctx.get(_normalise(ctx), [])
-        if any(state in RED for state in states):
+    for ctx, verdict in verdicts.items():
+        if verdict == "red":
             red.append(ctx)
-        elif not states or not all(state == "success" for state in states):
+        elif verdict == "pending":
             pending.append(ctx)
     return red, pending
+
+
+def _evaluate(required: list[str], statuses: list[dict]) -> tuple[list[str], list[str]]:
+    """(red, pending) required contexts, matched by name across event suffixes."""
+    by_name = _states_by_name(statuses)
+    return _split({ctx: _classify(by_name.get(_normalise(ctx), [])) for ctx in required})
+
+
+def _headers(token: str) -> dict[str, str]:
+    return {"Authorization": f"token {token}"} if token else {}
 
 
 def _http_json(url: str, headers: dict[str, str]) -> object | None:
@@ -69,42 +91,66 @@ def _http_json(url: str, headers: dict[str, str]) -> object | None:
         conn.close()
 
 
+def _rule_for(rules: list, branch: str) -> dict | None:
+    """The branch-protection rule for ``branch``, if any."""
+    for rule in rules:
+        if str(rule.get("branch_name", "")) == branch:
+            return rule
+    return None
+
+
 def _fetch_required(base: str, token: str, slug: str, branch: str) -> list[str] | None:
     """Required status contexts for the branch, or None when unreadable."""
-    headers = {"Authorization": f"token {token}"} if token else {}
-    data = _http_json(f"{base}/api/v1/repos/{slug}/branch_protections", headers)
+    data = _http_json(f"{base}/api/v1/repos/{slug}/branch_protections", _headers(token))
     if not isinstance(data, list):
         return None
-    for rule in data:
-        if str(rule.get("branch_name", "")) == branch:
-            return [str(c) for c in (rule.get("status_check_contexts") or [])]
-    return []
+    rule = _rule_for(data, branch)
+    if rule is None:
+        return []
+    return [str(c) for c in (rule.get("status_check_contexts") or [])]
 
 
 def _fetch_head(base: str, token: str, slug: str, branch: str) -> str:
-    headers = {"Authorization": f"token {token}"} if token else {}
-    data = _http_json(f"{base}/api/v1/repos/{slug}/branches/{branch}", headers)
+    data = _http_json(f"{base}/api/v1/repos/{slug}/branches/{branch}", _headers(token))
     if isinstance(data, dict):
         return str((data.get("commit") or {}).get("id") or "")
     return ""
 
 
 def _fetch_statuses(base: str, token: str, slug: str, sha: str) -> list[dict]:
-    headers = {"Authorization": f"token {token}"} if token else {}
-    data = _http_json(f"{base}/api/v1/repos/{slug}/commits/{sha}/status", headers)
+    data = _http_json(f"{base}/api/v1/repos/{slug}/commits/{sha}/status", _headers(token))
     if isinstance(data, dict):
         return list(data.get("statuses") or [])
     return []
 
 
-def main() -> int:
+def _config() -> tuple[str, str, str, str] | None:
+    """(base, slug, branch, token) from the environment, or None when unconfigured."""
     base = (os.getenv("API_BASE", "")).rstrip("/")
     slug = os.getenv("REPO_SLUG", "")
-    branch = os.getenv("BRANCH", "main") or "main"
     if not base or not slug:
+        return None
+    return base, slug, os.getenv("BRANCH", "main") or "main", os.getenv("API_TOKEN", "")
+
+
+def _report(branch: str, sha: str, required: list[str], red: list[str], pending: list[str]) -> int:
+    for ctx in red:
+        print(f"::error title=main-red-guard::{branch}@{sha[:10]} required check RED: {ctx}")
+    if red:
+        print(f"MAIN RED: {len(red)} required context(s) failing on {branch}@{sha[:10]}")
+        return 1
+    suffix = f"; pending: {pending}" if pending else ""
+    green = len(required) - len(pending)
+    print(f"ok: {branch}@{sha[:10]} — {green}/{len(required)} required contexts green{suffix}")
+    return 0
+
+
+def main() -> int:
+    cfg = _config()
+    if cfg is None:
         print("::warning title=main-red-guard not configured::API_BASE/REPO_SLUG unset")
         return 0
-    token = os.getenv("API_TOKEN", "")
+    base, slug, branch, token = cfg
     required = _fetch_required(base, token, slug, branch)
     if required is None:
         return 0
@@ -115,16 +161,7 @@ def main() -> int:
     if not sha:
         return 0
     red, pending = _evaluate(required, _fetch_statuses(base, token, slug, sha))
-    for ctx in red:
-        print(f"::error title=main-red-guard::{branch}@{sha[:10]} required check RED: {ctx}")
-    if red:
-        print(f"MAIN RED: {len(red)} required context(s) failing on {branch}@{sha[:10]}")
-        return 1
-    print(
-        f"ok: {branch}@{sha[:10]} — {len(required) - len(pending)}/{len(required)} "
-        f"required contexts green" + (f"; pending: {pending}" if pending else "")
-    )
-    return 0
+    return _report(branch, sha, required, red, pending)
 
 
 if __name__ == "__main__":
