@@ -251,7 +251,7 @@ claude mcp add --transport http pry https://mcp.example.com/mcp/ \
 
 * Clean venv: wheel built, installed with dependencies, `uvicorn
   pry_mcp.asgi:app` started from `/tmp` (non-repo cwd).
-* Official `mcp` client: `initialize` → `tools/list` (99 tools) → `tools/call
+* Official `mcp` client: `initialize` → `tools/list` (103 tools) → `tools/call
   pry_actor_catalog` returned `isError=False` with `structuredContent`.
 * Anonymous: `initialize`/`tools/list` 200; `tools/call` 401.
 * `/health`: `status=ok`, `server=pry-mcp`, `tools_count=99`.

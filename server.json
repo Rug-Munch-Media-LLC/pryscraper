@@ -330,6 +330,14 @@
 			"description": "Search the web with every engine at once and return one consensus-ranked list. Six independent engines are queried in parallel and each hit is ranked by how many engines independently found it, so a link four engines agree on outranks one only a single engine returned. Use when you want the best possible answer and do not need page bodies; for full-page reading use pry_search instead. For example pry_mega_search(query='best rust web frameworks 2026', num_results=10) returns one deduplicated list where every result reports how many engines found it."
 		},
 		{
+			"name": "pry_cache_search",
+			"description": "Search Pry's persistent FTS5 cache of every mega-search result (deduped by URL). Use when live engines are rate-limited or you want previous results for a topic without spending another query."
+		},
+		{
+			"name": "pry_cache_stats",
+			"description": "Return the size, freshness and path of Pry's mega-search cache."
+		},
+		{
 			"name": "pry_scrape_methods",
 			"description": "List the extraction methods Pry uses to scrape sportsbook odds pages directly: JSON endpoints, __NEXT_DATA__ (Next.js), __NUXT__, __INITIAL_STATE__ / _dida_config_, HTML tables, and browser rendering. Use to understand how each book in the 112-book registry is reached and which fallback tiers apply, e.g. 'which books need a browser?' or to audit the no-paid-API scraping layer before building on it."
 		},
