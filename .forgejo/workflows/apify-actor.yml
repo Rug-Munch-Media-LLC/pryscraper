@@ -43,10 +43,11 @@ jobs:
           spec = json.loads((actor / "actor.json").read_text())
           assert spec.get("actorSpecification") == 1, "bad actorSpecification"
           assert spec.get("name"), "actor name required"
-          docker = actor / spec["dockerFile"].lstrip("./")
-          assert docker.exists(), f"dockerFile missing: {spec['dockerFile']}"
-          # input schema must be valid JSON Schema-ish with required urls
-          props = spec["input"]["schema"]["properties"]
+          docker = actor / spec["dockerfile"].lstrip("./")
+          assert docker.exists(), f"dockerfile missing: {spec['dockerfile']}"
+          # Apify actor.json carries the input schema directly under "input"
+          # (no nested "schema" key) and the field is lowercase `dockerfile`.
+          props = spec["input"]["properties"]
           assert "urls" in props, "urls input required"
           print(f"OK: actor '{spec['name']}' v{spec['version']} packaging valid")
           PY
