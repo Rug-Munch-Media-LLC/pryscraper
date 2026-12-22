@@ -21,7 +21,7 @@ name = "pryscraper-mcp"
 version = "3.0.1"
 description = "Free web scraping + browser automation API — self-hosted, no API keys needed"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 # PEP 639 licence expression. Most of the tree is MIT; the stealth /
 # anti-detection modules are BSL-1.1 (LICENSE-BSL-STEALTH, "LicenseRef-BSL-1.1").
 # A bare "MIT" here built a wheel declaring `License-Expression: MIT` while
@@ -708,4 +708,4 @@ scan-roots = ["src/pry", "tests", "scripts"]
 [tool.uv]
 # semgrep (dev) pins mcp==1.29.0 while the project needs mcp>=2.0;
 # its MCP server is an optional feature, so the app pin wins.
-override-dependencies = ["mcp>=2.0,<3.0"]
+override-dependencies = ["mcp>=2.0,<3.0", "soupsieve>=4.1.6"]

@@ -1,0 +1,47 @@
+{
+  "_comment": "OSV allowlist — explicit, expiring exceptions only. Consumed by .forgejo/scripts/osv_gate.py (supply-chain job). Every entry MUST carry statement + expires_at (max 90 days out); an expired entry stops being honoured and the finding becomes blocking again. Empty is the correct state — prefer bumping the pin. Add only when NO fixed release exists (otherwise the gate can never pass).",
+  "advisories": [
+    {
+      "id": "GHSA-x24x-6cph-g679",
+      "package": "orjson",
+      "statement": "No fixed release: orjson 3.13.0 is the newest on PyPI and OSV lists no fixed event (checked 2026-12-22). Re-check at expiry; bump orjson the day a fix ships.",
+      "expires_at": "2027-03-22"
+    },
+    {
+      "id": "GHSA-8w9h-qcf8-jg86",
+      "package": "orjson",
+      "statement": "No fixed release (orjson 3.13.0 is latest; OSV fixed events empty, checked 2026-12-22).",
+      "expires_at": "2027-03-22"
+    },
+    {
+      "id": "GHSA-gxwc-9pfr-x84p",
+      "package": "orjson",
+      "statement": "No fixed release (orjson 3.13.0 is latest; OSV fixed events empty, checked 2026-12-22).",
+      "expires_at": "2027-03-22"
+    },
+    {
+      "id": "PYSEC-2026-4403",
+      "package": "orjson",
+      "statement": "No fixed release (orjson 3.13.0 is latest; OSV fixed events empty, checked 2026-12-22).",
+      "expires_at": "2027-03-22"
+    },
+    {
+      "id": "PYSEC-2026-4404",
+      "package": "orjson",
+      "statement": "No fixed release (orjson 3.13.0 is latest; OSV fixed events empty, checked 2026-12-22).",
+      "expires_at": "2027-03-22"
+    },
+    {
+      "id": "PYSEC-2026-4405",
+      "package": "orjson",
+      "statement": "No fixed release (orjson 3.13.0 is latest; OSV fixed events empty, checked 2026-12-22).",
+      "expires_at": "2027-03-22"
+    },
+    {
+      "id": "PYSEC-2026-4406",
+      "package": "orjson",
+      "statement": "No fixed release (orjson 3.13.0 is latest; OSV fixed events empty, checked 2026-12-22).",
+      "expires_at": "2027-03-22"
+    }
+  ]
+}

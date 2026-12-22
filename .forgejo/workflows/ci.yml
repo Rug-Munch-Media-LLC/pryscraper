@@ -270,8 +270,14 @@ jobs:
             FLOOR="--cov-fail-under=0"
           fi
           echo "test scope: $SCOPE"
-          pytest $SCOPE --maxfail=10 -q --tb=short -n "$W" --dist loadfile \
-            --timeout=120 --timeout-method=thread --cov=pry \
+          # FAIL FAST, FAIL LOUD (2026-12-22): -x stops at the FIRST failure
+          # (was --maxfail=10, so a red suite kept burning the slot on 9 more
+          # failures); --timeout=30 names a hung test in 30s (was 120s, which
+          # let one stalled test own the job); --durations=15 prints the
+          # slowest tests EVERY run so slow-test creep is visible before it
+          # becomes an 8-minute job.
+          pytest $SCOPE -x -q --tb=short --durations=15 -n "$W" --dist loadfile \
+            --timeout=30 --timeout-method=thread --cov=pry \
             --cov-report=xml:coverage.xml $FLOOR -m "not integration and not slow"
       # Publish the report so the diff-cover gate can CONSUME it instead of
       # re-running the whole suite for the same number. `test` is the only job
