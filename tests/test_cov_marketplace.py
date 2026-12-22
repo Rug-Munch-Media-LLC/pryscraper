@@ -163,7 +163,18 @@ def test_preset_scrape_paths(market, monkeypatch: pytest.MonkeyPatch) -> None:
     async def ok(_url, _opts):
         return {"status": "ok", "raw_html": "<p>x</p>"}
 
-    monkeypatch.setattr(am._scraper, "scrape", ok)
+    # Patch the MODULE ATTRIBUTE, never the singleton instance's method.
+    #
+    # ``am._scraper`` IS the ``pry.core.deps.scraper`` singleton. Monkeypatching
+    # ``am._scraper.scrape`` records the *bound method* as the original and, on
+    # undo, assigns it back as an INSTANCE attribute — which then shadows the
+    # class forever in that xdist worker. Every later
+    # ``patch("pry.engine.scraper.PryScraper.scrape")`` (tests/test_monitor_scheduler.py)
+    # then patches a class the live singleton no longer consults: the real
+    # scraper ran, DNS failed for broken.example, and the monitor test read
+    # ``assert 'error' in result`` on a scrape that never happened (main red
+    # 2026-12-22, 1 failed / 9724 passed).
+    monkeypatch.setattr(am, "_scraper", SimpleNamespace(scrape=ok))
     out = asyncio.run(market.run("pres", {"url": "https://x.test"}))
     assert out["data"]["content"] == "<p>x</p>"
     assert out["engine"] == "engine"
@@ -171,7 +182,7 @@ def test_preset_scrape_paths(market, monkeypatch: pytest.MonkeyPatch) -> None:
     async def raises(*_a, **_k):
         raise RuntimeError("down")
 
-    monkeypatch.setattr(am._scraper, "scrape", raises)
+    monkeypatch.setattr(am, "_scraper", SimpleNamespace(scrape=raises))
     assert asyncio.run(market.run("pres", {"url": "https://x.test"}))["code"] == "scrape_failed"
 
 
@@ -182,6 +193,6 @@ def test_preset_scrape_error_status(market, monkeypatch: pytest.MonkeyPatch) -> 
     async def blocked(_url, _opts):
         return {"status": "error", "error": "blocked"}
 
-    monkeypatch.setattr(am._scraper, "scrape", blocked)
+    monkeypatch.setattr(am, "_scraper", SimpleNamespace(scrape=blocked))
     out = asyncio.run(market.run("pres", {"url": "https://x.test"}))
     assert out == {"success": False, "code": "scrape_failed", "error": "blocked"}

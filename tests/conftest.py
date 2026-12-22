@@ -472,7 +472,7 @@ def empty_scrape() -> Generator[None, None, None]:
 # in one file, and pytest only discovers fixtures registered here or in conftest.
 # tier_health_plugin.py follows the same shape — see its docstring for why the
 # per-tier health store must be redirected per test.
-pytest_plugins = ("tests.gdpr_fixtures", "tests.tier_health_plugin")
+pytest_plugins = ("tests.gdpr_fixtures", "tests.tier_health_plugin", "tests.singleton_shadow")
 
 
 #: Deterministic public address used by the ``resolved_dns`` fixture. TEST-NET-3
