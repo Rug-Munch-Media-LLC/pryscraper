@@ -1,5 +1,10 @@
 # Mutation Testing Baseline — pryscraper
 
+> **Historical record (2026-08-22).** The live baseline, the CI gate number and the
+> scope that `[tool.mutmut]` actually mutates are in the repo-root
+> [`MUTATION_BASELINE.md`](../../MUTATION_BASELINE.md) — read that one before changing
+> `source_paths` or the gate.
+
 **Tool:** mutmut 3.7.0 · **Scope:** core parsing/extraction modules · **Recorded:** 2026-08-22
 
 ## Baseline: 36.7%

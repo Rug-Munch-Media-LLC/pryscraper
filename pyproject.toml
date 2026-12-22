@@ -697,10 +697,23 @@ exclude = ["tests/*", "setup.py", "browser-extension/*", "shopify-app/*", "mutan
 
 # mutmut 3.x — core parsing/extraction scope per AI Test Oracle Policy
 [tool.mutmut]
-source_paths = ["src/pry/api/auth_connector.py"]
+source_paths = [
+    "src/pry/engine/parser.py",
+    "src/pry/engine/extraction.py",
+    "src/pry/engine/extractor.py",
+    "src/pry/engine/dedup.py",
+    "src/pry/engine/quality.py",
+]
 also_copy = ["src", "tests", "pyproject.toml", "uv.lock"]
 pytest_add_cli_args = ["-o", "addopts=", "-p", "no:cacheprovider"]
-pytest_add_cli_args_test_selection = ["tests/test_auth_connector.py"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_parser.py",
+    "tests/test_extractor.py",
+    "tests/test_quality.py",
+    "tests/test_dedup.py",
+    "tests/test_dedup_mutation.py",
+    "tests/test_quality_mutation.py",
+]
 
 [tool.fleet-gates]
 scan-roots = ["src/pry", "tests", "scripts"]
