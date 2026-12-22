@@ -110,14 +110,32 @@ class TestToolRoundTrips:
 
     @pytest.mark.parametrize("tool_name", sorted(_LOCAL_CACHE_TOOLS))
     async def test_local_cache_tool_success(self, tool_name: str) -> None:
-        """FTS5 cache tools answer from the in-process cache - no network."""
-        srv = _server()
-        resp = await _call(srv, tool_name, _LOCAL_CACHE_TOOLS[tool_name])
+        """Cache tools answer from the local FTS5 store (no network).
+
+        Both read in-process state, so the round-trip is proven by patching the
+        cache store itself and asserting the tool carries the payload through
+        JSON-RPC with isError False — a real oracle, not "did not raise".
+        """
+        from unittest.mock import patch as _patch
+
+        with (
+            _patch("pry_mcp.search_cache._search", return_value=[]),
+            _patch(
+                "pry_mcp.search_cache._stats",
+                return_value={"rows": 0, "path": "/tmp/none.db"},
+            ),
+        ):
+            resp = await _call(_server(), tool_name, _LOCAL_CACHE_TOOLS[tool_name])
         assert resp["jsonrpc"] == "2.0"
         assert "error" not in resp, f"{tool_name}: {resp.get('error')}"
-        assert resp["result"]["isError"] is False
-        payload = json.loads(resp["result"]["content"][0]["text"])
-        assert isinstance(payload, dict)
+        result = resp["result"]
+        assert result["isError"] is False, f"{tool_name}: {result}"
+        payload = json.loads(result["content"][0]["text"])
+        if tool_name == "pry_cache_search":
+            assert payload["count"] == 0, f"{tool_name}: {payload}"
+            assert payload["query"] == "megasearch", f"{tool_name}: {payload}"
+        else:
+            assert payload["rows"] == 0, f"{tool_name}: {payload}"
 
     @pytest.mark.parametrize("tool_name", sorted(_LOCAL_ACTOR_TOOLS))
     async def test_local_actor_tool_success(self, tool_name: str) -> None:

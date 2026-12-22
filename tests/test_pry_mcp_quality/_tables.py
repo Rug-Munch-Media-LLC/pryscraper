@@ -63,10 +63,13 @@ _LOCAL_SERVER_TOOLS: dict[str, dict[str, Any]] = {
     "pry_help": {},
 }
 
-# Mega-search FTS5 cache tools: locally served from the in-process SQLite cache
-# (pry_mcp/tools/cache.py: call_cache_tool) - no network, no module patch.
+# Cache tools answer from the local FTS5 mega-search cache (pry_mcp.search_cache)
+# — no network. Added 2026-12-22 with the megasearch parity PR, which registered
+# pry_cache_search / pry_cache_stats; the coverage guard below requires every
+# PRY_TOOL to sit in exactly one table, so a new tool with no table is a red
+# main rather than a silent gap.
 _LOCAL_CACHE_TOOLS: dict[str, dict[str, Any]] = {
-    "pry_cache_search": {"query": "ethereum"},
+    "pry_cache_search": {"query": "megasearch", "limit": 5},
     "pry_cache_stats": {},
 }
 

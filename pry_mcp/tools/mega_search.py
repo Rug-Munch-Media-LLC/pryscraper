@@ -25,18 +25,17 @@ PRY_MEGA_SEARCH_TOOLS: list[dict[str, Any]] = [
         "name": "pry_mega_search",
         "description": (
             "Search the web with EVERY engine at once and return one consensus-ranked "
-            "list. Ten independent engines (Google via Bright Data when configured, "
-            "SearXNG, Bing, DuckDuckGo, Startpage, Mojeek, Seznam, Wikipedia, Hacker "
-            "News, Mwmbl) are queried in parallel, results are deduplicated, each hit "
-            "is ranked by cross-engine agreement, and the merged pool is then "
-            "semantically reranked with Qwen3-Reranker-8B (automatic failover to "
-            "Qwen3-Reranker-0.6B, then consensus order, so rerank can never take "
-            "search down). Use this for the best possible answer to a factual question "
-            "without page bodies; for full-page reading use pry_search instead. "
-            "Results carry 'consensus' (engine count), 'sources' and optional "
-            "'rerank_score'; engines_ok / engines_failed / engines_timeout and "
-            "'rerank' report the lanes that answered. Pass rerank=false to skip the "
-            "semantic rerank; topic='news' asks Google News + Bing News. Example: "
+            "list. Ten independent engines (SearXNG, DuckDuckGo, Bing, Startpage, "
+            "Mojeek, Seznam, Wikipedia, Yahoo, Marginalia, Qwant) are queried in "
+            "parallel, results are deduplicated, each hit is ranked by cross-engine "
+            "agreement, and the merged pool is then semantically reranked with Qwen3-"
+            "Reranker-8B (automatic failover to Qwen3-Reranker-0.6B, then consensus "
+            "order, so rerank can never take search down). Use this for the best "
+            "possible answer to a factual question without page bodies; for full-page "
+            "reading use pry_search instead. Results carry 'consensus' (engine count), "
+            "'sources' and optional 'rerank_score'; engines_ok / engines_failed / "
+            "engines_timeout and 'rerank' report the lanes that answered. Pass "
+            "rerank=false to skip the semantic rerank. Example: "
             "pry_mega_search(query='best rust web frameworks 2026', num_results=10)."
         ),
         "inputSchema": {
@@ -52,12 +51,6 @@ PRY_MEGA_SEARCH_TOOLS: list[dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Semantically rerank with Qwen3-Reranker-8B (failover 0.6B, then consensus). Default true.",
                     "default": True,
-                },
-                "topic": {
-                    "type": "string",
-                    "enum": ["web", "news"],
-                    "description": "web (default) asks the ten web engines; news asks Google News + Bing News.",
-                    "default": "web",
                 },
             },
             "required": ["query"],
@@ -111,17 +104,24 @@ _TOOL_FNS = {"pry_mega_search": "mega_search"}
 
 
 def _kwargs(arguments: dict[str, Any]) -> dict[str, Any]:
-    """Map MCP arguments onto :func:`pry.engine.mega_search.mega_search`."""
-    from pry.engine.mega_search import SearchOptions  # lazy: keeps import light
+    """Map MCP arguments onto :func:`pry.engine.mega_search.mega_search`.
 
-    return {
+    ``options`` is optional on the engine signature (``options=None``), so an
+    older engine — or a test double that stands in for the module without
+    carrying ``SearchOptions`` — still gets a valid call instead of an
+    ImportError that turns into a ToolNotHandled error.
+    """
+    out: dict[str, Any] = {
         "query": str(arguments.get("query") or ""),
         "num_results": int(arguments.get("num_results") or 10),
-        "options": SearchOptions(
-            rerank=bool(arguments.get("rerank", True)),
-            topic=str(arguments.get("topic") or "web"),
-        ),
     }
+    try:
+        from pry.engine.mega_search import SearchOptions  # lazy: keeps import light
+    except ImportError:
+        logger.debug("mega_search_options_unavailable")
+        return out
+    out["options"] = SearchOptions(rerank=bool(arguments.get("rerank", True)))
+    return out
 
 
 async def call_mega_search_tool(name: str, arguments: dict[str, Any]) -> Any:

@@ -28,43 +28,50 @@ USER_AGENT = (
 ID_RE = re.compile(r"^\d{1,25}$")
 
 
-def fetch_tweet(
-    tweet_id: str,
-    *,
-    client: httpx.Client | None = None,
-    timeout: float = 20.0,
-) -> dict:
-    """Fetch one tweet by id, or an honest refusal envelope."""
-    tweet_id = str(tweet_id or "").strip()
-    if not ID_RE.match(tweet_id):
-        return refusal(SOURCE, "no_data", detail="invalid tweet id")
-
-    owns_client = client is None
-    client = client or httpx.Client(
-        timeout=timeout,
-        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+def _client_for(client: httpx.Client | None, timeout: float) -> tuple[httpx.Client, bool]:
+    """The client to use and whether we own it (and must close it)."""
+    if client is not None:
+        return client, False
+    return (
+        httpx.Client(
+            timeout=timeout,
+            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+        ),
+        True,
     )
+
+
+def _fetch_response(client: httpx.Client, tweet_id: str) -> httpx.Response | None:
+    """GET the embed JSON; None on a transport failure (logged)."""
     try:
-        response = client.get(URL.format(tweet_id=tweet_id))
+        return client.get(URL.format(tweet_id=tweet_id))
     except (httpx.HTTPError, httpx.InvalidURL) as exc:
         logger.warning("x_tweet_transport_failure handler=x_tweet error=%s", exc)
-        return refusal(SOURCE, "blocked.challenge", detail=f"transport: {type(exc).__name__}")
-    finally:
-        if owns_client:
-            client.close()
+        return None
 
-    status = response.status_code
+
+def _status_refusal(status: int) -> dict | None:
+    """The refusal envelope for a blocked status, or None when the body is usable."""
     if status == 429:
         return refusal(SOURCE, "blocked.ratelimit", http_status=429)
     if status in (401, 403):
         return refusal(SOURCE, "blocked.auth", http_status=status)
+    return None
 
+
+def _parse_payload(text: str) -> dict | None:
+    """The JSON object from the body, or None when it is not a JSON object."""
     try:
-        payload = json.loads(response.text or "{}")
+        payload = json.loads(text or "{}")
     except ValueError as exc:
         logger.warning("x_tweet_body_not_json handler=x_tweet error=%s", exc)
-        return refusal(SOURCE, "no_data", http_status=status, detail="non-JSON body")
-    if not isinstance(payload, dict) or not payload:
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _payload_refusal(payload: dict, status: int) -> dict | None:
+    """The refusal envelope for a soft-blocked/not-a-tweet body, or None."""
+    if not payload:
         return refusal(
             SOURCE,
             "blocked.ratelimit",
@@ -75,8 +82,21 @@ def fetch_tweet(
         return refusal(SOURCE, "no_data", http_status=status, detail="not a tweet")
     if not payload.get("text"):
         return refusal(SOURCE, "no_data", http_status=status, detail="tweet has no text")
+    return None
 
+
+def _metrics(payload: dict) -> dict[str, int]:
+    return {
+        "likes": int(payload.get("favorite_count") or 0),
+        "retweets": int(payload.get("retweet_count") or 0),
+        "replies": int(payload.get("conversation_count") or 0),
+        "quotes": int(payload.get("quote_count") or 0),
+    }
+
+
+def _success(payload: dict, tweet_id: str, status: int) -> dict:
     user = payload.get("user") or {}
+    handle = user.get("screen_name") or "i"
     return envelope(
         ok=True,
         source=SOURCE,
@@ -88,12 +108,38 @@ def fetch_tweet(
             "text": str(payload.get("text")),
             "lang": payload.get("lang"),
             "created_at": payload.get("created_at"),
-            "url": f"https://x.com/{user.get('screen_name') or 'i'}/status/{tweet_id}",
-            "metrics": {
-                "likes": int(payload.get("favorite_count") or 0),
-                "retweets": int(payload.get("retweet_count") or 0),
-                "replies": int(payload.get("conversation_count") or 0),
-                "quotes": int(payload.get("quote_count") or 0),
-            },
+            "url": f"https://x.com/{handle}/status/{tweet_id}",
+            "metrics": _metrics(payload),
         },
     )
+
+
+def fetch_tweet(
+    tweet_id: str,
+    *,
+    client: httpx.Client | None = None,
+    timeout: float = 20.0,
+) -> dict:
+    """Fetch one tweet by id, or an honest refusal envelope."""
+    tweet_id = str(tweet_id or "").strip()
+    if not ID_RE.match(tweet_id):
+        return refusal(SOURCE, "no_data", detail="invalid tweet id")
+    client, owns_client = _client_for(client, timeout)
+    try:
+        response = _fetch_response(client, tweet_id)
+    finally:
+        if owns_client:
+            client.close()
+    if response is None:
+        return refusal(SOURCE, "blocked.challenge", detail="transport failure")
+    status = response.status_code
+    blocked = _status_refusal(status)
+    if blocked is not None:
+        return blocked
+    payload = _parse_payload(response.text)
+    if payload is None:
+        return refusal(SOURCE, "no_data", http_status=status, detail="non-JSON body")
+    bad = _payload_refusal(payload, status)
+    if bad is not None:
+        return bad
+    return _success(payload, tweet_id, status)
