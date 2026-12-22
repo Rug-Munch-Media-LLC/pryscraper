@@ -20,8 +20,12 @@ def test_init_playwright_not_available(automator: PryAutomator):
     assert isinstance(automator.sessions, dict)
 
 
-def test_check_available_skip():
-    pass
+def test_check_available_skip(monkeypatch):
+    """No playwright binary on PATH means the automator marks itself unavailable."""
+    import shutil
+
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    assert PryAutomator().available is False
 
 
 def test_browser_session_defaults():
@@ -57,5 +61,6 @@ def test_automator_cleanup_loop_runs():
         a._cleanup_task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await a._cleanup_task
+        assert a._cleanup_task.done()
 
     asyncio.run(_test())

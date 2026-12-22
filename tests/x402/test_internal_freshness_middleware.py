@@ -119,7 +119,9 @@ async def test_fresh_timestamp_reaches_app(monkeypatch: pytest.MonkeyPatch) -> N
     """A correctly stamped, current credential still gets the free path."""
     _configure(monkeypatch)
     app = _StubApp()
-    _assert_served(app, await _call(app, _headers(_now())))
+    sent = await _call(app, _headers(_now()))
+    _assert_served(app, sent)
+    assert sent[0]["status"] == 200
 
 
 @pytest.mark.asyncio
@@ -128,7 +130,9 @@ async def test_stale_timestamp_is_challenged(monkeypatch: pytest.MonkeyPatch, of
     """Outside the 300s default window, in either direction, must 402."""
     _configure(monkeypatch)
     app = _StubApp()
-    _assert_challenged(app, await _call(app, _headers(_now(offset))))
+    sent = await _call(app, _headers(_now(offset)))
+    _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -141,6 +145,7 @@ async def test_missing_timestamp_is_challenged(monkeypatch: pytest.MonkeyPatch) 
         app, [(INTERNAL_TOKEN_HEADER, TOKEN.encode()), (INTERNAL_SIG_HEADER, sig.encode())]
     )
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -160,6 +165,7 @@ async def test_non_numeric_timestamp_is_challenged(
         ],
     )
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 # ── Replay cache ─────────────────────────────────────────────────────────────
@@ -171,9 +177,13 @@ async def test_replayed_signature_is_challenged(monkeypatch: pytest.MonkeyPatch)
     _configure(monkeypatch)
     headers = _headers(_now())
     first = _StubApp()
-    _assert_served(first, await _call(first, headers))
+    first_sent = await _call(first, headers)
+    _assert_served(first, first_sent)
+    assert first_sent[0]["status"] == 200
     second = _StubApp()
-    _assert_challenged(second, await _call(second, headers))
+    second_sent = await _call(second, headers)
+    _assert_challenged(second, second_sent)
+    assert second_sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio

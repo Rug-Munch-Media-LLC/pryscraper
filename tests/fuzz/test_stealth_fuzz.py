@@ -64,6 +64,11 @@ def test_canvas_noise_stays_in_bounds(_seed: int) -> None:
         assert 0.00005 <= _noise_value(script) <= 0.0005
 
 
+def _is_valid_script(script: str) -> bool:
+    """A generated component must be a non-empty, self-contained IIFE."""
+    return bool(script.strip()) and "(() => {" in script and "})();" in script
+
+
 @settings(max_examples=100, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 @given(_seed=st.integers())
 def test_all_generators_produce_valid_scripts(_seed: int) -> None:
@@ -79,7 +84,7 @@ def test_all_generators_produce_valid_scripts(_seed: int) -> None:
             engine.human_mouse_script(),
             engine.human_type_script(),
         ):
-            _assert_valid_script(script)
+            assert _is_valid_script(script), f"invalid script: {script[:80]!r}"
 
 
 @settings(max_examples=50, deadline=None, suppress_health_check=[HealthCheck.too_slow])

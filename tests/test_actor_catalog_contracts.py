@@ -11,6 +11,7 @@ ALL_PRESETS so a bad actor cannot hide behind its siblings.
 from __future__ import annotations
 
 import json
+import os
 import py_compile
 from typing import TYPE_CHECKING
 
@@ -169,7 +170,9 @@ def test_input_schema_reflects_spec_inputs(
 
 def test_main_py_compiles(generated_cache: dict[str, Path], actor_name: str) -> None:
     main = generated_cache[actor_name] / "src" / "main.py"
-    py_compile.compile(str(main), doraise=True)
+    cfile = py_compile.compile(str(main), doraise=True)
+    assert cfile, f"{actor_name}: main.py produced no bytecode"
+    assert os.path.isfile(cfile)
 
 
 def test_main_py_is_real_apify_entrypoint(

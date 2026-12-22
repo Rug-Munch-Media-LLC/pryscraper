@@ -61,15 +61,18 @@ def test_audit_event_writes_row(db) -> None:
     assert row.created_at is not None
 
 
-def test_audit_event_never_raises_on_broken_db(db, monkeypatch) -> None:
-    """Best-effort contract: engine failure is swallowed, not raised."""
+def test_audit_event_never_raises_on_broken_db(db, monkeypatch, caplog) -> None:
+    """Best-effort contract: engine failure is swallowed and logged."""
 
     def _boom():
         raise RuntimeError("engine exploded")
 
-    monkeypatch.setattr(session_mod, "get_session", _boom)
-    # Must not raise.
-    audit_event("broken_db_event", actor="x", path="/p", k="v")
+    monkeypatch.setattr(session_mod, "session_scope", _boom)
+    with caplog.at_level("WARNING", logger="pry.core.audit"):
+        audit_event("broken_db_event", actor="x", path="/p", k="v")
+    assert any(r.msg == "audit_event_write_failed" for r in caplog.records), (
+        "a swallowed audit write must leave a structured warning"
+    )
 
 
 @pytest.mark.asyncio

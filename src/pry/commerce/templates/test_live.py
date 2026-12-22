@@ -125,7 +125,7 @@ TEMPLATES = [
 ]
 
 
-async def test_all():
+async def run_all():
     failures = []
     async with httpx.AsyncClient(timeout=30) as c:
         for tid, site, _cat in TEMPLATES:
@@ -153,4 +153,4 @@ async def test_all():
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(test_all()))
+    sys.exit(asyncio.run(run_all()))

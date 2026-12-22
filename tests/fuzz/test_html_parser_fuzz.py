@@ -90,11 +90,13 @@ def test_url_parser_never_crashes(url: str) -> None:
     asserted it never raises — an impossible property (CPython raises
     ValueError on '//['). Fuzz the production guard instead.
     """
-    import contextlib
-
     from pry.core.errors import InvalidRequestError
     from pry.engine.url_guard import validate_url
 
     # safe rejection — the documented contract; anything else propagates
-    with contextlib.suppress(InvalidRequestError):
-        validate_url(url, resolve_dns=False)  # no DNS in fuzzing
+    try:
+        result = validate_url(url, resolve_dns=False)  # no DNS in fuzzing
+    except InvalidRequestError:
+        return
+    assert isinstance(result, str), f"validate_url returned {type(result)} for {url!r}"
+    assert result == url, "a valid URL is returned unchanged"

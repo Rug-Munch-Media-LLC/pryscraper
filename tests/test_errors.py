@@ -157,19 +157,19 @@ class TestErrorHandlers:
         a = FastAPI()
 
         @a.get("/test-not-found")
-        async def test_not_found():
+        async def _raise_not_found():
             raise NotFoundError("Resource not found")
 
         @a.get("/test-rate-limit")
-        async def test_rate_limit():
+        async def _raise_rate_limit():
             raise RateLimitError("Rate limited", details={"retry_after": 30})
 
         @a.get("/test-scrape-error")
-        async def test_scrape_error():
+        async def _raise_scrape_error():
             raise ScrapeError("Blocked by Cloudflare")
 
         @a.get("/test-generic")
-        async def test_generic():
+        async def _raise_generic():
             raise PryError("Generic failure")
 
         from pry.api.api import add_error_handlers

@@ -110,8 +110,11 @@ def test_req_http_500():
             _req("GET", "/v1/health")
 
 
-def test_print_usage():
+def test_print_usage(capsys):
     _print_usage()
+    out = capsys.readouterr().out
+    assert "Usage:" in out
+    assert "pry open" in out
 
 
 def test_spinner():

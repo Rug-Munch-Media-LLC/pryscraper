@@ -25,6 +25,7 @@ from tests.hosting_support import (  # noqa: F401
 # ── Plans ───────────────────────────────────────────────────────────────────
 def test_plan_catalog_matches_tiers() -> None:
     plans = {p["tier"]: p for p in list_plans()}
+    assert set(plans) == {"pro", "team", "enterprise"}
     assert_pro_plan(plans)
     assert_team_and_enterprise_plans(plans)
 

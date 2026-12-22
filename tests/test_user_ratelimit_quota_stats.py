@@ -127,9 +127,12 @@ async def test_record_usage_database_write(limiter: UserRateLimiter):
 
 
 @pytest.mark.asyncio
-async def test_record_usage_does_not_raise_on_db_failure(limiter: UserRateLimiter):
-    """record_usage should never raise — errors are swallowed."""
-    with patch("pry.core.user_ratelimit.async_session_scope", side_effect=RuntimeError("DB down")):
+async def test_record_usage_does_not_raise_on_db_failure(limiter: UserRateLimiter, caplog):
+    """record_usage should never raise — errors are swallowed and logged."""
+    with (
+        patch("pry.core.user_ratelimit.async_session_scope", side_effect=RuntimeError("DB down")),
+        caplog.at_level("WARNING", logger="pry.core.user_ratelimit_quota"),
+    ):
         # Should not raise
         await limiter.record_usage(
             api_key_id="key1",
@@ -142,6 +145,7 @@ async def test_record_usage_does_not_raise_on_db_failure(limiter: UserRateLimite
             bytes_out=200,
             cost_usd=0.01,
         )
+    assert any("usage_recording_failed" in r.getMessage() for r in caplog.records)
 
 
 # ---------------------------------------------------------------------------

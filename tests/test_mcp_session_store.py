@@ -55,6 +55,7 @@ class TestInMemorySessionStore:
     async def test_remove_unknown_is_noop(self) -> None:
         store = InMemorySessionStore()
         await store.remove("never-added")  # must not raise
+        assert not await store.exists("never-added")
 
     async def test_ttl_expiry(self, monkeypatch: pytest.MonkeyPatch) -> None:
         store = InMemorySessionStore(ttl_seconds=60)

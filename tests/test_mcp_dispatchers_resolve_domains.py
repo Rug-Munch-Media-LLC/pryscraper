@@ -192,5 +192,8 @@ def test_dispatcher_modules_are_syntactically_valid() -> None:
     Kills the mutation that makes the scanner skip a dispatcher by leaving it
     syntactically broken, since the scanner reads text, not the AST.
     """
-    for path in _dispatcher_files():
-        ast.parse(path.read_text(), filename=str(path))
+    files = _dispatcher_files()
+    assert files, "no dispatcher modules found"
+    for path in files:
+        tree = ast.parse(path.read_text(), filename=str(path))
+        assert tree.body, f"{path} parsed to an empty module"
