@@ -71,7 +71,7 @@ def test_guard_get_rejects_internal_url(url: str) -> None:
 
 
 @respx.mock
-def test_normal_public_url_still_suggested(monkeypatch) -> None:
+def test_normal_public_url_still_suggested(monkeypatch, empty_scrape) -> None:
     # Keep the logical hostname so the respx routes match; the guard still
     # validates the URL before any request is made.
     from pry.engine import url_pinning
@@ -80,6 +80,12 @@ def test_normal_public_url_still_suggested(monkeypatch) -> None:
     """Kills: an over-broad guard on ``/v1/suggest`` — deny-by-default
     hostnames, or an allowlist that rejects ordinary internet traffic. Every
     rejection test in this module passes for such a guard; only this one fails.
+
+    ``empty_scrape`` stops the route's ``scraper.scrape`` call from walking the
+    15-tier ladder (Playwright/undetected-chromedriver): the assertion is about
+    the guard's own ``guard_get`` hop, which respx already serves. Without it the
+    real ladder ran for ~77s per test and sometimes crashed the xdist worker
+    ("node down: Not properly terminated"), failing the whole CI test job.
     """
     target = respx.get("https://example.com/product").mock(
         return_value=httpx.Response(200, text=SUGGEST_PAGE)
@@ -104,13 +110,16 @@ def test_normal_public_url_still_suggested(monkeypatch) -> None:
 
 
 @respx.mock
-def test_normal_public_redirect_still_followed(monkeypatch) -> None:
+def test_normal_public_redirect_still_followed(monkeypatch, empty_scrape) -> None:
     from pry.engine import url_pinning
 
     monkeypatch.setattr(url_pinning, "pin_request", lambda url: (url, {}, {}), raising=True)
     """Kills: a fix that re-validates redirects so strictly it refuses to
     follow them. http→https upgrades are the common case; refusing them would
     break every site that redirects.
+
+    ``empty_scrape`` keeps the real scraper ladder (and its Chrome driver) out
+    of the path — see the sibling test above.
     """
     respx.get("http://example.com/product").mock(
         return_value=httpx.Response(301, headers={"location": "https://example.com/product"})

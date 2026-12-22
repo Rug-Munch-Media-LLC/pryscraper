@@ -22,20 +22,30 @@ Test selection: `tests/test_parser.py`, `tests/test_extractor.py`,
 The sandbox needs the full package to resolve imports → `also_copy = ["src"]`
 (mutmut writes the mutated engine files on top of the pristine copy).
 
-## Measured baseline (2026-08-31, Talos, mutmut 3.7.0, --max-children 6)
+## Measured baseline (2026-12-22, Talos, mutmut 3.7.0, --max-children 6)
 
 ```
-killed:    746
-survived:  303
+killed:    464
+survived:  270
 timeout:     2
-no_tests:  392
-total:    1443
+no_tests:  499
+total:    1235
 ```
 
-**Mutation score = killed / (total − no_tests − skipped) = 746 / 1051 = 71.0%**
+**Mutation score = killed / (total − no_tests − skipped) = 464 / 736 = 63.0%**
 
-CI gate baseline: **60%** (11 points of headroom below the measured baseline —
+CI gate baseline: **60%** (3 points of headroom below the measured baseline —
 regressions fail the gate; noise does not).
+
+> 2026-12-22 — the scope had drifted to `src/pry/api/auth_connector.py` (a captcha
+> commit, d824d65b) and the job went red for a month: the vault half of that file
+> had been extracted to `pry.api.credential_vault`, so the only selected test file
+> exercised re-exports and mutmut exited early with "could not find any test case
+> for any mutant" (0 evaluated → the gate fails). Restored the engine-core scope
+> above, which is what this document has always described; re-measured at 63.0%.
+> Keep `source_paths` and `pytest_add_cli_args_test_selection` in `pyproject.toml`
+> in lockstep with the Scope table — a scope whose tests no longer cover the
+> mutated lines silently stops measuring anything.
 
 ## Rules
 
