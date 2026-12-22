@@ -486,7 +486,7 @@
 				"name": "review-collected",
 				"title": "Review collected",
 				"description": "One review collected into the dataset.",
-				"price_usd": 0.0015
+				"price_usd": 0.0005
 			}
 		],
 		"min_memory_mbytes": 1024,

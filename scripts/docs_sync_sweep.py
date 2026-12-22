@@ -51,6 +51,10 @@ SWEEP_DOCS = (
     "docs/ops/ARCHITECTURE.md",
     "docs/ops/API-REFERENCE.md",
     "docs/FAQ.md",
+    "docs/QUICKSTART.md",
+    "docs/CONCEPTS.md",
+    "docs/mcp/DEPLOYMENT.md",
+    "docs/mcp/CLIENTS.md",
     "website/docs/intro.md",
     "website/docs/mcp/overview.md",
     "website/docs/mcp/tools.md",
@@ -90,6 +94,9 @@ def generic_rules() -> list[tuple[str, str]]:
         (r"\b\d+ (?:Apify )?[Aa]ctors\b", "{actors} actors"),
         (r"\b\d+\+ templates\b", "{templates} templates"),
         (r"\b\d+\+ categories\b", "{categories} categories"),
+        # llms.txt header lines: "- Tools: 101" / "- Categories: 33"
+        (r"^- Tools: \d+", "- Tools: {tools}"),
+        (r"^- Categories: \d+", "- Categories: {categories}"),
     ]
 
 
@@ -144,6 +151,53 @@ def sweep(patch: object, check: bool, facts: dict[str, str]) -> list[str]:
     return notes
 
 
+def _missing_llms_sections(llms: str, tool_names: list[str]) -> list[str]:
+    """Tool names that have no ``### name`` section in llms.txt.
+
+    Matched by NAME, not by a ``### pry_`` count: dextools_search is a real tool
+    whose section cannot start with pry_, so the old regex compared 102 vs 103
+    forever and no run could ever make the check pass.
+    """
+    section_names = set(re.findall(r"^### (\S+)", llms, re.M))
+    return [n for n in tool_names if n not in section_names]
+
+
+def _is_hist_line(line: str) -> bool:
+    return bool(re.match(r"^- \w+: \d+ tools?$", line.rstrip()))
+
+
+def _histogram_block(hist: dict[str, int]) -> str:
+    """The llms.txt histogram lines for a category counter."""
+    return "".join(f"- {k}: {v} tool{'s' if v != 1 else ''}\n" for k, v in sorted(hist.items()))
+
+
+def _llms_hist_span(lines: list[str]) -> tuple[int, int] | None:
+    """First/last line index of the llms.txt category histogram, if present."""
+    idx = [i for i, ln in enumerate(lines) if _is_hist_line(ln)]
+    return (idx[0], idx[-1]) if idx else None
+
+
+def _sync_llms_histogram(path: Path, llms: str, pr_tools: list[dict], check: bool) -> list[str]:
+    """Regenerate llms.txt's category histogram from ``_categorize``."""
+    import collections
+
+    from pry.api.registry_metadata import _categorize
+
+    hist = collections.Counter(_categorize(t["name"]) for t in pr_tools)
+    block = _histogram_block(hist)
+    lines = llms.splitlines(keepends=True)
+    span = _llms_hist_span(lines)
+    if span is None or "".join(lines[span[0] : span[1] + 1]) == block:
+        return []
+    if not check:
+        lines[span[0] : span[1] + 1] = [block]
+        path.write_text("".join(lines))
+    return [
+        f"  llms.txt: category histogram rewritten ({len(hist)} categories, "
+        f"sum {sum(hist.values())})"
+    ]
+
+
 def verify_llms_sections(tools_n: int, check: bool = False) -> list[str]:
     """Verify llms.txt against PRY_TOOLS, and REGENERATE the category histogram.
 
@@ -154,36 +208,19 @@ def verify_llms_sections(tools_n: int, check: bool = False) -> list[str]:
 
     Returns notes describing what changed (or what would change under ``check``).
     """
-    import collections
-
-    from pry.api.registry_metadata import _categorize
     from pry_mcp.tools import PRY_TOOLS
 
     path = REPO / "llms.txt"
     llms = path.read_text()
 
     notes: list[str] = []
-    # Tool names are not all ``pry_``-prefixed (``dextools_search``), so count
-    # the sections whose heading IS a PRY_TOOL name, not a prefix match: the
-    # old ``^### pry_`` count read 102 for a complete 103-tool file.
-    names = {t["name"] for t in PRY_TOOLS}
-    present = set(re.findall(r"^### (\w+)$", llms, re.M))
-    n_sections = len(names & present)
-    if n_sections != tools_n:
-        notes.append(f"  llms.txt: {n_sections} tool sections vs {tools_n} in PRY_TOOLS")
-
-    hist = collections.Counter(_categorize(t["name"]) for t in PRY_TOOLS)
-    block = "".join(f"- {k}: {v} tool{'s' if v != 1 else ''}\n" for k, v in sorted(hist.items()))
-    lines = llms.splitlines(keepends=True)
-    idx = [i for i, ln in enumerate(lines) if re.match(r"^- \w+: \d+ tools?$", ln.rstrip())]
-    if idx and "".join(lines[idx[0] : idx[-1] + 1]) != block:
+    missing = _missing_llms_sections(llms, [t["name"] for t in PRY_TOOLS])
+    if missing:
         notes.append(
-            f"  llms.txt: category histogram rewritten ({len(hist)} categories, "
-            f"sum {sum(hist.values())})"
+            f"  llms.txt: {len(missing)} tool section(s) missing vs {tools_n} "
+            f"in PRY_TOOLS: {missing[:5]}"
         )
-        if not check:
-            lines[idx[0] : idx[-1] + 1] = [block]
-            path.write_text("".join(lines))
+    notes += _sync_llms_histogram(path, llms, PRY_TOOLS, check)
     return notes
 
 

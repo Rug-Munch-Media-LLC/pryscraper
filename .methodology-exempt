@@ -1,0 +1,2 @@
+# Standard Docker DNS name in deployment docs — not an internal host.
+docs/mcp/DEPLOYMENT.md

@@ -241,8 +241,19 @@ jobs:
         # (see `empty_scrape` in tests/conftest.py), not an order that needed
         # freezing -- pinning a seed would have pinned whichever order happened
         # to fail and hidden the cause. Randomised order is what surfaced it.
+        # WORKERS FOLLOW THE CPUSET, NOT A MAGIC NUMBER (2026-12-02).
+        # It was a hardcoded `-n 4` while every runner slot is
+        # `--cpuset-cpus=0-1` + `--memory=4g`: four xdist interpreters on two
+        # cores inside 4GB. MEASURED 2026-12-02: `CI / test` died with exitcode
+        # 137 (OOM-killed) and the log ended mid-report. Because `test` is a
+        # REQUIRED check, every PR to this repo was blocked behind a gate it
+        # could not pass.
+        # `nproc` reports the cpuset (2), the parallelism the slot can actually
+        # run. Capped at 4 so a bigger runner does not exceed the 4GB ceiling.
         run: |
           source .venv/bin/activate
+          W=$(nproc); [ "$W" -gt 4 ] && W=4; [ "$W" -lt 1 ] && W=1
+          echo "pytest workers: $W (nproc=$(nproc))"
           # PRs test only the subsystem they touched. The absolute 76% floor
           # stays on non-PR pushes; on PRs the diff-cover job below enforces
           # 75% on CHANGED lines from this same coverage XML.
@@ -259,7 +270,7 @@ jobs:
             FLOOR="--cov-fail-under=0"
           fi
           echo "test scope: $SCOPE"
-          pytest $SCOPE --maxfail=10 -q --tb=short -n 4 --dist loadfile \
+          pytest $SCOPE --maxfail=10 -q --tb=short -n "$W" --dist loadfile \
             --timeout=120 --timeout-method=thread --cov=pry \
             --cov-report=xml:coverage.xml $FLOOR -m "not integration and not slow"
       # Publish the report so the diff-cover gate can CONSUME it instead of
@@ -1695,9 +1706,13 @@ jobs:
           # brought in. Comparing against the first parent's true merge-base
           # avoids linting a merge's own side branch twice.
           #
-          # .commitlintrc.yml is the authoritative config -- .github/workflows/
-          # ci.yml pins it by name -- so subject-case applies and a real
-          # sentence-case subject still fails below.
+          # There is ONE commitlint config: commitlint.config.js (the commit-msg
+          # hook passes it explicitly and discovery finds it here). The old
+          # .commitlintrc.yml duplicated it with DIFFERENT rules (header 100 vs
+          # 120, subject-case on vs off), so a commit could pass the hook and
+          # fail CI -- measured 2026-12-21. The stricter rules now live in the
+          # single js config; subject-case applies and a real sentence-case
+          # subject still fails below.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             RANGE="origin/${{ github.base_ref }}..HEAD"
           elif [ "$(git rev-list --parents -n1 HEAD | wc -w)" -gt 2 ]; then

@@ -304,6 +304,39 @@ def _troubleshooting_section(spec: ActorSpec) -> str:
     )
 
 
+def _pricing_transparency_section(spec: ActorSpec) -> str:
+    """Plain-language pricing transparency: what is billed, what is not.
+
+    The Pricing block already states the per-event price; this section says
+    in explicit terms what each event covers and when a charge does NOT fire.
+    It mirrors the runner's real billing rule (``runner.py``): every pushed
+    dataset item (``status: "ok"`` or ``"error"``) is charged the primary
+    event, the platform's synthetic ``apify-actor-start`` covers startup, and
+    the spending limit / ``max_items`` cap stop further charges. Values
+    derive from the preset, so a reprice can never leave the copy stale.
+    """
+    primary = spec.primary_event()
+    event_lines = "\n".join(
+        f"- `{e.name}` - ${e.price_usd:.4f} each: {e.description}".rstrip()
+        for e in spec.pricing_events
+    )
+    return (
+        "## Pricing transparency\n\n"
+        "What you pay for, in plain terms:\n\n"
+        f"{event_lines}\n\n"
+        "- **Per item** - every item the run writes to the dataset is charged "
+        f"`{primary.name}` once, whether its `status` is `ok` or `error` - "
+        "work the run attempted is billed, failures included.\n"
+        "- **Startup** - the synthetic `apify-actor-start` event covers run "
+        "startup compute; it is the only charge that fires before any item "
+        "is processed.\n"
+        "- **Caps** - the `max_items` input and your Apify spending limit "
+        "both stop the run before further charges accrue.\n"
+        "- **No surprise fees** - no subscription, no minimum and no "
+        "per-run platform markup beyond Apify's own compute pricing.\n\n"
+    )
+
+
 def _tips_section(spec: ActorSpec) -> str:
     """1-2 practical usage tips, tuned per processor."""
     proc = spec.processor or ""

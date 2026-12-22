@@ -22,6 +22,7 @@ from actor_factory.generator_data_sources import _data_source_section
 from actor_factory.generator_examples import _example_item, _example_url
 from actor_factory.generator_sections import (
     _limitations_section,
+    _pricing_transparency_section,
     _render_faq,
     _tips_section,
     _troubleshooting_section,
@@ -136,8 +137,7 @@ def _render_readme(spec: ActorSpec) -> str:
         "spending limit is always respected - the run stops gracefully at the cap.\n\n"
         "### Events\n\n"
         "| Event | Title | Price | Description |\n|---|---|---|---|\n"
-        f"{events_table}\n\n"
-        "## Input reference\n\n"
+        f"{events_table}\n\n" + _pricing_transparency_section(spec) + "## Input reference\n\n"
         "| Field | Type | Required | Description |\n|---|---|---|---|\n"
         f"{fields_table}\n\n"
         "## Output reference\n\n"
