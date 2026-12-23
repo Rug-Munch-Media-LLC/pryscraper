@@ -240,7 +240,7 @@ last_updated: 2026-06-30
 | WebSocket streaming | `pryextras.py` | ✅ |
 | Async job queue | `jobqueue.py` | ✅ |
 | Docker Compose deployment | `docker-compose.yml` | ✅ |
-| CI/CD (GitHub Actions) | `.github/workflows/ci.yml` | ✅ |
+| CI/CD (Forgejo Actions) | `.forgejo/workflows/ci.yml` | ✅ |
 | Pre-commit hooks | `.pre-commit-config.yaml` | ✅ |
 | Browser extension (Chrome) | `browser-extension/` | ✅ |
 | WordPress plugin | `wordpress-plugin/` | ✅ |

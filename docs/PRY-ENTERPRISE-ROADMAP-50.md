@@ -11,7 +11,7 @@ Subagents disagreed on 3 load-bearing facts. I resolved each against the tree:
 
 | Claim | Verdict | How |
 |---|---|---|
-| "One CI workflow" (my own first recon) | **WRONG** | `.forgejo/workflows/` = **7 workflows, `ci.yml` 1068 lines / 30 jobs** is canonical. `.github/workflows/ci.yml` (164 ln) is a **stale mirror with no GitHub remote** |
+| "One CI workflow" (my own first recon) | **WRONG** | `.forgejo/workflows/` = **7 workflows, `ci.yml` 1068 lines / 30 jobs** is canonical. `.github/workflows/ci.yml` (164 ln) was a **stale mirror with no GitHub remote** (deleted 2026-12-23, item 10) |
 | "No ratchets exist" (my own first recon) | **MISLEADING** | No `.ratchets/` dir, but `scripts/{structure,monkeypatch,antipattern}-baseline.json` exist and are gated at `ci.yml:1047-1068`. **All 3 currently FAIL on main** |
 | `mypy ... *.py` typechecks the repo | **FALSE** | `ci.yml:44` + **0 root-level `.py`** → glob unmatched → **0 of 512 files type-checked** |
 | `extraction.py` fetches user URL with no guard | **CONFIRMED** | 6× `client.get(url)` @ 40,64,101,149,185,204; **zero** `url_guard` in file |
@@ -37,7 +37,7 @@ Subagents disagreed on 3 load-bearing facts. I resolved each against the tree:
 ## WAVE 1 — Gate enforcement: make the gates real (the 12 RED gates)
 
 9. **Add ONE aggregate `gate` job** to `ci.yml` with `needs:` across all 30 jobs, a `timeout-minutes`, and mark it the required check. *Root cause of every other RED gate* — without it, every gate shipped from here on is unrequired by default. 30 minutes.
-10. **Delete or quarantine `.github/workflows/ci.yml`.** No GitHub remote exists; it carries a `mypy *.py` glob that typechecks 0 files and a `--cov-fail-under=55` that contradicts canonical 73. A wrong-but-readable CI file is a trap.
+10. ~~**Delete or quarantine `.github/workflows/ci.yml`.**~~ **DONE 2026-12-23** — deleted. No GitHub remote exists; it carried a `mypy *.py` glob that typechecked 0 files and a `--cov-fail-under=55` that contradicted canonical 73. Fleet canon agrees: `standards/fleet/CI-BASELINE.md` — "Do NOT resurrect the `.github/workflows/` copies present in 10 repos — Forgejo does not run them; they are dead weight and a second source of truth."
 11. **Fix `[tool.coverage.run] source`.** 17 of its entries are bare module names that do not exist (all 512 files are under `src/pry/`), plus `"routers/"` with an invalid trailing slash. The **local** coverage gate is a no-op; CI only works because it uses `--cov=.`.
 12. **Reconcile the 3 coverage floors** to one number sourced from one place. `codecov.yml` documents 45, which exists nowhere.
 13. **Wire `lint-imports` into CI.** `.importlinter` has **4 contracts and all 4 pass today** — and nothing runs them. `ci.yml:154-164` is triple-non-blocking (`||echo`, `||true`). *Highest-leverage single fix after #9:* everything else becomes regression-locked for free.

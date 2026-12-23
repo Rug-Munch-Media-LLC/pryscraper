@@ -10,9 +10,14 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # k6 smoke tests run against live deployment every 6 hours
-    - cron: '0 */6 * * *'
-    # Nightly integration tests (Postgres + Redis) — non-blocking
+    # Nightly ONLY. A `0 */6 * * *` cron used to live here for the k6 smoke,
+    # but a schedule event runs EVERY job that is not explicitly gated off it —
+    # so it re-ran the whole CI suite (lint, typecheck, the 10-minute `test`
+    # job, structure-gate, …) four times a day for one smoke test. MEASURED
+    # 2026-12-23: 138 of 202 runner task-starts in 12h were this repo's cron
+    # storm on a 2-slot pool. Every job now carries an event gate (see the
+    # `if:` on each), so a scheduled run does ONLY the schedule-only jobs
+    # below: integration-nightly, k6-smoke, nightly-deep-scan.
     - cron: '30 2 * * *'
   # Manual trigger: lets operators re-run CI on demand (e.g. after a workflow
   # fix) without pushing a dummy commit. Added 2026-10-05 after a duplicate
@@ -32,6 +37,7 @@ concurrency:
 
 jobs:
   pre-commit-mirror:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint]
     timeout-minutes: 30
@@ -68,6 +74,7 @@ jobs:
         run: pre-commit run --all-files --show-diff-on-failure
 
   semgrep:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint]
     timeout-minutes: 30
@@ -96,20 +103,13 @@ jobs:
           path: semgrep.sarif
 
   lint:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install system deps
@@ -147,19 +147,13 @@ jobs:
         run: source .venv/bin/activate && ruff format --check .
 
   typecheck:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint]
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install uv + setup
         run: |
@@ -182,6 +176,7 @@ jobs:
           mypy datasets/sports_data/parlay_legs/
 
   test:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint]
     timeout-minutes: 30
@@ -332,13 +327,6 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install uv + setup
         run: |
@@ -382,7 +370,7 @@ jobs:
     # NOT on the PR path (2026-11-21): cannot block a merge (its only run step
     # ends in `|| echo`/`|| true`) and is not a required context, so on a PR it
     # bought a runner slot and produced a result nobody gates on. Runs on main.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -417,6 +405,7 @@ jobs:
   # merge is not blocked. Promote to REQUIRED once these two gates are green on
   # >=90% of recent PRs and the residual llms.txt body drift is fixed.
   doc-claims-gate:
+    if: github.event_name != 'schedule'
     name: Doc claims gate
     needs: [commitlint]
     runs-on: docker-x64
@@ -471,13 +460,6 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install uv + setup
         run: |
@@ -549,18 +531,11 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install uv + setup
@@ -715,19 +690,13 @@ jobs:
   # `mutation-test` job (engine-core baseline, 60% gate) is the single gate.
 
   secrets:
+    if: github.event_name != 'schedule'
     name: Secret scan (gitleaks)
     runs-on: docker-x64
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
@@ -760,6 +729,7 @@ jobs:
           fi
 
   security:
+    if: github.event_name != 'schedule'
     name: Security audit (bandit)
     needs: [commitlint]
     runs-on: docker-x64
@@ -767,13 +737,6 @@ jobs:
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install uv + setup
         run: |
@@ -794,6 +757,7 @@ jobs:
         if: always()
 
   shellcheck:
+    if: github.event_name != 'schedule'
     # Audit 2026-09-12: was localhost/ci-alpine-node:3.19 — custom images get
     # pruned by fleet cleanup and the runner then fails to pull them (404).
     # Use the cached standard image + distro shellcheck instead.
@@ -832,6 +796,7 @@ jobs:
           find . -type f -name "*.sh" -not -path "*/node_modules/*" -not -path "*/.venv/*" -not -path "*/sdks/*" -exec shellcheck -x {} +
 
   docker-lock-drift:
+    if: github.event_name != 'schedule'
     name: docker lock drift check
     runs-on: docker-x64
     timeout-minutes: 30
@@ -851,6 +816,7 @@ jobs:
 
 
   hadolint:
+    if: github.event_name != 'schedule'
     name: Hadolint (Dockerfile lint)
     runs-on: docker-x64
     timeout-minutes: 30
@@ -869,6 +835,7 @@ jobs:
           hadolint --config .hadolint.yaml --failure-threshold error Dockerfile
 
   trivy-scan:
+    if: github.event_name != 'schedule'
     # BLOCKING on CRITICAL since 2026-10-18 (was advisory). Rationale and the
     # allowlist policy live in docs/ops/SECURITY-GATES.md.
     #
@@ -937,7 +904,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -964,7 +931,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -1029,16 +996,14 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js + deps
+      - name: Install deps
         run: |
           apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gcc libpq-dev git
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
           rm -rf /var/lib/apt/lists/*
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup uv + deps
@@ -1060,6 +1025,7 @@ jobs:
           include-hidden-files: true
 
   contract-test:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint, test]
     timeout-minutes: 30
@@ -1069,8 +1035,6 @@ jobs:
       - name: Install deps
         run: |
           apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gcc git
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
           rm -rf /var/lib/apt/lists/*
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup uv + deps
@@ -1091,6 +1055,7 @@ jobs:
           path: tests/contract/pacts/
 
   sbom:
+    if: github.event_name != 'schedule'
     # Audit 2026-09-12: anchore/sbom-action uses node24 — Forgejo runner
     # v9.0.0 supports node20 max ("runs.using key ... got node24"). Replaced
     # with a direct syft install + generation (same artifact contract).
@@ -1127,7 +1092,7 @@ jobs:
     # NOT on the PR path (2026-11-21): cannot block a merge (its only run step
     # ends in `|| echo`/`|| true`) and is not a required context, so on a PR it
     # bought a runner slot and produced a result nobody gates on. Runs on main.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: node:22-bookworm-slim
@@ -1199,7 +1164,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -1231,17 +1196,11 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
     steps:
-      - name: Install Node.js for actions/checkout
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-          apt-get install -y --no-install-recommends nodejs
-          rm -rf /var/lib/apt/lists/*
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # Same locked, cached install as the `test` job (2026-12-22): the old
       # `uv python install 3.12` + unlocked `uv pip install -e ".[dev]"` pulled a
@@ -1318,7 +1277,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -1357,7 +1316,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -1375,6 +1334,7 @@ jobs:
           fi
 
   docstring-gate:
+    if: github.event_name != 'schedule'
     name: Docstring coverage (interrogate)
     needs: [commitlint]
     runs-on: docker-x64
@@ -1454,7 +1414,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -1512,6 +1472,7 @@ jobs:
   # Runs in the ephemeral CI workspace, so the committed CHANGELOG.md
   # is never clobbered.
   changelog:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     needs: [commitlint, lint]
     timeout-minutes: 30
@@ -1529,6 +1490,7 @@ jobs:
         run: git-cliff --strip header -o CHANGELOG.md
 
   structure-gate:
+    if: github.event_name != 'schedule'
     # Fleet coding gates (synced from standards/fleet/scripts via
     # fleet-sync-gates.sh): structure ≤200-line cap (shrink-only ratchet,
     # baseline scripts/structure-baseline.json), monkeypatch ratchet
@@ -1580,6 +1542,7 @@ jobs:
         run: .venv/bin/python scripts/check-claims.py
 
   wheel-smoke:
+    if: github.event_name != 'schedule'
     # Packaging regression gate (P0, 2026-10-18): the wheel shipped ZERO files
     # for the seven root-level runtime packages (pry_mcp, extraction, compliance,
     # site_catalog, datasets, actor_factory, crypto_market) because
@@ -1647,7 +1610,7 @@ jobs:
     # PR. With 6 pool slots and 35 jobs, those 10 advisory jobs were a third of
     # the queue, which is what starved other repos' PRs behind one repo's run.
     # They still run, on main/nightly, where a human reads the result.
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -1668,6 +1631,7 @@ jobs:
   # GATE: commitlint (conventional commits)
   # ===================================================================
   commitlint:
+    if: github.event_name != 'schedule'
     runs-on: docker-x64
     timeout-minutes: 30
     container:
