@@ -120,11 +120,62 @@ jobs:
   build:
     timeout-minutes: 30
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: docker-x64
     steps:
       - uses: actions/checkout@v4
-      - name: Build actor image (no push)
-        run: docker build -f .actor/Dockerfile.apify -t pry-actor:ci .
+
+      # `docker build` is impossible in this runner pool: every label maps to a
+      # docker:// image (nikolaik/python-nodejs), so the job container has no
+      # docker CLI. The repo hit this exact class before - ci.yml's hadolint and
+      # trivy jobs both say "was `docker run` inside the job container, which has
+      # no docker CLI -> docker: command not found" (audit 2026-09-12) and were
+      # rewritten to a static binary / a scan of the lockfiles.
+      #
+      # The build job's job is to prove the image WOULD build. Split into what
+      # actually decides that, none of which needs a docker daemon:
+      - name: Lint the actor Dockerfile (hadolint)
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+          rm -rf /var/lib/apt/lists/*
+          curl -sSL -o /usr/local/bin/hadolint \
+            https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          chmod +x /usr/local/bin/hadolint
+          hadolint --config .hadolint.yaml --failure-threshold error .actor/Dockerfile.apify
+
+      - name: The image's dependency lock resolves (the reason this job exists)
+        run: |
+          # The 2026-12-23 failure: the image installed requirements.lock, which
+          # is the FULL lock; semgrep pins mcp==1.29.0 against this project's
+          # mcp>=2.0, so pip died with ResolutionImpossible. requirements.docker.lock
+          # is the runtime closure and resolves. Prove it here, where the
+          # failure is a 40-second message instead of a 5-second docker error.
+          python3 -m venv /tmp/resolve
+          /tmp/resolve/bin/pip install --quiet --disable-pip-version-check \
+            --dry-run -r requirements.docker.lock
+          echo "OK: requirements.docker.lock resolves"
+
+      - name: The image installs the actor entrypoint and the SDK
+        run: |
+          # The Dockerfile must install the SDK the actor imports and copy the
+          # entrypoint it CMDs. Cheap static assertions on the two lines that
+          # have broken before (SDK 3.x removed Actor.config; a wrong COPY path
+          # makes the CMD a FileNotFoundError at run time).
+          python3 - <<'PY'
+          from pathlib import Path
+          d = Path(".actor/Dockerfile.apify").read_text()
+          # Only the INSTRUCTION lines count: the Dockerfile's own comment
+          # explains why requirements.lock is wrong, and a substring test over
+          # the whole file reads that explanation as a use of it.
+          ins = [l for l in d.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+          body = "\n".join(ins)
+          assert "requirements.docker.lock" in body, "image must install the runtime lock"
+          assert "requirements.lock" not in body.replace("requirements.docker.lock", ""), \
+              "image must not install the full (dev) lock"
+          assert "apify>=4.0" in body, "SDK must stay >=4 (Actor.configuration; 3.x removed config)"
+          assert "COPY .actor/src/main.py" in body, "entrypoint must be copied"
+          assert Path(".actor/src/main.py").is_file(), "entrypoint missing"
+          print("OK: actor image Dockerfile is internally consistent")
+          PY
 
   publish:
     timeout-minutes: 30
