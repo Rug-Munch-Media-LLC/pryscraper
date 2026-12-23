@@ -1528,6 +1528,15 @@ jobs:
       image: nikolaik/python-nodejs:python3.11-nodejs22
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # FULL HISTORY — quality_gate.py's base IS `origin/main` (computed on
+          # the fly, no baseline file), so a shallow clone cannot resolve it and
+          # the gate exits 2: "base 'origin/main' does not resolve in
+          # /workspace/RugMunchMedia/pryscraper; the change cannot be judged
+          # (UNKNOWN is never a pass)". MEASURED 2026-12-23: this required check
+          # failed in 87 s on every PR for that reason alone — the gates never
+          # ran. Same fix as standards' gate job (`fetch-depth: 0`).
+          fetch-depth: 0
       # The CLAIMS gate below imports the REAL application modules
       # (`pry.payments.x402...`, `pry_mcp.tools`) to read the tool count, prices
       # and supported chains. This job used to install nothing, so that gate
