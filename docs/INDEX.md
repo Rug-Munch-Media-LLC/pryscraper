@@ -9,6 +9,7 @@ CODE_OF_CONDUCT, AGENTS (agent contract), RADICLE (P2P mirror), SKILL.
 | ACTOR-FACTORY.md | How the Actor factory works end to end (113 presets, measured 2026-12-20) |
 | ACTOR-STANDARDS.md | Store-readiness rules every Actor must pass |
 | ACTOR-STORE-STRATEGY.md | Apify launch + growth plan |
+| APIFY-ALIGNMENT-AUDIT-2026-12-23.md | 2026 store-standard audit of all 113 actors + niche breakdown |
 | LICENSING_PRICING_STRATEGY.md | Dual-license + PPE tier rationale |
 | MARKET-ANALYSIS.md | Scraped competitor pricing + our 4-tier structure |
 
