@@ -28,4 +28,12 @@ vulnerabilities:
     statement: "No fixed release: orjson 3.13.0 is the newest on PyPI and trivy lists no fixed version (checked 2026-12-23). Bump orjson the day a fix ships."
     expired_at: 2027-03-23
 misconfigurations: []
-secrets: []
+# .gitleaks.toml carries a DELIBERATE fake GitHub PAT in its `stopwords` list —
+# the value is used to prove that a publish path refuses a token. trivy's
+# github-pat detector matches on SHAPE alone and has no entropy gate, so it
+# flags the stopword itself. The comment above the literal says "Proved fake by
+# inspection; a real PAT (ghp_<40 hex>) still fires".
+secrets:
+  - id: github-pat
+    statement: "Deliberate fake PAT in .gitleaks.toml stopwords (shape-only match, no entropy gate); gitleaks itself allowlists it."
+    expired_at: 2027-03-23
