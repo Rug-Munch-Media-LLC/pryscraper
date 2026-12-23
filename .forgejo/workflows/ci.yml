@@ -887,6 +887,15 @@ jobs:
     timeout-minutes: 30
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
+    # MEASURED 2026-12-23: the runner container mounts /root read-only, so trivy
+    # died BEFORE scanning anything with
+    #   open /root/.cache/trivy/db/trivy.db: read-only file system
+    # (after downloading the 147MB vuln DB). A scan that cannot write its DB is
+    # an infrastructure error reported as a security failure. Same fix as
+    # contextcrypto/standards: a writable cache dir via TRIVY_CACHE_DIR (the
+    # download honours the env var; `--cache-dir` alone still tried /root).
+    env:
+      TRIVY_CACHE_DIR: /tmp/trivy
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Trivy
@@ -904,7 +913,7 @@ jobs:
         # `--skip-dirs` keeps vendored copies and the docs site out of scope;
         # the shipped lockfiles (requirements.docker.lock) are in scope.
         run: |
-          trivy fs --scanners vuln --severity CRITICAL --exit-code 1 \
+          trivy fs --cache-dir /tmp/trivy --scanners vuln --severity CRITICAL --exit-code 1 \
             --ignorefile docs/ops/trivy-ignore.yaml \
             --skip-dirs .git --skip-dirs .venv --skip-dirs node_modules \
             --skip-dirs website --skip-dirs tests --skip-dirs datasets \
@@ -914,13 +923,13 @@ jobs:
         # is the second independent scanner. Test fixtures are skipped here
         # because gitleaks already covers them with its own allowlist.
         run: |
-          trivy fs --scanners secret --severity CRITICAL --exit-code 1 \
+          trivy fs --cache-dir /tmp/trivy --scanners secret --severity CRITICAL --exit-code 1 \
             --skip-dirs .git --skip-dirs .venv --skip-dirs node_modules \
             --skip-dirs website --skip-dirs tests --skip-dirs datasets \
             --format sarif --output trivy-secrets.sarif .
       - name: Trivy config scan (Dockerfile, compose — CRITICAL blocking)
         run: |
-          trivy config --severity CRITICAL --exit-code 1 \
+          trivy config --cache-dir /tmp/trivy --severity CRITICAL --exit-code 1 \
             --ignorefile docs/ops/trivy-ignore.yaml \
             --format sarif --output trivy-config.sarif .
       - uses: actions/upload-artifact@v3
