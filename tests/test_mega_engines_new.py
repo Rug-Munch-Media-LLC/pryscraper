@@ -67,12 +67,31 @@ def test_engine_deadlines_are_bounded() -> None:
     assert ms._deadline_for("missing", ms.PER_ENGINE_TIMEOUT) == ms.PER_ENGINE_TIMEOUT
 
 
-def test_default_engines_ten_without_dead_qwant() -> None:
+def test_default_engines_eight_without_dead_qwant() -> None:
     from pry.engine import mega_scoring as sc
 
-    assert len(sc.DEFAULT_ENGINES) == 10
+    assert len(sc.DEFAULT_ENGINES) == 8
     assert "qwant" not in sc.DEFAULT_ENGINES
     assert "google" in sc.DEFAULT_ENGINES
+
+
+def test_no_default_engine_launches_a_browser() -> None:
+    """The OOM guard (2026-12-23): a default search must not spawn Chromium.
+
+    Each browser engine launched its OWN headless Chromium per call, so one
+    default search spawned two browsers — 33 processes, 569 MB anon of a
+    1024 MB unit cap — and two concurrent searches OOM-killed mcp-bridge-pry.
+    They are opt-in only; a default leg must be an HTTP engine.
+    """
+    from pry.engine import mega_scoring as sc
+
+    browser_engines = {"startpage", "mojeek"}
+    assert browser_engines.isdisjoint(sc.DEFAULT_ENGINES), (
+        "a default engine launches Chromium — it must be opt-in only"
+    )
+    assert browser_engines.issubset(sc.ENGINE_WEIGHTS), (
+        "opt-in engines must stay registered, not deleted"
+    )
 
 
 _RSS = """<rss><channel>
@@ -103,8 +122,7 @@ def test_news_topic_selects_news_engines() -> None:
 
     assert ms._chosen_engines(ms.SearchOptions(topic="news")) == sc.NEWS_ENGINES
     web = ms._chosen_engines(ms.SearchOptions())
-    assert len(web) == 10
-    # twelve engines are offered by default (ten web + two news), and every
-    # offered name resolves to a callable.
-    assert len(set(web) | set(sc.NEWS_ENGINES)) == 12
+    # the count is READ from the constant, never a literal: a hardcoded 10 is
+    # the same drift that let the browser engines stay in the default set.
+    assert len(web) == len(sc.DEFAULT_ENGINES)
     assert all(ms._engine_func(n) is not None for n in set(web) | set(sc.NEWS_ENGINES))

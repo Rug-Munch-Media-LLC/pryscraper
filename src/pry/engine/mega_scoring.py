@@ -44,16 +44,23 @@ ENGINE_WEIGHTS: dict[str, float] = {
 #: by headlines (Tavily exposes the same selector as ``topic``).
 NEWS_ENGINES: tuple[str, ...] = ("gnews", "bingnews")
 
-#: The ten engines the lane asks by default. qwant is DataDome-blocked and
+#: The eight engines the lane asks by default. qwant is DataDome-blocked and
 #: yahoo/marginalia exceed the fan-out budget (measured 2026-12-21), so they are
 #: registered for opt-in (options.engines) but not in the default set.
+#:
+#: startpage and mojeek are OPT-IN ONLY (measured 2026-12-23, live cgroup):
+#: each launches its OWN headless Chromium per call (they do not use
+#: browser_pool), so ONE default search spawned two browsers — 33 processes,
+#: 569 MB anon of a 1024 MB unit cap — and two concurrent searches OOM-killed
+#: mcp-bridge-pry. Under the 10-engine fan-out both legs also hit the 16.2 s
+#: per-engine deadline and returned 0 rows (standalone they answer in 8.7 s),
+#: so they cost the whole memory budget and the whole latency budget for
+#: nothing. Ask for them explicitly when a caller wants their consensus vote.
 DEFAULT_ENGINES: tuple[str, ...] = (
     "google",
     "searxng",
     "bing",
     "duckduckgo",
-    "startpage",
-    "mojeek",
     "seznam",
     "wikipedia",
     "hackernews",
