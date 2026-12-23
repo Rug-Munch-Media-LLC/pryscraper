@@ -55,10 +55,27 @@ _SHARED_SINGLETONS = ("scraper", "automator", "parser", "extractor", "cache")
 
 
 def _drop_class_shadows(obj: Any) -> None:
-    """Remove instance attributes that shadow a class attribute of ``obj``."""
+    """Remove instance attributes that shadow a callable class attribute.
+
+    Two guards, both load-bearing:
+
+    * A **mock** is skipped. ``patch.multiple("pry.core.deps", scraper=MagicMock())``
+      installs a MagicMock whose ``__dict__`` carries ``_mock_return_value`` and
+      ``_mock_side_effect`` — names that also exist on ``MagicMock``'s class. A
+      naive "delete every key that exists on the class" would strip the mock's
+      configured return value mid-test.
+    * Only a **callable** class attribute is a shadow worth dropping. The leak is
+      a bound *method* left on the instance; an ordinary data attribute is
+      instance state.
+    """
+    from unittest.mock import NonCallableMock
+
+    if isinstance(obj, NonCallableMock):
+        return
     cls = type(obj)
     for name in list(vars(obj)):
-        if hasattr(cls, name):
+        cls_attr = getattr(cls, name, None)
+        if callable(cls_attr):
             delattr(obj, name)
 
 

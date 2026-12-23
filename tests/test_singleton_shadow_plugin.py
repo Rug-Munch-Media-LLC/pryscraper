@@ -52,6 +52,24 @@ def test_heal_leaves_real_instance_state_alone() -> None:
         scraper.__dict__.pop("_test_only_marker", None)
 
 
+def test_heal_never_touches_a_mock_singleton() -> None:
+    """``patch.multiple("pry.core.deps", scraper=MagicMock())`` must survive.
+
+    A MagicMock's ``__dict__`` holds ``_mock_return_value`` / ``_mock_side_effect``
+    — names that also exist on ``MagicMock``'s class. A naive "drop every key the
+    class has" would strip the mock's configured return value mid-test.
+    """
+    from unittest.mock import MagicMock
+
+    from tests.singleton_shadow import _drop_class_shadows
+
+    mock = MagicMock()
+    mock.scrape.return_value = {"content": "kept"}
+    _drop_class_shadows(mock)
+    assert mock.scrape.return_value == {"content": "kept"}
+    assert mock.scrape() == {"content": "kept"}
+
+
 def test_class_patch_survives_a_previous_instance_patch(monkeypatch: pytest.MonkeyPatch) -> None:
     """Regression: after the leak, a class-level patch must still take effect.
 
