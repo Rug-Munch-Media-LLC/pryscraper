@@ -71,12 +71,30 @@ jobs:
           print(f"OK: {len(ALL_PRESETS)} preset schemas generate and validate")
           PY
 
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          ln -sf $HOME/.local/bin/uv /usr/local/bin/uv
+          uv python install 3.12
+
       - name: Factory + adapter tests (all three layers)
         run: |
-          python3 -m venv .venv
+          # `uv pip install`, not `pip install` + `|| true`.
+          #
+          # requirements.lock is a uv export, and uv resolves it with the
+          # `[tool.uv] override-dependencies = ["mcp>=2.0,<3.0"]` this project
+          # declares (semgrep, a dev scanner, pins mcp==1.29.0). Plain pip
+          # cannot honour an override, so it hit
+          #   ResolutionImpossible: mcp==2.3.0 vs semgrep 1.182.1 -> mcp==1.29.0
+          # installed NOTHING, `|| true` swallowed the error, and pytest then
+          # died on `ModuleNotFoundError: No module named 'fastapi'` — a
+          # misleading failure 40 lines below the real one.
+          # The main CI job (ci.yml "Install dependencies") already uses uv for
+          # exactly this reason. Same tool here.
+          uv venv --allow-existing --python 3.12 .venv
+          uv pip install --python .venv/bin/python -q pytest pytest-asyncio
+          uv pip install --python .venv/bin/python -q -r requirements.lock
           source .venv/bin/activate
-          pip install --disable-pip-version-check -q pytest pytest-asyncio
-          pip install -q -r requirements.lock || true
           python -m pytest tests/test_actor_factory.py tests/test_apify_actor.py tests/test_apify_schema.py -q
 
       - name: Regenerated flagship matches committed .actor/
