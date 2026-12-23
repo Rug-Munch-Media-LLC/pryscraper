@@ -1,2 +1,6 @@
 # Standard Docker DNS name in deployment docs — not an internal host.
 docs/mcp/DEPLOYMENT.md
+# x402 payment-gate tests import the local middleware subpackage, not a host.
+tests/x402/test_internal_freshness_middleware.py
+tests/x402/test_internal_gate_middleware.py
+tests/x402/test_internal_principal_scope.py

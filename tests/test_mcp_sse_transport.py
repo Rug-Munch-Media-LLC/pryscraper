@@ -131,6 +131,7 @@ class TestEnqueueResponse:
     def test_enqueue_response_unknown_session_no_raise(self) -> None:
         """Enqueuing to unknown session should not raise."""
         _enqueue_response("ghost_session", {"result": "ok"})
+        assert "ghost_session" not in MCP_SSE_SESSIONS
 
     def test_enqueue_multiple_responses(self) -> None:
         _get_or_create_queue("multi_session")
@@ -161,6 +162,7 @@ class TestKeepaliveLoop:
 
         with contextlib.suppress(asyncio.CancelledError):
             await asyncio.wait_for(task, timeout=2.0)
+        assert task.done()
 
     @pytest.mark.asyncio
     async def test_keepalive_loop_cancelled_cleanly(self) -> None:
@@ -173,6 +175,7 @@ class TestKeepaliveLoop:
         # Should not raise
         with contextlib.suppress(asyncio.CancelledError):
             await task
+        assert task.done()
 
 
 class TestSSEEndpoint:

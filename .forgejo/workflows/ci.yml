@@ -422,7 +422,13 @@ jobs:
           .venv/bin/python -m pip install --quiet --upgrade pip
           .venv/bin/python -m pip install --quiet -e .
       - name: Doc-claims gate (tool/actor counts, tool refs, llms.txt bodies)
-        run: .venv/bin/python scripts/check-doc-claims.py
+        run: |
+          if .venv/bin/python scripts/check-doc-claims.py; then
+            echo "doc-claims: PASS"
+          else
+            echo "doc-claims: FAIL" >&2
+            exit 1
+          fi
       - name: Docs sync gate (doc counts must match source; --check writes nothing)
         run: .venv/bin/python scripts/docs_sync.py --check
 
@@ -890,7 +896,12 @@ jobs:
         # is the second independent scanner. Test fixtures are skipped here
         # because gitleaks already covers them with its own allowlist.
         run: |
+          # --ignorefile: .gitleaks.toml carries a DELIBERATE fake GitHub PAT in
+          # its stopwords list (used to prove a publish path refuses a token).
+          # trivy's github-pat detector matches on SHAPE with no entropy gate, so
+          # it flags the stopword itself; the ignorefile allowlists that id only.
           trivy fs --cache-dir /tmp/trivy --scanners secret --severity CRITICAL --exit-code 1 \
+            --ignorefile docs/ops/trivy-ignore.yaml \
             --skip-dirs .git --skip-dirs .venv --skip-dirs node_modules \
             --skip-dirs website --skip-dirs tests --skip-dirs datasets \
             --format sarif --output trivy-secrets.sarif .
@@ -1538,17 +1549,47 @@ jobs:
       - name: Structure gate (canonical R0 public surface, ccn, params)
         run: python3 "${CANON_DIR:?}/scripts/quality_gate.py" --repo .
       - name: Monkeypatch gate (per-repo ratchet)
-        run: python3 scripts/check-monkeypatch.py --repo .
+        run: |
+          if python3 scripts/check-monkeypatch.py --repo .; then
+            echo "monkeypatch: PASS"
+          else
+            echo "monkeypatch: FAIL" >&2
+            exit 1
+          fi
       - name: Antipattern gate (per-repo ratchet)
-        run: python3 scripts/check-antipatterns.py --repo .
+        run: |
+          if python3 scripts/check-antipatterns.py --repo .; then
+            echo "antipattern: PASS"
+          else
+            echo "antipattern: FAIL" >&2
+            exit 1
+          fi
       - name: Package-discovery gate (include list == real packages, both directions)
-        run: python3 scripts/check-package-discovery.py --repo .
+        run: |
+          if python3 scripts/check-package-discovery.py --repo .; then
+            echo "package-discovery: PASS"
+          else
+            echo "package-discovery: FAIL" >&2
+            exit 1
+          fi
       - name: Gate self-test (every gate catches its violation class)
         run: bash scripts/ci-gate-selftest.sh
       - name: Test-integrity gate (no NEW tautological tests)
-        run: python3 scripts/check-test-integrity.py --repo . --baseline tests/integrity-baseline.json
+        run: |
+          if python3 scripts/check-test-integrity.py --repo . --baseline tests/integrity-baseline.json; then
+            echo "test-integrity: PASS"
+          else
+            echo "test-integrity: FAIL" >&2
+            exit 1
+          fi
       - name: Claims gate (tool count, prices, chains, licence)
-        run: .venv/bin/python scripts/check-claims.py
+        run: |
+          if .venv/bin/python scripts/check-claims.py; then
+            echo "claims: PASS"
+          else
+            echo "claims: FAIL" >&2
+            exit 1
+          fi
 
   wheel-smoke:
     if: github.event_name != 'schedule'
@@ -1634,7 +1675,12 @@ jobs:
           else
             git diff --no-color HEAD~1..HEAD > /tmp/guardian.diff
           fi
-          python3 scripts/check-guardian.py --diff /tmp/guardian.diff
+          if python3 scripts/check-guardian.py --diff /tmp/guardian.diff; then
+            echo "guardian: PASS"
+          else
+            echo "guardian: FAIL" >&2
+            exit 1
+          fi
 
   # ===================================================================
   # GATE: commitlint (conventional commits)

@@ -166,11 +166,13 @@ async def test_cleanup_sessions_none_old():
 
 
 @pytest.mark.asyncio
-async def test_save_oserror():
+async def test_save_oserror(caplog):
     with patch("pry.engine.sessions.Path.write_text") as mock_write:
         mock_write.side_effect = OSError("disk full")
-        # Should not raise
-        await save_session("fail_session", [{"name": "x"}])
+        with caplog.at_level("ERROR", logger="pry.engine.sessions"):
+            # Should not raise
+            await save_session("fail_session", [{"name": "x"}])
+    assert any(r.msg == "session_save_failed" for r in caplog.records)
 
 
 @pytest.mark.asyncio

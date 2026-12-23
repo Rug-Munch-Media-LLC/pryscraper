@@ -77,24 +77,26 @@ async def _drive(
     return mw, _response_status(rec)
 
 
-async def _assert_header_pays(monkeypatch: pytest.MonkeyPatch, name: bytes) -> None:
+async def _assert_header_pays(monkeypatch: pytest.MonkeyPatch, name: bytes) -> int | None:
     sig = _sig(_payload())
     mw, status = await _drive(monkeypatch, (name, sig.encode()))
     assert status == 200
     assert mw.app.calls
     assert "verify" in mw.handler.calls
     assert "settle" in mw.handler.calls
+    return status
 
 
-async def _assert_no_payment_challenges(monkeypatch: pytest.MonkeyPatch) -> None:
+async def _assert_no_payment_challenges(monkeypatch: pytest.MonkeyPatch) -> int | None:
     mw, status = await _drive(monkeypatch, None)
     assert status == 402
     assert not mw.app.calls
+    return status
 
 
 async def test_x402_accepts_v1_x_payment_header(monkeypatch: pytest.MonkeyPatch) -> None:
     """PAYMENT-SIGNATURE (v2) and X-PAYMENT (v1) both pay; no header gets 402."""
     _patch_checks(monkeypatch)
-    await _assert_header_pays(monkeypatch, b"payment-signature")
-    await _assert_header_pays(monkeypatch, b"x-payment")
-    await _assert_no_payment_challenges(monkeypatch)
+    assert await _assert_header_pays(monkeypatch, b"payment-signature") == 200
+    assert await _assert_header_pays(monkeypatch, b"x-payment") == 200
+    assert await _assert_no_payment_challenges(monkeypatch) == 402

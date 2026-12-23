@@ -1,5 +1,6 @@
 """Fuzz tests for HTML parsing — catches crashes on malformed input."""
 
+import contextlib
 import json
 
 import pytest
@@ -90,11 +91,17 @@ def test_url_parser_never_crashes(url: str) -> None:
     asserted it never raises — an impossible property (CPython raises
     ValueError on '//['). Fuzz the production guard instead.
     """
-    import contextlib
-
     from pry.core.errors import InvalidRequestError
     from pry.engine.url_guard import validate_url
 
-    # safe rejection — the documented contract; anything else propagates
+    # safe rejection — the documented contract; anything else propagates.
+    # contextlib.suppress (not try/except+return): an `except X: return` handler
+    # is counted as a bare-except by check-antipatterns (no log, no raise), and
+    # this is a test asserting the contract, not a silent swallow.
+    result: str | None = None
     with contextlib.suppress(InvalidRequestError):
-        validate_url(url, resolve_dns=False)  # no DNS in fuzzing
+        result = validate_url(url, resolve_dns=False)  # no DNS in fuzzing
+    if result is None:
+        return  # safe rejection — the documented contract
+    assert isinstance(result, str), f"validate_url returned {type(result)} for {url!r}"
+    assert result == url, "a valid URL is returned unchanged"

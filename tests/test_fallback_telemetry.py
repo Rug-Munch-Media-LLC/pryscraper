@@ -292,4 +292,7 @@ class TestDiagnosticsRouter:
 
     def test_router_module_imports_cleanly(self) -> None:
         # Importing the router must not raise (guards api.py wiring).
-        import pry.api.routers.core.diagnostics  # noqa: F401
+        import importlib
+
+        mod = importlib.import_module("pry.api.routers.core.diagnostics")
+        assert getattr(mod, "router", None) is diagnostics_router

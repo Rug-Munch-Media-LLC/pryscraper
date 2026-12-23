@@ -72,6 +72,7 @@ async def test_missing_internal_signature_is_challenged(monkeypatch: pytest.Monk
     scope = _internal_scope([(INTERNAL_TOKEN_HEADER, TOKEN.encode())])
     sent = await _call(X402Middleware(app, wallet="0x0", network="base"), scope)
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -90,6 +91,7 @@ async def test_wrong_internal_token_is_challenged(monkeypatch: pytest.MonkeyPatc
     )
     sent = await _call(X402Middleware(app, wallet="0x0", network="base"), scope)
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -102,6 +104,7 @@ async def test_signature_bound_to_another_path_is_challenged(
     scope = _internal_scope(_internal_headers(path="/v1/crawl"), path="/v1/scrape")
     sent = await _call(X402Middleware(app, wallet="0x0", network="base"), scope)
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -112,6 +115,7 @@ async def test_unset_internal_token_fails_closed(monkeypatch: pytest.MonkeyPatch
     scope = _internal_scope(_internal_headers())
     sent = await _call(X402Middleware(app, wallet="0x0", network="base"), scope)
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402
     assert not internal_request(scope, dict(scope["headers"]))
 
 
@@ -166,3 +170,4 @@ async def test_external_anonymous_still_pays(monkeypatch: pytest.MonkeyPatch) ->
     app = _StubApp()
     sent = await _call(X402Middleware(app, wallet="0x0", network="base"), _internal_scope([]))
     _assert_challenged(app, sent)
+    assert sent[0]["status"] == 402

@@ -103,6 +103,7 @@ async def test_anonymous_external_caller_is_challenged(
     app = _StubApp()
     sent = await _call(_middleware(app), _scope([], caller=CALLER))
     _challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -131,6 +132,7 @@ async def test_unlisted_service_is_challenged(monkeypatch: pytest.MonkeyPatch) -
     app = _StubApp()
     sent = await _call(_middleware(app), _scope(_service_headers(SERVICE), caller=CALLER))
     _challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio
@@ -141,6 +143,7 @@ async def test_empty_allowlist_fails_closed(monkeypatch: pytest.MonkeyPatch) -> 
     app = _StubApp()
     sent = await _call(_middleware(app), _scope(_service_headers(SERVICE), caller=CALLER))
     _challenged(app, sent)
+    assert sent[0]["status"] == 402
 
 
 @pytest.mark.asyncio

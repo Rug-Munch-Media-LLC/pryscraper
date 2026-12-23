@@ -76,7 +76,7 @@ def test_resolve_proxy_url_still_honours_explicit_false(
     assert _Chain()._resolve_proxy_url({"proxy": False}) is None
 
 
-def test_record_telemetry_failure_never_breaks_the_scrape() -> None:
+def test_record_telemetry_failure_never_breaks_the_scrape(caplog) -> None:
     """Telemetry is observability-only; a dead backend must not raise."""
 
     def _boom(**_kw: object) -> None:
@@ -85,14 +85,16 @@ def test_record_telemetry_failure_never_breaks_the_scrape() -> None:
     original = us._HAS_FALLBACK_TELEMETRY, us._record_fallback
     us._HAS_FALLBACK_TELEMETRY, us._record_fallback = True, _boom
     try:
-        UltimateScraper()._record_telemetry(
-            domain="example.com",
-            tier_order=["direct"],
-            attempts=[],
-            final_tier=None,
-            success=False,
-            start=0.0,
-            errors=["boom"],
-        )
+        with caplog.at_level("DEBUG", logger="pry.engine.tiers_base"):
+            UltimateScraper()._record_telemetry(
+                domain="example.com",
+                tier_order=["direct"],
+                attempts=[],
+                final_tier=None,
+                success=False,
+                start=0.0,
+                errors=["boom"],
+            )
     finally:
         us._HAS_FALLBACK_TELEMETRY, us._record_fallback = original
+    assert any(r.msg == "fallback_telemetry_record_failed" for r in caplog.records)

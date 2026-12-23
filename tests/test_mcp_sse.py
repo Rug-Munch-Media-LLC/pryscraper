@@ -77,7 +77,8 @@ def test_enqueue_response():
 
 def test_enqueue_response_unknown_session():
     _enqueue_response("no_such_sid", {"result": "ok"})
-    # Should not raise
+    # A message for an unknown session is dropped, not queued.
+    assert "no_such_sid" not in MCP_SSE_SESSIONS
 
 
 def test_cleanup_session():
@@ -116,6 +117,8 @@ async def test_keepalive_loop_cancelled():
     task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await task
+    assert task.done()
+    assert task.exception() is None
 
 
 @pytest.mark.asyncio

@@ -91,8 +91,12 @@ async def test_scrape_tier_exception_handled(scraper: UltimateScraper):
 
 
 def test_record_telemetry_noop(scraper: UltimateScraper):
-    with patch("pry.engine.ultimate_scraper._HAS_FALLBACK_TELEMETRY", False):
+    with (
+        patch("pry.engine.ultimate_scraper._HAS_FALLBACK_TELEMETRY", False),
+        patch("pry.engine.ultimate_scraper._record_fallback") as rec,
+    ):
         scraper._record_telemetry("example.com", ["direct"], [], "direct", True, 0.0, [])
+        rec.assert_not_called()
 
 
 def test_signal_to_dict(scraper: UltimateScraper):
