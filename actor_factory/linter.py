@@ -33,107 +33,11 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from actor_factory.spec import ActorSpec
 
+from actor_factory.prefill_hosts import STABLE_PREFILL_HOSTS
+from actor_factory.prefill_rules import prefill_findings
 from actor_factory.store_copy_lint import lint_store_copy
 
 MIN_DESCRIPTION_CHARS = 80
-# Known-stable prefill targets for the daily automated default-input test.
-# Keep in sync with presets.PREFILL_URLS (every host used there must appear).
-STABLE_PREFILL_HOSTS = (
-    "example.com",
-    "example.org",
-    "httpbin.org",
-    "docs.apify.com",
-    "api.coingecko.com",
-    "api.github.com",
-    "appexchange.salesforce.com",
-    "apps.apple.com",
-    "arxiv.org",
-    "blog.rust-lang.org",
-    "clinicaltrials.gov",
-    "cryptorank.io",
-    "defillama.com",
-    "docs.python.org",
-    "docs.stripe.com",
-    "earthquake.usgs.gov",
-    "en.wikipedia.org",
-    "en.wikisource.org",
-    "etherscan.io",
-    "github.com",
-    "hnrss.org",
-    "ll.thespacedevs.com",
-    "news.ycombinator.com",
-    "nvd.nist.gov",
-    "open-meteo.com",
-    "openrouter.ai",
-    "podcasts.apple.com",
-    "polymarket.com",
-    "pypi.org",
-    "rdap.verisign.com",
-    "sam.gov",
-    "sanctionssearch.ofac.treas.gov",
-    "store.steampowered.com",
-    "support.apple.com",
-    "techcrunch.com",
-    "web.archive.org",
-    "www.airnow.gov",
-    "www.allrecipes.com",
-    "www.amazon.com",
-    "www.bbc.com",
-    "www.bestbuy.com",
-    "www.bing.com",
-    "www.booking.com",
-    "www.chargepoint.com",
-    "www.cloudflare.com",
-    "www.coingecko.com",
-    "www.coursera.org",
-    "www.courtlistener.com",
-    "www.ecb.europa.eu",
-    "www.eia.gov",
-    "www.eventbrite.com",
-    "www.facebook.com",
-    "www.fda.gov",
-    "www.fedex.com",
-    "www.geico.com",
-    "www.githubstatus.com",
-    "www.google.com",
-    "www.gov.uk",
-    "www.grants.gov",
-    "www.ikea.com",
-    "www.indeed.com",
-    "www.irs.gov",
-    "www.kayak.com",
-    "www.microsoft.com",
-    "www.mozilla.org",
-    "www.nike.com",
-    "www.npmjs.com",
-    "www.oddsportal.com",
-    "www.opentable.com",
-    "www.prnewswire.com",
-    "www.producthunt.com",
-    "www.psychologytoday.com",
-    "www.python.org",
-    "www.reddit.com",
-    "www.reuters.com",
-    "www.runpod.io",
-    "www.sec.gov",
-    "www.shopify.com",
-    "www.sitemaps.org",
-    "www.starbucks.com",
-    "www.stratechery.com",
-    "www.stubhub.com",
-    "www.t-mobile.com",
-    "www.theverge.com",
-    "www.tiktok.com",
-    "www.torproject.org",
-    "www.trustpilot.com",
-    "www.usaspending.gov",
-    "www.uspto.gov",
-    "www.wikipedia.org",
-    "www.ycombinator.com",
-    "www.yelp.com",
-    "www.youtube.com",
-    "www.zillow.com",
-)
 
 
 def lint_actor(spec: ActorSpec) -> list[str]:
@@ -159,6 +63,7 @@ def lint_actor(spec: ActorSpec) -> list[str]:
                 f"required input '{f.name}' has neither prefill nor default - "
                 "the daily automated test runs DEFAULT INPUT only"
             )
+        findings.extend(prefill_findings(f))
     urls_field = next((f for f in spec.inputs if f.name == "urls"), None)
     if urls_field is not None and urls_field.prefill:
         for entry in urls_field.prefill:
@@ -251,9 +156,11 @@ def lint_generated(files: dict[str, Any]) -> list[str]:
             findings.append(f"README missing '{section}' section")
 
     # H1 must not appear in the body (Store renders the actor name as H1).
-    body_after_frontmatter = readme
-    if body_after_frontmatter.count("\n# ") > 0:
-        findings.append("README contains an extra H1 - use H2/H3 only")
+    # Check EVERY line, not `"\n# "`: an H1 on line 1 has no leading newline, so
+    # a README that OPENED with `# <title>` passed this check silently
+    # (measured 2026-12-23 - every generated README did).
+    if any(line.startswith("# ") for line in readme.splitlines()):
+        findings.append("README contains an H1 - use H2/H3 only")
 
     # JSON output example present (docs: show users what they get).
     if "```json" not in readme:

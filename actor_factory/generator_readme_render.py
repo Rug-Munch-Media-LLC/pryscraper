@@ -95,7 +95,13 @@ def _render_readme(spec: ActorSpec) -> str:
     )
 
     return (
-        f"# {spec.title}\n\n"
+        # NO H1 here. docs.apify.com/actors/publishing/actor-readme: "The H1
+        # heading of your page is the Actor name, so use only H2 and H3 in your
+        # README." A README that opens with its own H1 renders the name twice
+        # and breaks the Store table of contents. (Measured 2026-12-23: every
+        # generated README started with `# <title>`, and the linter's own H1
+        # check missed it because it counted "\n# " — an H1 at position 0 has
+        # no leading newline.)
         f"{spec.description}\n\n"
         f"> Need **{_topic(spec)} data** without infrastructure headaches? "
         "This actor scrapes, monitors and exports it on Apify's managed "

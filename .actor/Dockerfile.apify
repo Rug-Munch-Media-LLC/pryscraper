@@ -17,8 +17,16 @@ RUN apt-get update \
 WORKDIR /usr/src/app
 
 # Dependencies first for layer caching.
-COPY requirements.lock .
-RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.lock \
+#
+# requirements.docker.lock, NOT requirements.lock. The latter is the FULL lock
+# (dev tools included) and pip cannot resolve it: semgrep pins mcp==1.29.0 while
+# this project requires mcp>=2.0, so `pip install -r requirements.lock` dies with
+# ResolutionImpossible. uv honours the override in [tool.uv] when it exports the
+# lock; pip cannot. requirements.docker.lock is the runtime closure (185 pins,
+# apify + playwright + camoufox + curl-cffi all present, dev tools excluded by
+# construction) and resolves under plain pip. Same fix as the CI workflow.
+COPY requirements.docker.lock .
+RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.docker.lock \
     && pip install --no-cache-dir --disable-pip-version-check "apify>=4.0" \
     && python -m playwright install chromium 2>&1 | tail -1 \
     && python -m camoufox fetch 2>&1 | tail -1
